@@ -1,0 +1,179 @@
+import 'dart:math';
+
+import 'package:workout_app/data/database.dart';
+import 'package:workout_app/domain/equipment_eligibility.dart';
+import 'package:workout_app/domain/session_formula.dart';
+
+/// One exercise slot in a generated session, with prescription values.
+class GeneratedExercise {
+  const GeneratedExercise({
+    required this.exercise,
+    required this.role,
+    required this.sets,
+    this.reps,
+    this.durationSec,
+    required this.restSec,
+  });
+
+  final ExercisesTableData exercise;
+  final SessionRole role;
+  final int sets;
+  final int? reps;
+  final int? durationSec;
+  final int restSec;
+}
+
+/// Result of filling a formula: what fit, and one entry per slot that did not.
+class SessionFill {
+  const SessionFill({required this.exercises, required this.unfilled});
+
+  final List<GeneratedExercise> exercises;
+  final List<SessionRole> unfilled;
+}
+
+/// A session draft the user can edit before starting.
+class GenerateDraft {
+  const GenerateDraft({
+    required this.exercises,
+    required this.formula,
+    required this.level,
+    required this.availableEquipment,
+  });
+
+  final List<GeneratedExercise> exercises;
+  final SessionFormula formula;
+  final FitnessLevel level;
+  final Map<String, int> availableEquipment;
+
+  GenerateDraft copyWith({List<GeneratedExercise>? exercises}) => GenerateDraft(
+    exercises: exercises ?? this.exercises,
+    formula: formula,
+    level: level,
+    availableEquipment: availableEquipment,
+  );
+}
+
+// Per-level values are indexed beginner / intermediate / advanced.
+const _holdSeconds = [30, 45, 60];
+
+class _Rx {
+  const _Rx(this.sets, this.reps, this.duration, this.rest);
+  final List<int> sets;
+  final List<int>? reps;
+  final List<int>? duration;
+  final List<int> rest;
+}
+
+const _prescriptions = {
+  SessionRole.strength: _Rx([2, 3, 4], [8, 10, 12], null, [60, 60, 45]),
+  SessionRole.core: _Rx([2, 3, 3], [12, 15, 20], null, [45, 30, 30]),
+  SessionRole.cardio: _Rx([2, 3, 4], null, [30, 40, 45], [30, 20, 15]),
+  SessionRole.warmup: _Rx([1, 1, 1], null, [30, 40, 45], [10, 10, 10]),
+  SessionRole.mobility: _Rx([1, 1, 1], null, [30, 45, 60], [15, 15, 15]),
+};
+
+/// Sets/reps/duration/rest for [e] in [role] at [level]. A hold exercise
+/// never gets reps; it gets a hold duration instead.
+GeneratedExercise prescribe(
+  ExercisesTableData e,
+  SessionRole role,
+  FitnessLevel level,
+) {
+  final i = level.index;
+  final rx = _prescriptions[role]!;
+  return GeneratedExercise(
+    exercise: e,
+    role: role,
+    sets: rx.sets[i],
+    reps: e.isHold ? null : rx.reps?[i],
+    durationSec: e.isHold ? _holdSeconds[i] : rx.duration?[i],
+    restSec: rx.rest[i],
+  );
+}
+
+const _tiers = ['beginner', 'intermediate', 'advanced'];
+
+Iterable<ExercisesTableData> _candidates({
+  required List<ExercisesTableData> pool,
+  required Map<String, int> availableEquipment,
+  required SessionRole role,
+  required FitnessLevel level,
+}) => pool.where(
+  (e) =>
+      e.role == role.name &&
+      _tiers.indexOf(e.tier) <= level.index &&
+      isEligible(
+        exerciseEquipment: e.equipment,
+        requiredQty: e.requiredQty,
+        available: availableEquipment,
+      ),
+);
+
+String _primaryMuscle(ExercisesTableData e) =>
+    e.muscleGroups.split(',').first.trim();
+
+/// Fills each block in order. Within a block it prefers an unused muscle
+/// group, then equipment-specific exercises, with random tie-breaking.
+SessionFill fillFormula({
+  required List<ExercisesTableData> pool,
+  required SessionFormula formula,
+  required Map<String, int> availableEquipment,
+  required FitnessLevel level,
+  Random? random,
+}) {
+  final rng = random ?? Random();
+  final chosenIds = <int>{};
+  final exercises = <GeneratedExercise>[];
+  final unfilled = <SessionRole>[];
+
+  for (final block in formula.blocks) {
+    final usedMuscles = <String>{};
+    for (var slot = 0; slot < block.count; slot++) {
+      final candidates = _candidates(
+        pool: pool,
+        availableEquipment: availableEquipment,
+        role: block.role,
+        level: level,
+      ).where((e) => !chosenIds.contains(e.id)).toList();
+      if (candidates.isEmpty) {
+        unfilled.add(block.role);
+        continue;
+      }
+      double score(ExercisesTableData e) =>
+          (usedMuscles.contains(_primaryMuscle(e)) ? 0 : 2) +
+          (e.equipment == 'none' ? 0 : 1) +
+          rng.nextDouble() * 0.5;
+      final scored = {for (final e in candidates) e: score(e)};
+      final pick = candidates.reduce(
+        (a, b) => scored[a]! >= scored[b]! ? a : b,
+      );
+      chosenIds.add(pick.id);
+      usedMuscles.add(_primaryMuscle(pick));
+      exercises.add(prescribe(pick, block.role, level));
+    }
+  }
+  return SessionFill(exercises: exercises, unfilled: unfilled);
+}
+
+/// One random eligible exercise for [role] not in [excludeExerciseIds], or null.
+GeneratedExercise? pickReplacement({
+  required List<ExercisesTableData> pool,
+  required Set<int> excludeExerciseIds,
+  required Map<String, int> availableEquipment,
+  required SessionRole role,
+  required FitnessLevel level,
+  Random? random,
+}) {
+  final candidates = _candidates(
+    pool: pool,
+    availableEquipment: availableEquipment,
+    role: role,
+    level: level,
+  ).where((e) => !excludeExerciseIds.contains(e.id)).toList();
+  if (candidates.isEmpty) return null;
+  return prescribe(
+    candidates[(random ?? Random()).nextInt(candidates.length)],
+    role,
+    level,
+  );
+}
