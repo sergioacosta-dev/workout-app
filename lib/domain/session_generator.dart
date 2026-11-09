@@ -55,6 +55,7 @@ class GenerateDraft {
 }
 
 // Per-level values are indexed beginner / intermediate / advanced.
+const _minReps = 5;
 const _holdSeconds = [30, 45, 60];
 
 class _Rx {
@@ -74,19 +75,25 @@ const _prescriptions = {
 };
 
 /// Sets/reps/duration/rest for [e] in [role] at [level]. A hold exercise
-/// never gets reps; it gets a hold duration instead.
+/// never gets reps; it gets a hold duration instead. With [jitter], reps move
+/// by -2, 0 or +2 (never below [_minReps]); nothing else varies.
 GeneratedExercise prescribe(
   ExercisesTableData e,
   SessionRole role,
-  FitnessLevel level,
-) {
+  FitnessLevel level, {
+  Random? jitter,
+}) {
   final i = level.index;
   final rx = _prescriptions[role]!;
+  var reps = e.isHold ? null : rx.reps?[i];
+  if (jitter != null && reps != null) {
+    reps = max(_minReps, reps + (jitter.nextInt(3) - 1) * 2);
+  }
   return GeneratedExercise(
     exercise: e,
     role: role,
     sets: rx.sets[i],
-    reps: e.isHold ? null : rx.reps?[i],
+    reps: reps,
     durationSec: e.isHold ? _holdSeconds[i] : rx.duration?[i],
     restSec: rx.rest[i],
   );
@@ -157,7 +164,7 @@ SessionFill fillFormula({
       chosenIds.add(pick.id);
       usedMuscles.add(_primaryMuscle(pick));
       usedPatterns.add(patternOf(pick));
-      exercises.add(prescribe(pick, block.role, level));
+      exercises.add(prescribe(pick, block.role, level, jitter: rng));
     }
   }
   return SessionFill(exercises: exercises, unfilled: unfilled);

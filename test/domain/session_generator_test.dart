@@ -173,6 +173,52 @@ void main() {
       final g = prescribe(_ex('X', role: 'mobility'), SessionRole.mobility, FitnessLevel.advanced);
       expect([g.sets, g.durationSec, g.restSec], [1, 60, 15]);
     });
+
+    test('prescribe without jitter is unchanged', () {
+      final g = prescribe(_ex('X', role: 'strength'), SessionRole.strength, FitnessLevel.beginner);
+      expect([g.sets, g.reps, g.restSec], [2, 8, 60]);
+    });
+    test('jitter moves reps by at most 2 and never below 5', () {
+      final strength = _ex('S', role: 'strength');
+      final core = _ex('C', role: 'core');
+      final seen = <int>{};
+      for (var seed = 0; seed < 200; seed++) {
+        seen.add(prescribe(strength, SessionRole.strength, FitnessLevel.beginner,
+            jitter: Random(seed)).reps!);
+        for (final level in FitnessLevel.values) {
+          for (final e in [(strength, SessionRole.strength), (core, SessionRole.core)]) {
+            expect(prescribe(e.$1, e.$2, level, jitter: Random(seed)).reps,
+                greaterThanOrEqualTo(5));
+          }
+        }
+      }
+      expect(seen, {6, 8, 10});
+    });
+    test('jitter never changes sets, rest, holds or durations', () {
+      final hold = _ex('H', role: 'core', hold: true);
+      final cardio = _ex('K', role: 'cardio');
+      final strength = _ex('S', role: 'strength');
+      for (var seed = 0; seed < 20; seed++) {
+        for (final c in [(hold, SessionRole.core), (cardio, SessionRole.cardio)]) {
+          final a = prescribe(c.$1, c.$2, FitnessLevel.intermediate);
+          final b = prescribe(c.$1, c.$2, FitnessLevel.intermediate, jitter: Random(seed));
+          expect([b.sets, b.reps, b.durationSec, b.restSec],
+              [a.sets, a.reps, a.durationSec, a.restSec]);
+        }
+        final a = prescribe(strength, SessionRole.strength, FitnessLevel.intermediate);
+        final b = prescribe(strength, SessionRole.strength, FitnessLevel.intermediate,
+            jitter: Random(seed));
+        expect([b.sets, b.restSec, b.durationSec], [a.sets, a.restSec, a.durationSec]);
+      }
+    });
+    test('fillFormula output varies across seeds', () {
+      final pool = [for (var i = 0; i < 4; i++) _ex('S$i', role: 'strength')];
+      final reps = {
+        for (var seed = 1; seed <= 30; seed++)
+          _fill(pool, _f({SessionRole.strength: 1}), seed: seed).exercises.first.reps,
+      };
+      expect(reps.length, greaterThan(1));
+    });
     test('warmup beginner is 1 set of 30s rest 10', () {
       final g = prescribe(_ex('X', role: 'warmup'), SessionRole.warmup, FitnessLevel.beginner);
       expect([g.sets, g.durationSec, g.restSec], [1, 30, 10]);
