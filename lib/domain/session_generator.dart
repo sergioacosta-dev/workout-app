@@ -120,8 +120,9 @@ Iterable<ExercisesTableData> _candidates({
 String _primaryMuscle(ExercisesTableData e) =>
     e.muscleGroups.split(',').first.trim();
 
-/// Fills each block in order. Within a block it prefers an unused muscle
-/// group, then equipment-specific exercises, with random tie-breaking.
+/// Fills each block in order. Within a strength block it prefers an unused
+/// movement pattern, then an unused muscle group, then equipment-specific
+/// exercises, with random tie-breaking. Other roles use muscle then equipment.
 SessionFill fillFormula({
   required List<ExercisesTableData> pool,
   required SessionFormula formula,
@@ -137,6 +138,7 @@ SessionFill fillFormula({
   for (final block in formula.blocks) {
     final usedMuscles = <String>{};
     final usedPatterns = <MovementPattern>{};
+    final isStrength = block.role == SessionRole.strength;
     for (var slot = 0; slot < block.count; slot++) {
       final candidates = _candidates(
         pool: pool,
@@ -149,14 +151,18 @@ SessionFill fillFormula({
         continue;
       }
       // Pattern weight 4 exceeds the max of the other terms (2 + 1 + 0.5).
-      double score(ExercisesTableData e) =>
-          (patternOf(e) == MovementPattern.other ||
-                  usedPatterns.contains(patternOf(e))
-              ? 0
-              : 4) +
-          (usedMuscles.contains(_primaryMuscle(e)) ? 0 : 2) +
-          (e.equipment == 'none' ? 0 : 1) +
-          rng.nextDouble() * 0.5;
+      double score(ExercisesTableData e) {
+        final pattern = patternOf(e);
+        final fresh =
+            isStrength &&
+            pattern != MovementPattern.other &&
+            !usedPatterns.contains(pattern);
+        return (fresh ? 4 : 0) +
+            (usedMuscles.contains(_primaryMuscle(e)) ? 0 : 2) +
+            (e.equipment == 'none' ? 0 : 1) +
+            rng.nextDouble() * 0.5;
+      }
+
       final scored = {for (final e in candidates) e: score(e)};
       final pick = candidates.reduce(
         (a, b) => scored[a]! >= scored[b]! ? a : b,

@@ -38,6 +38,7 @@ void main() {
             if (g.role == SessionRole.strength) patternOf(g.exercise),
         };
         expect(fill.unfilled, isEmpty, reason: 'seed $seed');
+        expect(strengthSlots, goal == 'Build muscle' ? 3 : 2);
         if (strengthSlots >= 3) {
           expect(
             patterns,
@@ -50,7 +51,7 @@ void main() {
             reason: 'seed $seed',
           );
         } else {
-          // Two strength slots cannot guarantee both pull and legs.
+          // With two strength slots (Stay active) we cannot guarantee both pull and legs.
           expect(
             patterns.length,
             greaterThanOrEqualTo(2),

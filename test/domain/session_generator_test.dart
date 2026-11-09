@@ -211,6 +211,17 @@ void main() {
         expect([b.sets, b.restSec, b.durationSec], [a.sets, a.restSec, a.durationSec]);
       }
     });
+    test('non-strength blocks do not favor push/pull/legs exercises', () {
+      final pool = [
+        _ex('FB', role: 'warmup', muscles: 'full body'),
+        _ex('SH', role: 'warmup', muscles: 'shoulders'),
+      ];
+      final picked = {
+        for (var seed = 1; seed <= 30; seed++)
+          _fill(pool, _f({SessionRole.warmup: 1}), seed: seed).exercises.first.exercise.name,
+      };
+      expect(picked, {'FB', 'SH'});
+    });
     test('fillFormula output varies across seeds', () {
       final pool = [for (var i = 0; i < 4; i++) _ex('S$i', role: 'strength')];
       final reps = {
