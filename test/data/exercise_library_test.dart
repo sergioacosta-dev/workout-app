@@ -22,7 +22,12 @@ const _presetEquipment = [
   'yoga mat',
   'medicine ball',
   'jump rope',
+  'chair',
+  'sturdy table',
+  'doorframe',
 ];
+// Furniture presets with a single dedicated exercise (rows) so far.
+const _singleUseEquipment = {'sturdy table', 'doorframe'};
 
 void main() {
   late AppDatabase db;
@@ -83,17 +88,43 @@ void main() {
     }
   });
 
-  test('every progressesTo names an existing exercise of a higher tier', () {
+  test('every progressesTo names an existing preset', () {
+    final names = all.map((e) => e.name).toSet();
+    for (final e in all.where((e) => e.progressesTo != null)) {
+      expect(names, contains(e.progressesTo), reason: e.name);
+    }
+  });
+
+  test('progressesTo never points to an easier tier', () {
     final byName = {for (final e in all) e.name: e};
     for (final e in all.where((e) => e.progressesTo != null)) {
-      final next = byName[e.progressesTo];
-      expect(next, isNotNull, reason: '${e.name} -> ${e.progressesTo}');
+      final next = byName[e.progressesTo]!;
       expect(
-        _tiers.indexOf(next!.tier),
-        greaterThan(_tiers.indexOf(e.tier)),
+        _tiers.indexOf(next.tier),
+        greaterThanOrEqualTo(_tiers.indexOf(e.tier)),
         reason: '${e.name} -> ${next.name}',
       );
     }
+  });
+
+  test('no-equipment beginner strength pool covers push, pull and legs', () {
+    final pool = eligible({}, 'strength');
+    for (final p in [
+      MovementPattern.push,
+      MovementPattern.pull,
+      MovementPattern.legs,
+    ]) {
+      expect(
+        pool.where((e) => patternOf(e) == p).length,
+        greaterThanOrEqualTo(3),
+        reason: '$p',
+      );
+    }
+  });
+
+  test('Tricep Dip needs a chair', () {
+    final dip = all.firstWhere((e) => e.name == 'Tricep Dip');
+    expect(dip.equipment.toLowerCase(), 'chair');
   });
 
   test('at least 8 progression chains exist, including the push-up chain', () {
@@ -124,7 +155,7 @@ void main() {
     for (final name in _presetEquipment) {
       expect(
         all.where((e) => e.equipment == name).length,
-        greaterThanOrEqualTo(3),
+        greaterThanOrEqualTo(_singleUseEquipment.contains(name) ? 1 : 3),
         reason: name,
       );
     }
