@@ -89,6 +89,15 @@ final List<ExercisesTableCompanion> coreExercises = [
     isHold: true,
   ),
   presetExercise(
+    'Leg Raise',
+    'core',
+    'none',
+    'weightlifting',
+    'Lie back with legs straight and raise them to vertical. Lower slowly without arching your back.',
+    role: 'core',
+    progressesTo: 'Hollow Hold',
+  ),
+  presetExercise(
     'Plank Shoulder Tap',
     'core,shoulders',
     'none',

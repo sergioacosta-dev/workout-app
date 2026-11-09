@@ -76,6 +76,11 @@ void main() {
     () => expect(all.length, greaterThanOrEqualTo(80)),
   );
 
+  test(
+    'no-equipment beginner core pool has at least 6 exercises',
+    () => expect(eligible({}, 'core').length, greaterThanOrEqualTo(6)),
+  );
+
   test('names are unique', () {
     expect(all.map((e) => e.name).toSet().length, all.length);
   });
