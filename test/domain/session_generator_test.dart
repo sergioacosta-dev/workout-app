@@ -182,12 +182,13 @@ void main() {
   test('strength block of 3 covers push, pull and legs when available', () {
     final pool = [
       for (final m in ['chest', 'shoulders', 'triceps', 'chest'])
-        _ex('Push-$m', role: 'strength', muscles: m),
+        _ex('Push-$m', role: 'strength', muscles: m, equipment: 'dumbbell'),
       _ex('Pull', role: 'strength', muscles: 'back'),
       _ex('Leg', role: 'strength', muscles: 'quads'),
     ];
     for (var seed = 1; seed <= 20; seed++) {
-      final fill = _fill(pool, _f({SessionRole.strength: 3}), seed: seed);
+      final fill = _fill(pool, _f({SessionRole.strength: 3}),
+          equipment: {'dumbbell': 2}, seed: seed);
       expect(
         fill.exercises.map((g) => patternOf(g.exercise)).toSet(),
         {MovementPattern.push, MovementPattern.pull, MovementPattern.legs},
