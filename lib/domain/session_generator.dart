@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/domain/equipment_eligibility.dart';
+import 'package:workout_app/domain/movement_pattern.dart';
 import 'package:workout_app/domain/session_formula.dart';
 
 /// One exercise slot in a generated session, with prescription values.
@@ -128,6 +129,7 @@ SessionFill fillFormula({
 
   for (final block in formula.blocks) {
     final usedMuscles = <String>{};
+    final usedPatterns = <MovementPattern>{};
     for (var slot = 0; slot < block.count; slot++) {
       final candidates = _candidates(
         pool: pool,
@@ -139,7 +141,12 @@ SessionFill fillFormula({
         unfilled.add(block.role);
         continue;
       }
+      // Pattern weight 4 exceeds the max of the other terms (2 + 1 + 0.5).
       double score(ExercisesTableData e) =>
+          (patternOf(e) == MovementPattern.other ||
+                  usedPatterns.contains(patternOf(e))
+              ? 0
+              : 4) +
           (usedMuscles.contains(_primaryMuscle(e)) ? 0 : 2) +
           (e.equipment == 'none' ? 0 : 1) +
           rng.nextDouble() * 0.5;
@@ -149,6 +156,7 @@ SessionFill fillFormula({
       );
       chosenIds.add(pick.id);
       usedMuscles.add(_primaryMuscle(pick));
+      usedPatterns.add(patternOf(pick));
       exercises.add(prescribe(pick, block.role, level));
     }
   }

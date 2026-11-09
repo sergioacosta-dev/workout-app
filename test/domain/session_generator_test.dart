@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:workout_app/data/database.dart';
+import 'package:workout_app/domain/movement_pattern.dart';
 import 'package:workout_app/domain/session_formula.dart';
 import 'package:workout_app/domain/session_generator.dart';
 
@@ -176,5 +177,42 @@ void main() {
       final g = prescribe(_ex('X', role: 'warmup'), SessionRole.warmup, FitnessLevel.beginner);
       expect([g.sets, g.durationSec, g.restSec], [1, 30, 10]);
     });
+  });
+
+  test('strength block of 3 covers push, pull and legs when available', () {
+    final pool = [
+      for (final m in ['chest', 'shoulders', 'triceps', 'chest'])
+        _ex('Push-$m', role: 'strength', muscles: m),
+      _ex('Pull', role: 'strength', muscles: 'back'),
+      _ex('Leg', role: 'strength', muscles: 'quads'),
+    ];
+    for (var seed = 1; seed <= 20; seed++) {
+      final fill = _fill(pool, _f({SessionRole.strength: 3}), seed: seed);
+      expect(
+        fill.exercises.map((g) => patternOf(g.exercise)).toSet(),
+        {MovementPattern.push, MovementPattern.pull, MovementPattern.legs},
+        reason: 'seed $seed',
+      );
+    }
+  });
+
+  test('single-pattern pool still fills', () {
+    final pool = [for (var i = 0; i < 4; i++) _ex('Push$i', role: 'strength', muscles: 'chest')];
+    final fill = _fill(pool, _f({SessionRole.strength: 3}));
+    expect(fill.exercises.length, 3);
+    expect(fill.unfilled, isEmpty);
+  });
+
+  test('count above pattern count repeats patterns without unfilling', () {
+    final pool = [
+      for (var i = 0; i < 2; i++) ...[
+        _ex('Push$i', role: 'strength', muscles: 'chest'),
+        _ex('Pull$i', role: 'strength', muscles: 'back'),
+        _ex('Leg$i', role: 'strength', muscles: 'quads'),
+      ],
+    ];
+    final fill = _fill(pool, _f({SessionRole.strength: 6}));
+    expect(fill.exercises.length, 6);
+    expect(fill.unfilled, isEmpty);
   });
 }
