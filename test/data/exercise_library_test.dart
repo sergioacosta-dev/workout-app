@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
 import 'package:workout_app/domain/equipment_eligibility.dart';
+import 'package:workout_app/domain/movement_pattern.dart';
 import 'package:workout_app/domain/session_formula.dart';
 import 'package:workout_app/domain/session_generator.dart';
 
@@ -175,5 +176,16 @@ void main() {
     expect(byName['Alternate Foot Skip']!.tier, 'intermediate');
     expect(byName['Basic Bounce']!.progressesTo, 'Alternate Foot Skip');
     expect(byName['Boxer Skip']!.progressesTo, 'Double Under');
+  });
+
+  test('every strength exercise has a movement pattern', () {
+    final unmapped = all
+        .where((e) =>
+            e.role == 'strength' &&
+            e.muscleGroups.split(',').first.trim().toLowerCase() !=
+                'full body' &&
+            patternOf(e) == MovementPattern.other)
+        .map((e) => '${e.name} (${e.muscleGroups})');
+    expect(unmapped, isEmpty);
   });
 }
