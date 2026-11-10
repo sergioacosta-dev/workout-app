@@ -34,6 +34,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
   final _weightCtrl = TextEditingController();
   bool _loading = true;
   bool _resting = false;
+  bool _saving = false; // blocks double taps while a set is being written
   int _restSec = 0; // rest after the set just logged
   bool _showInfo = false;
   String? _error;
@@ -102,6 +103,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
   }
 
   Future<void> _logAndAdvance() async {
+    // _saving: a write is in flight. _resting: a stale tap from the frame
+    // before the rest view replaced this button.
+    if (_saving || _resting) return;
     final weight = double.tryParse(_weightCtrl.text.trim());
     if (!_currentExercise.isHold) {
       if (_reps <= 0) {
@@ -118,6 +122,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       }
     }
 
+    setState(() => _saving = true);
+    var leaving = false;
     try {
       final db = ref.read(databaseProvider);
       final hold = _currentExercise.isHold;
@@ -132,6 +138,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
 
       if (_isFinalSet) {
         await db.sessionDao.completeSession(_sessionId);
+        leaving = true; // stay disabled while the route changes
         if (mounted) context.go('/summary/$_sessionId');
         return;
       }
@@ -145,6 +152,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
           ),
         );
       }
+    } finally {
+      if (mounted && !leaving) setState(() => _saving = false);
     }
   }
 
@@ -219,7 +228,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
     }
 
     final text = Theme.of(context).textTheme;
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         leading: IconButton(
           tooltip: 'Quit workout',
@@ -276,6 +285,14 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
           ],
         ),
       ),
+    );
+    // System back asks like the close button, so sets are never orphaned.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmQuit();
+      },
+      child: scaffold,
     );
   }
 
@@ -361,7 +378,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
           child: SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: _logAndAdvance,
+              onPressed: _saving ? null : _logAndAdvance,
               child: Text(_isFinalSet ? 'Finish workout' : 'Done set $_currentSet'),
             ),
           ),

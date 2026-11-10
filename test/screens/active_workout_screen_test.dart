@@ -61,12 +61,15 @@ Future<void> _settle(WidgetTester t) async {
   }
 }
 
-Future<void> _pumpScreen(WidgetTester t, int routineId) async {
+/// [pushed]: start at '/' and push the screen, as the app does, so a
+/// system back press has a route to pop to.
+Future<void> _pumpScreen(WidgetTester t, int routineId,
+    {bool pushed = false}) async {
   t.view.physicalSize = const Size(320, 700);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   final router = GoRouter(
-    initialLocation: '/w',
+    initialLocation: pushed ? '/' : '/w',
     routes: [
       GoRoute(path: '/', builder: (_, _) => const Text('home')),
       GoRoute(
@@ -83,6 +86,10 @@ Future<void> _pumpScreen(WidgetTester t, int routineId) async {
     overrides: [databaseProvider.overrideWithValue(db)],
     child: MaterialApp.router(theme: AppTheme.dark(), routerConfig: router),
   ));
+  if (pushed) {
+    router.push('/w');
+    await t.pump();
+  }
   await _settle(t);
 }
 
@@ -264,6 +271,80 @@ void main() {
     await _tapText(t, 'Done set 1');
     expect(find.byType(RestView), findsOneWidget);
     expect(t.takeException(), isNull);
+    await _tearDown(t);
+  });
+
+  testWidgets('double tap on done set logs one set', (t) async {
+    final rid = await _setUpDb(t, squatThenPlank);
+    await _pumpScreen(t, rid);
+    await t.tap(find.text('Done set 1'));
+    await t.tap(find.text('Done set 1'));
+    await _settle(t);
+
+    final sid = (await _sessions(t)).single.id;
+    final sets = (await t.runAsync(() => db.sessionDao.getSetsForSession(sid)))!;
+    expect(sets, hasLength(1));
+    expect(find.byType(RestView), findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('double tap on the final set logs one set and finishes', (t) async {
+    final rid = await _setUpDb(t, [(_squat, 1, 8, null)]);
+    await _pumpScreen(t, rid);
+    await t.tap(find.text('Finish workout'));
+    await t.tap(find.text('Finish workout'));
+    await _settle(t);
+
+    final sid = (await _sessions(t)).single.id;
+    final sets = (await t.runAsync(() => db.sessionDao.getSetsForSession(sid)))!;
+    expect(sets, hasLength(1));
+    expect(find.text('summary $sid'), findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('back press after one set asks, then ending completes the session',
+      (t) async {
+    final rid = await _setUpDb(t, squatThenPlank);
+    await _pumpScreen(t, rid, pushed: true);
+    await _tapText(t, 'Done set 1');
+
+    await t.binding.handlePopRoute();
+    await t.pump();
+    expect(find.text('Keep going'), findsOneWidget);
+    await _tapText(t, 'End workout');
+
+    expect(find.text('home'), findsOneWidget);
+    final sid = (await _sessions(t)).single.id;
+    final s = await t.runAsync(() => db.sessionDao.getSession(sid));
+    expect(s!.completedAt, isNotNull);
+    await _tearDown(t);
+  });
+
+  testWidgets('back press with zero sets and ending deletes the session',
+      (t) async {
+    final rid = await _setUpDb(t, squatThenPlank);
+    await _pumpScreen(t, rid, pushed: true);
+    expect(await _sessions(t), hasLength(1));
+
+    await t.binding.handlePopRoute();
+    await t.pump();
+    await _tapText(t, 'End workout');
+
+    expect(find.text('home'), findsOneWidget);
+    expect(await _sessions(t), isEmpty);
+    await _tearDown(t);
+  });
+
+  testWidgets('back press then keep going stays on the workout', (t) async {
+    final rid = await _setUpDb(t, squatThenPlank);
+    await _pumpScreen(t, rid, pushed: true);
+
+    await t.binding.handlePopRoute();
+    await t.pump();
+    await _tapText(t, 'Keep going');
+
+    expect(find.text('Done set 1'), findsOneWidget);
+    expect(find.text('home'), findsNothing);
     await _tearDown(t);
   });
 }
