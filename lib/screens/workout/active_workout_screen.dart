@@ -1,8 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../providers/database_provider.dart';
+import '../../data/daos/session_dao.dart';
 import '../../data/database.dart';
+import '../../providers/database_provider.dart';
+import '../../widgets/rep_stepper.dart';
+import '../../widgets/rest_view.dart';
+import '../../widgets/segment_bar.dart';
+import '../../widgets/set_dots.dart';
+
+const _kDefaultReps = 8;
+const _kMaxReps = 99;
 
 class ActiveWorkoutScreen extends ConsumerStatefulWidget {
   final int routineId;
@@ -15,21 +25,35 @@ class ActiveWorkoutScreen extends ConsumerStatefulWidget {
 class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
   List<RoutineExercisesTableData> _routineExercises = [];
   List<ExercisesTableData> _exercises = [];
+  final Map<int, LastPerformance?> _lastTime = {};
   RoutinesTableData? _routine;
   int _sessionId = -1;
   int _exerciseIndex = 0;
   int _currentSet = 1;
-  int? _repsInput;
-  double? _weightInput;
+  int _reps = _kDefaultReps;
+  final _weightCtrl = TextEditingController();
   bool _loading = true;
   bool _resting = false;
-  int _restCountdown = 0;
+  int _restSec = 0; // rest after the set just logged
+  bool _showInfo = false;
   String? _error;
+  int _elapsedSec = 0;
+  Timer? _clock;
 
   @override
   void initState() {
     super.initState();
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _elapsedSec++);
+    });
     _init();
+  }
+
+  @override
+  void dispose() {
+    _clock?.cancel();
+    _weightCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _init() async {
@@ -44,29 +68,49 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
           .map((re) => all.firstWhere((e) => e.id == re.exerciseId))
           .toList();
       _sessionId = await db.sessionDao.startSession(widget.routineId);
-      if (mounted) setState(() => _loading = false);
+      for (final ex in _exercises) {
+        _lastTime[ex.id] ??= await db.sessionDao
+            .lastPerformance(ex.id, excludeSessionId: _sessionId);
+      }
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        if (_exercises.isNotEmpty) _resetRepsForExercise();
+      });
     } catch (e, st) {
       debugPrint('ActiveWorkoutScreen._init failed: $e\n$st');
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = 'Could not load this workout.';
           _loading = false;
         });
+      }
     }
   }
 
   RoutineExercisesTableData get _currentRE => _routineExercises[_exerciseIndex];
   ExercisesTableData get _currentExercise => _exercises[_exerciseIndex];
+  bool get _isFinalSet =>
+      _currentSet >= _currentRE.sets &&
+      _exerciseIndex >= _routineExercises.length - 1;
+
+  /// Entering an exercise: last-time reps, else the routine's reps, else 8.
+  /// Between sets [_reps] is kept, so it carries the previous set's reps.
+  void _resetRepsForExercise() {
+    final seed = _lastTime[_currentExercise.id]?.reps ?? _currentRE.reps;
+    _reps = (seed ?? _kDefaultReps).clamp(1, _kMaxReps);
+  }
 
   Future<void> _logAndAdvance() async {
+    final weight = double.tryParse(_weightCtrl.text.trim());
     if (!_currentExercise.isHold) {
-      if (_repsInput != null && _repsInput! <= 0) {
+      if (_reps <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Reps must be greater than 0')),
         );
         return;
       }
-      if (_weightInput != null && _weightInput! < 0) {
+      if (weight != null && weight < 0) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Weight cannot be negative')),
         );
@@ -76,24 +120,22 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
 
     try {
       final db = ref.read(databaseProvider);
+      final hold = _currentExercise.isHold;
       await db.sessionDao.logSet(
         sessionId: _sessionId,
         exerciseId: _currentExercise.id,
         setNumber: _currentSet,
-        reps: _repsInput,
-        weightKg: _weightInput,
-        holdSec: _currentExercise.isHold ? _currentRE.durationSec : null,
+        reps: hold ? null : _reps,
+        weightKg: hold ? null : weight,
+        holdSec: hold ? _currentRE.durationSec : null,
       );
 
-      final isLastSet = _currentSet >= _currentRE.sets;
-      final isLastExercise = _exerciseIndex >= _routineExercises.length - 1;
-
-      if (isLastSet && isLastExercise) {
+      if (_isFinalSet) {
         await db.sessionDao.completeSession(_sessionId);
         if (mounted) context.go('/summary/$_sessionId');
         return;
       }
-      _advance(isLastSet);
+      if (mounted) _advance(_currentSet >= _currentRE.sets);
     } catch (e, st) {
       debugPrint('ActiveWorkoutScreen._logAndAdvance failed: $e\n$st');
       if (mounted) {
@@ -106,38 +148,63 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
     }
   }
 
+  /// Rests after every non-final set, using the finished row's restSec;
+  /// the rest view previews the next set (possibly of the next exercise).
   void _advance(bool isLastSet) {
-    if (isLastSet) {
-      setState(() {
+    setState(() {
+      _restSec = _currentRE.restSec;
+      if (isLastSet) {
         _exerciseIndex++;
         _currentSet = 1;
-        _repsInput = null;
-        _weightInput = null;
-      });
-    } else {
-      setState(() {
+        _showInfo = false;
+        _weightCtrl.clear();
+        _resetRepsForExercise();
+      } else {
         _currentSet++;
-        _repsInput = null;
-        _weightInput = null;
-        _resting = true;
-        _restCountdown = _currentRE.restSec;
-      });
-      _runRest();
-    }
+      }
+      _resting = _restSec > 0;
+    });
   }
 
-  Future<void> _runRest() async {
-    while (_restCountdown > 0 && _resting) {
-      await Future.delayed(const Duration(seconds: 1));
-      if (mounted) setState(() => _restCountdown--);
+  Future<void> _confirmQuit() async {
+    final end = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Quit workout?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep going'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('End workout'),
+          ),
+        ],
+      ),
+    );
+    if (end != true) return;
+    if (_sessionId != -1) {
+      try {
+        await ref.read(databaseProvider).sessionDao.finishEarly(_sessionId);
+      } catch (e, st) {
+        // Sets already logged stay saved; only the session's end state is lost.
+        debugPrint('ActiveWorkoutScreen.finishEarly failed: $e\n$st');
+      }
     }
-    if (mounted) setState(() => _resting = false);
+    if (mounted) context.go('/');
+  }
+
+  String get _elapsed {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(_elapsedSec ~/ 60)}:${two(_elapsedSec % 60)}';
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_loading)
+    if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     if (_error != null) {
       return Scaffold(
         appBar: AppBar(),
@@ -151,123 +218,202 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       );
     }
 
-    final ex = _currentExercise;
-    final re = _currentRE;
-
+    final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_routine?.name ?? 'Workout'),
         leading: IconButton(
+          tooltip: 'Quit workout',
           icon: const Icon(Icons.close),
-          onPressed: () => showDialog(
-            context: context,
-            builder: (_) => AlertDialog(
-              title: const Text('Quit workout?'),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Keep going'),
-                ),
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    context.go('/');
-                  },
-                  child: const Text('Quit'),
-                ),
-              ],
+          onPressed: _confirmQuit,
+        ),
+        title: Text(
+          _routine?.name ?? 'Workout',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: Semantics(
+                label: 'Elapsed $_elapsed',
+                child: Text(_elapsed, style: text.titleMedium),
+              ),
             ),
           ),
-        ),
+        ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: _resting ? _buildRestView() : _buildExerciseView(ex, re),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
+              child: SegmentBar(
+                total: _routineExercises.length,
+                current: _exerciseIndex,
+              ),
+            ),
+            Expanded(
+              child: _resting
+                  ? Center(
+                      child: SingleChildScrollView(
+                        child: RestView(
+                          key: ValueKey('rest-$_exerciseIndex-$_currentSet'),
+                          totalSec: _restSec,
+                          nextTitle:
+                              '${_currentExercise.name} · set $_currentSet',
+                          nextHint: _currentExercise.isHold
+                              ? null
+                              : 'Aim for $_reps+ reps',
+                          onDone: () {
+                            if (mounted) setState(() => _resting = false);
+                          },
+                        ),
+                      ),
+                    )
+                  : _buildExerciseView(),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildRestView() => Column(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      const Text(
-        'Rest',
-        style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-      ),
-      const SizedBox(height: 16),
-      Text(
-        '$_restCountdown s',
-        style: const TextStyle(fontSize: 72, fontWeight: FontWeight.w200),
-      ),
-      const SizedBox(height: 32),
-      FilledButton(
-        onPressed: () => setState(() => _resting = false),
-        child: const Text('Skip Rest'),
-      ),
-    ],
-  );
+  Widget _buildExerciseView() {
+    final theme = Theme.of(context);
+    final text = theme.textTheme;
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final ex = _currentExercise;
+    final re = _currentRE;
+    final last = _lastTime[ex.id];
 
-  Widget _buildExerciseView(
-    ExercisesTableData ex,
-    RoutineExercisesTableData re,
-  ) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        'Exercise ${_exerciseIndex + 1} of ${_routineExercises.length}',
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
-      const SizedBox(height: 4),
-      Text(
-        ex.name,
-        style: Theme.of(
-          context,
-        ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-      ),
-      const SizedBox(height: 4),
-      Text(
-        'Set $_currentSet of ${re.sets}',
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
-      const SizedBox(height: 16),
-      Text(ex.instructions, style: Theme.of(context).textTheme.bodyMedium),
-      const Spacer(),
-      if (!ex.isHold) ...[
-        TextFormField(
-          decoration: const InputDecoration(
-            labelText: 'Reps',
-            border: OutlineInputBorder(),
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: Text(ex.name, style: text.headlineMedium)),
+                    IconButton(
+                      tooltip: 'Instructions',
+                      isSelected: _showInfo,
+                      icon: const Icon(Icons.info_outline),
+                      selectedIcon: const Icon(Icons.info),
+                      onPressed: () => setState(() => _showInfo = !_showInfo),
+                    ),
+                  ],
+                ),
+                Text(
+                  ex.muscleGroups.split(',').map((m) => m.trim()).join(' · '),
+                  style: text.bodyMedium?.copyWith(color: muted),
+                ),
+                const SizedBox(height: 12),
+                SetDots(total: re.sets, current: _currentSet),
+                if (_showInfo) ...[
+                  const SizedBox(height: 12),
+                  Text(ex.instructions, style: text.bodyMedium),
+                ],
+                if (last != null) ...[
+                  const SizedBox(height: 16),
+                  _LastTimeCard(last: last, isHold: ex.isHold),
+                ],
+                const SizedBox(height: 24),
+                if (ex.isHold)
+                  Center(
+                    child: Text(
+                      re.durationSec == null
+                          ? 'Hold'
+                          : 'Hold for ${re.durationSec}s',
+                      style: text.headlineLarge,
+                    ),
+                  )
+                else
+                  Center(
+                    child: RepStepper(
+                      value: _reps,
+                      max: _kMaxReps,
+                      onChanged: (v) => setState(() => _reps = v),
+                    ),
+                  ),
+                if (!ex.isHold && ex.equipment != 'none') ...[
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _weightCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Weight (kg, optional)',
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
-          keyboardType: TextInputType.number,
-          onChanged: (v) => _repsInput = int.tryParse(v),
         ),
-        const SizedBox(height: 12),
-        TextFormField(
-          decoration: const InputDecoration(
-            labelText: 'Weight (kg) — optional',
-            border: OutlineInputBorder(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _logAndAdvance,
+              child: Text(_isFinalSet ? 'Finish workout' : 'Done set $_currentSet'),
+            ),
           ),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          onChanged: (v) => _weightInput = double.tryParse(v),
         ),
-      ] else
-        Text(
-          'Hold for ${re.durationSec}s',
-          style: Theme.of(context).textTheme.headlineLarge,
-        ),
-      const SizedBox(height: 24),
-      SizedBox(
-        width: double.infinity,
-        child: FilledButton(
-          onPressed: _logAndAdvance,
-          child: Text(
-            _exerciseIndex >= _routineExercises.length - 1 &&
-                    _currentSet >= re.sets
-                ? 'Finish Workout'
-                : 'Done — Next',
+      ],
+    );
+  }
+}
+
+class _LastTimeCard extends StatelessWidget {
+  const _LastTimeCard({required this.last, required this.isHold});
+
+  final LastPerformance last;
+  final bool isHold;
+
+  static String _kg(double w) =>
+      w == w.roundToDouble() ? w.toInt().toString() : w.toString();
+
+  String get _summary {
+    final base = isHold && last.holdSec != null
+        ? '${last.holdSec}s hold'
+        : last.reps != null
+            ? '${last.sets} x ${last.reps} reps'
+            : '${last.sets} sets';
+    final w = last.weightKg;
+    return w == null ? base : '$base · ${_kg(w)} kg';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: double.infinity,
+      child: Card(
+        color: theme.colorScheme.surfaceContainerHighest,
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Last time',
+                style: theme.textTheme.labelMedium
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 4),
+              Text(_summary, style: theme.textTheme.titleMedium),
+            ],
           ),
         ),
       ),
-    ],
-  );
+    );
+  }
 }

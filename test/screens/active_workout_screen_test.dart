@@ -1,0 +1,269 @@
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:workout_app/data/database.dart';
+import 'package:workout_app/data/seed/preset_exercises.dart';
+import 'package:workout_app/providers/database_provider.dart';
+import 'package:workout_app/screens/workout/active_workout_screen.dart';
+import 'package:workout_app/theme/app_theme.dart';
+import 'package:workout_app/widgets/rep_stepper.dart';
+import 'package:workout_app/widgets/rest_view.dart';
+
+const _squat = 'Barbell Squat'; // barbell, reps-based
+const _plank = 'Plank'; // equipment none, hold
+
+/// (exercise name, sets, reps, durationSec)
+typedef _Row = (String, int, int?, int?);
+
+late AppDatabase db;
+
+Future<int> _exId(String name) async =>
+    (await db.exerciseDao.getAllExercises()).firstWhere((e) => e.name == name).id;
+
+/// Fresh seeded DB plus a routine built from [rows]; returns the routine id.
+Future<int> _setUpDb(WidgetTester t, List<_Row> rows) async {
+  return (await t.runAsync(() async {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    await seedExercises(db);
+    final id = await db.routineDao.createRoutine(
+      name: 'Leg Day',
+      description: '',
+      style: 'weightlifting',
+      goal: 'Build muscle',
+      level: 'Beginner',
+      equipment: 'None',
+      estimatedMinutes: 30,
+    );
+    for (var i = 0; i < rows.length; i++) {
+      final (name, sets, reps, dur) = rows[i];
+      await db.routineDao.addExerciseToRoutine(
+        routineId: id,
+        exerciseId: await _exId(name),
+        sortOrder: i,
+        sets: sets,
+        reps: reps,
+        durationSec: dur,
+        restSec: 60,
+      );
+    }
+    return id;
+  }))!;
+}
+
+/// Lets real-async DB work finish, then rebuilds.
+Future<void> _settle(WidgetTester t) async {
+  for (var i = 0; i < 5; i++) {
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await t.pump();
+  }
+}
+
+Future<void> _pumpScreen(WidgetTester t, int routineId) async {
+  t.view.physicalSize = const Size(320, 700);
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  final router = GoRouter(
+    initialLocation: '/w',
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const Text('home')),
+      GoRoute(
+        path: '/summary/:sessionId',
+        builder: (_, s) => Text('summary ${s.pathParameters['sessionId']}'),
+      ),
+      GoRoute(
+        path: '/w',
+        builder: (_, _) => ActiveWorkoutScreen(routineId: routineId),
+      ),
+    ],
+  );
+  await t.pumpWidget(ProviderScope(
+    overrides: [databaseProvider.overrideWithValue(db)],
+    child: MaterialApp.router(theme: AppTheme.dark(), routerConfig: router),
+  ));
+  await _settle(t);
+}
+
+/// Disposes the screen (cancelling its timers) and closes the DB.
+Future<void> _tearDown(WidgetTester t) async {
+  await t.pumpWidget(const SizedBox());
+  await t.runAsync(db.close);
+}
+
+Future<List<WorkoutSessionsTableData>> _sessions(WidgetTester t) async =>
+    (await t.runAsync(() => db.select(db.workoutSessionsTable).get()))!;
+
+Future<void> _tapText(WidgetTester t, String text) async {
+  await t.tap(find.text(text));
+  await _settle(t);
+}
+
+void main() {
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  final squatThenPlank = <_Row>[(_squat, 2, 10, null), (_plank, 1, null, 30)];
+
+  testWidgets('shows last time from a previous finished session and prefills the stepper',
+      (t) async {
+    final rid = await _setUpDb(t, squatThenPlank);
+    await t.runAsync(() async {
+      final sid = await db.sessionDao.startSession(rid);
+      final squat = await _exId(_squat);
+      await db.sessionDao.logSet(
+          sessionId: sid, exerciseId: squat, setNumber: 1, reps: 6, weightKg: 40);
+      await db.sessionDao.logSet(
+          sessionId: sid, exerciseId: squat, setNumber: 2, reps: 7, weightKg: 40);
+      await db.sessionDao.completeSession(sid);
+    });
+    await _pumpScreen(t, rid);
+
+    expect(find.text('Last time'), findsOneWidget);
+    expect(find.text('2 x 7 reps · 40 kg'), findsOneWidget);
+    expect(
+        find.descendant(of: find.byType(RepStepper), matching: find.text('7')),
+        findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('hides the last-time card with no history', (t) async {
+    final rid = await _setUpDb(t, squatThenPlank);
+    await _pumpScreen(t, rid);
+
+    expect(find.text('Leg Day'), findsOneWidget);
+    expect(find.text(_squat), findsOneWidget);
+    expect(find.text('Last time'), findsNothing);
+    expect(
+        find.descendant(of: find.byType(RepStepper), matching: find.text('10')),
+        findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget); // weight: barbell
+    expect(find.text('00:00'), findsOneWidget);
+    await t.pump(const Duration(seconds: 2));
+    expect(find.text('00:02'), findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('done set advances the set dots and shows the rest view', (t) async {
+    final rid = await _setUpDb(t, squatThenPlank);
+    await _pumpScreen(t, rid);
+    expect(find.byKey(const Key('dot-current')), findsOneWidget);
+    expect(find.byKey(const Key('dot-done')), findsNothing);
+
+    await _tapText(t, 'Done set 1');
+
+    expect(find.byType(RestView), findsOneWidget);
+    expect(find.byType(RepStepper), findsNothing);
+    expect(find.text('$_squat · set 2'), findsOneWidget);
+    expect(find.text('Aim for 10+ reps'), findsOneWidget);
+    final sid = (await _sessions(t)).single.id;
+    final sets = (await t.runAsync(() => db.sessionDao.getSetsForSession(sid)))!;
+    expect(sets.single.reps, 10);
+
+    await t.pump(const Duration(seconds: 61)); // rest runs out
+    expect(find.byType(RestView), findsNothing);
+    expect(find.byKey(const Key('dot-done')), findsOneWidget);
+    expect(find.text('Done set 2'), findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('skipping rest returns to the exercise view', (t) async {
+    final rid = await _setUpDb(t, squatThenPlank);
+    await _pumpScreen(t, rid);
+    for (var i = 0; i < 2; i++) {
+      await t.tap(find.byTooltip('More'));
+      await t.pump();
+    }
+    await _tapText(t, 'Done set 1');
+    expect(find.text('Aim for 12+ reps'), findsOneWidget);
+
+    await _tapText(t, 'Skip rest');
+
+    expect(find.byType(RestView), findsNothing);
+    expect(find.text('Done set 2'), findsOneWidget);
+    expect(
+        find.descendant(of: find.byType(RepStepper), matching: find.text('12')),
+        findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('hold exercise shows hold text and no stepper', (t) async {
+    final rid = await _setUpDb(t, [(_plank, 1, null, 30), (_squat, 1, 8, null)]);
+    await _pumpScreen(t, rid);
+
+    expect(find.text(_plank), findsOneWidget);
+    expect(find.text('Hold for 30s'), findsOneWidget);
+    expect(find.byType(RepStepper), findsNothing);
+    expect(find.byType(TextField), findsNothing); // equipment none
+    await _tearDown(t);
+  });
+
+  testWidgets('quit after one logged set completes the session', (t) async {
+    final rid = await _setUpDb(t, squatThenPlank);
+    await _pumpScreen(t, rid);
+    await _tapText(t, 'Done set 1');
+    await t.tap(find.byIcon(Icons.close));
+    await t.pump();
+    expect(find.text('Keep going'), findsOneWidget);
+
+    await _tapText(t, 'End workout');
+
+    expect(find.text('home'), findsOneWidget);
+    final sid = (await _sessions(t)).single.id;
+    final s = await t.runAsync(() => db.sessionDao.getSession(sid));
+    expect(s!.completedAt, isNotNull);
+    await _tearDown(t);
+  });
+
+  testWidgets('quit with zero sets deletes the session', (t) async {
+    final rid = await _setUpDb(t, squatThenPlank);
+    await _pumpScreen(t, rid);
+    expect(await _sessions(t), hasLength(1));
+    await t.tap(find.byIcon(Icons.close));
+    await t.pump();
+
+    await _tapText(t, 'End workout');
+
+    expect(find.text('home'), findsOneWidget);
+    expect(await _sessions(t), isEmpty);
+    await _tearDown(t);
+  });
+
+  testWidgets('finishing the last set navigates to the summary', (t) async {
+    final rid = await _setUpDb(t, [(_squat, 1, 8, null), (_plank, 1, null, 30)]);
+    await _pumpScreen(t, rid);
+    await _tapText(t, 'Done set 1'); // last squat set rests before the plank
+    expect(find.text('$_plank · set 1'), findsOneWidget);
+    expect(find.textContaining('Aim for'), findsNothing); // hold: no hint
+    await _tapText(t, 'Skip rest');
+    expect(find.text(_plank), findsOneWidget);
+
+    await _tapText(t, 'Finish workout');
+
+    final sid = (await _sessions(t)).single.id;
+    expect(find.text('summary $sid'), findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('renders without overflow at text scale 1.3', (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    final rid = await _setUpDb(t, squatThenPlank);
+    await t.runAsync(() async {
+      final sid = await db.sessionDao.startSession(rid);
+      await db.sessionDao.logSet(
+          sessionId: sid, exerciseId: await _exId(_squat), setNumber: 1,
+          reps: 8, weightKg: 102.5);
+      await db.sessionDao.completeSession(sid);
+    });
+    await _pumpScreen(t, rid);
+    await t.tap(find.byTooltip('Instructions'));
+    await t.pump();
+    expect(t.takeException(), isNull);
+
+    await _tapText(t, 'Done set 1');
+    expect(find.byType(RestView), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await _tearDown(t);
+  });
+}
