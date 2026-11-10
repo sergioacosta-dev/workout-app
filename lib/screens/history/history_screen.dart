@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../domain/friendly_date.dart';
 import '../../providers/database_provider.dart';
 import '../../data/database.dart';
 
@@ -14,7 +15,6 @@ class HistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final history = ref.watch(_historyProvider);
-    final db = ref.watch(databaseProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('History')),
@@ -31,36 +31,68 @@ class HistoryScreen extends ConsumerWidget {
           return ListView.builder(
             padding: const EdgeInsets.all(12),
             itemCount: sessions.length,
-            itemBuilder: (_, i) {
-              final s = sessions[i];
-              final duration = s.completedAt != null
-                  ? s.completedAt!.difference(s.startedAt)
-                  : Duration.zero;
-              return FutureBuilder<RoutinesTableData?>(
-                future: db.routineDao.getRoutineById(s.routineId),
-                builder: (_, snap) => Card(
-                  child: ListTile(
-                    title: Text(snap.data?.name ?? 'Workout'),
-                    subtitle: Text(_formatDate(s.startedAt)),
-                    trailing: Text('${duration.inMinutes}m'),
-                  ),
-                ),
-              );
-            },
+            itemBuilder: (_, i) => _HistoryRow(sessions[i]),
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Text('$e'),
+        error: (e, _) => Center(child: Text('$e')),
       ),
     );
   }
+}
 
-  String _formatDate(DateTime dt) {
-    final now = DateTime.now();
-    final diff = now.difference(dt);
-    if (diff.inDays == 0)
-      return 'Today ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
-    if (diff.inDays == 1) return 'Yesterday';
-    return '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+/// One query pair per visible row (ListView.builder is lazy, so only on-screen
+/// rows query).
+class _HistoryRow extends ConsumerWidget {
+  final WorkoutSessionsTableData session;
+  const _HistoryRow(this.session);
+
+  Future<(String, int)> _load(AppDatabase db) async {
+    final routine = await db.routineDao.getRoutineById(session.routineId);
+    final sets = await db.sessionDao.getSetsForSession(session.id);
+    return (routine?.name ?? 'Workout', sets.length);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final s = session;
+    final minutes = s.completedAt?.difference(s.startedAt).inMinutes ?? 0;
+    return FutureBuilder<(String, int)>(
+      future: _load(ref.watch(databaseProvider)),
+      builder: (_, snap) {
+        final name = snap.data?.$1 ?? 'Workout';
+        final sets = snap.data?.$2;
+        return Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(name, style: theme.textTheme.titleLarge),
+                      const SizedBox(height: 4),
+                      Text(
+                        [
+                          friendlyDate(s.startedAt, DateTime.now()),
+                          if (sets != null) '$sets sets',
+                        ].join(' · '),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text('${minutes}m', style: theme.textTheme.titleMedium),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }

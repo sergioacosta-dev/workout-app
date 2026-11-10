@@ -53,9 +53,9 @@ class _DrillTimerTab extends ConsumerWidget {
     final theme = Theme.of(context);
 
     final phaseColor = switch (state.phase) {
-      TimerPhase.work => Colors.red,
-      TimerPhase.rest => Colors.green,
-      TimerPhase.done => Colors.blue,
+      TimerPhase.work => theme.colorScheme.primary,
+      TimerPhase.rest => theme.colorScheme.tertiary,
+      TimerPhase.done => theme.colorScheme.onSurfaceVariant,
       _ => theme.colorScheme.primary,
     };
 
@@ -67,7 +67,7 @@ class _DrillTimerTab extends ConsumerWidget {
     };
 
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(16),
       child: Column(
         children: [
           if (state.phase == TimerPhase.idle) ...[
@@ -125,16 +125,21 @@ class _DrillTimerTab extends ConsumerWidget {
             FilledButton(onPressed: notifier.reset, child: const Text('Reset'))
           else
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                OutlinedButton(
-                  onPressed: notifier.reset,
-                  child: const Text('Reset'),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: notifier.reset,
+                    child: const Text('Reset'),
+                  ),
                 ),
                 const SizedBox(width: 16),
-                FilledButton(
-                  onPressed: state.isRunning ? notifier.pause : notifier.resume,
-                  child: Text(state.isRunning ? 'Pause' : 'Resume'),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: state.isRunning
+                        ? notifier.pause
+                        : notifier.resume,
+                    child: Text(state.isRunning ? 'Pause' : 'Resume'),
+                  ),
                 ),
               ],
             ),
@@ -154,8 +159,8 @@ class _SecondPicker extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      SizedBox(width: 80, child: Text('$label:', textAlign: TextAlign.right)),
-      const SizedBox(width: 12),
+      SizedBox(width: 64, child: Text('$label:', textAlign: TextAlign.right)),
+      const SizedBox(width: 8),
       IconButton(
         icon: const Icon(Icons.remove),
         onPressed: () => onChanged((value - 5).clamp(5, 300)),
