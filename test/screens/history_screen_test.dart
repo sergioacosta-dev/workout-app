@@ -102,4 +102,69 @@ void main() {
     expect(find.text('Workout'), findsOneWidget);
     await _tearDown(t);
   });
+
+  testWidgets('history provider re-queries after the screen is left', (
+    t,
+  ) async {
+    await _setUp(t);
+    Future<void> addSession() => db.sessionDao
+        .startSession(1)
+        .then((id) => db.sessionDao.completeSession(id));
+    await t.runAsync(() async {
+      await _routine('Leg Day');
+      await addSession();
+    });
+    final container = ProviderContainer(
+      overrides: [databaseProvider.overrideWithValue(db)],
+    );
+    addTearDown(container.dispose);
+    await t.runAsync(() async {
+      // Listen like the screen does, then stop listening (leave the screen).
+      final sub = container.listen(historySessionsProvider, (_, _) {});
+      expect((await container.read(historySessionsProvider.future)).length, 1);
+      sub.close();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await addSession();
+      expect((await container.read(historySessionsProvider.future)).length, 2);
+    });
+    await _tearDown(t);
+  });
+
+  testWidgets('a row query failure is logged and shows Workout', (t) async {
+    await _setUp(t);
+    await t.runAsync(() async {
+      final rid = await _routine('Leg Day');
+      final sid = await db.sessionDao.startSession(rid);
+      await db.sessionDao.completeSession(sid);
+    });
+    final logged = <String>[];
+    final orig = debugPrint;
+    debugPrint = (String? m, {int? wrapWidth}) => logged.add(m ?? '');
+    try {
+      // List loads first, then the DB goes away before rows query.
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: MaterialApp(
+            theme: AppTheme.dark(),
+            home: const HistoryScreen(),
+          ),
+        ),
+      );
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await t.runAsync(db.close);
+      await t.pump();
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await t.pump();
+      expect(find.text('Workout'), findsOneWidget);
+      expect(logged.where((m) => m.contains('HistoryScreen')), isNotEmpty);
+    } finally {
+      debugPrint = orig;
+    }
+    await t.pumpWidget(const SizedBox());
+  });
 }

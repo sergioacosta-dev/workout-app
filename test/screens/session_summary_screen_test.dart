@@ -165,4 +165,21 @@ void main() {
     expect(find.text('Done'), findsOneWidget);
     await _close(t);
   });
+
+  testWidgets('a failing DB shows not found and logs the error', (t) async {
+    final sid = await _setUp(t);
+    await t.runAsync(db.close);
+    final logged = <String>[];
+    final orig = debugPrint;
+    debugPrint = (String? m, {int? wrapWidth}) => logged.add(m ?? '');
+    try {
+      await _pump(t, sid);
+      expect(find.text('Workout not found'), findsOneWidget);
+      expect(
+          logged.where((m) => m.contains('SessionSummaryScreen')), isNotEmpty);
+    } finally {
+      debugPrint = orig;
+    }
+    await t.pumpWidget(const SizedBox());
+  });
 }

@@ -20,6 +20,15 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
   late final Future<_Summary?> _future = _load();
 
   Future<_Summary?> _load() async {
+    try {
+      return await _query();
+    } catch (e, st) {
+      debugPrint('SessionSummaryScreen._load failed: $e\n$st');
+      return null; // shown as "not found"
+    }
+  }
+
+  Future<_Summary?> _query() async {
     final dao = ref.read(databaseProvider).sessionDao;
     final session = await dao.getSession(widget.sessionId);
     if (session == null) return null;

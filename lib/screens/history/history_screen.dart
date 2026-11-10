@@ -4,17 +4,19 @@ import '../../domain/friendly_date.dart';
 import '../../providers/database_provider.dart';
 import '../../data/database.dart';
 
-final _historyProvider = FutureProvider<List<WorkoutSessionsTableData>>((ref) {
-  final db = ref.watch(databaseProvider);
-  return db.sessionDao.getCompletedSessions();
-});
+@visibleForTesting
+final historySessionsProvider =
+    FutureProvider.autoDispose<List<WorkoutSessionsTableData>>((ref) {
+      final db = ref.watch(databaseProvider);
+      return db.sessionDao.getCompletedSessions();
+    });
 
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final history = ref.watch(_historyProvider);
+    final history = ref.watch(historySessionsProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('History')),
@@ -48,9 +50,14 @@ class _HistoryRow extends ConsumerWidget {
   const _HistoryRow(this.session);
 
   Future<(String, int)> _load(AppDatabase db) async {
-    final routine = await db.routineDao.getRoutineById(session.routineId);
-    final sets = await db.sessionDao.getSetsForSession(session.id);
-    return (routine?.name ?? 'Workout', sets.length);
+    try {
+      final routine = await db.routineDao.getRoutineById(session.routineId);
+      final sets = await db.sessionDao.getSetsForSession(session.id);
+      return (routine?.name ?? 'Workout', sets.length);
+    } catch (e, st) {
+      debugPrint('HistoryScreen._HistoryRow._load failed: $e\n$st');
+      rethrow;
+    }
   }
 
   @override

@@ -17,24 +17,32 @@ class AppTheme {
   static const _display = 'BarlowCondensed';
 
   static ThemeData light() => _build(
-        ColorScheme.fromSeed(
-          seedColor: AppPalette.accent,
-          brightness: Brightness.light,
-          surface: const Color(0xFFF6F7F9),
-        ),
-      );
+    ColorScheme.fromSeed(
+      seedColor: AppPalette.accent,
+      brightness: Brightness.light,
+      surface: const Color(0xFFF6F7F9),
+    ),
+  );
 
   static ThemeData dark() => _build(
-        const ColorScheme.dark(
-          surface: AppPalette.ink,
-          surfaceContainer: AppPalette.card,
-          surfaceContainerHighest: AppPalette.cardRaised,
-          primary: AppPalette.accent,
-          onPrimary: AppPalette.onAccent,
-          tertiary: AppPalette.ok,
-          onSurfaceVariant: AppPalette.mute,
-        ),
-      );
+    ColorScheme.fromSeed(
+      seedColor: AppPalette.accent,
+      brightness: Brightness.dark,
+    ).copyWith(
+      surface: AppPalette.ink,
+      surfaceContainerLowest: AppPalette.ink,
+      surfaceContainerLow: AppPalette.card,
+      surfaceContainer: AppPalette.card,
+      surfaceContainerHigh: AppPalette.cardRaised,
+      surfaceContainerHighest: AppPalette.cardRaised,
+      primary: AppPalette.accent,
+      onPrimary: AppPalette.onAccent,
+      tertiary: AppPalette.ok,
+      onSurfaceVariant: AppPalette.mute,
+      outline: AppPalette.mute,
+      outlineVariant: AppPalette.cardRaised,
+    ),
+  );
 
   static ThemeData _build(ColorScheme scheme) {
     final base = ThemeData(
@@ -60,7 +68,9 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
       ),
       cardTheme: CardThemeData(
