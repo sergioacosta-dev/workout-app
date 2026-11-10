@@ -11,6 +11,10 @@ import '../../widgets/equipment_picker.dart';
 
 const _maxBlockCount = 6;
 
+// Must match the keys of _totalByTime in session_formula.dart.
+const _durations = ['15 min', '30 min', '45 min', '60 min+'];
+const _fallbackDuration = '30 min';
+
 const _roleLabels = {
   SessionRole.warmup: 'Warm-up',
   SessionRole.cardio: 'Cardio',
@@ -28,7 +32,7 @@ class GenerateScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(userProfileProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Generate Workout')),
+      appBar: AppBar(title: const Text('New workout')),
       body: profile.when(
         data: (p) => p == null
             ? const Center(child: Text('Set up your profile first.'))
@@ -50,6 +54,9 @@ class _FormulaEditor extends ConsumerStatefulWidget {
 }
 
 class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
+  late String _time = _durations.contains(widget.profile.timePref)
+      ? widget.profile.timePref
+      : _fallbackDuration;
   late List<FormulaBlock> _blocks = _suggested();
   late Map<String, int> _equipment = decodeEquipment(widget.profile.equipment);
   late final FitnessLevel _level = levelFromProfile(widget.profile.level);
@@ -57,7 +64,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
   List<FormulaBlock> _suggested() => List.of(
     defaultFormula(
       goal: widget.profile.goal,
-      time: widget.profile.timePref,
+      time: _time,
     ).blocks,
   );
 
@@ -144,76 +151,90 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Row(
+        Text('How long?', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            Expanded(
-              child: Text(
-                'Your session formula',
-                style: theme.textTheme.titleMedium,
+            for (final d in _durations)
+              ChoiceChip(
+                label: Text(d),
+                selected: _time == d,
+                onSelected: (_) => setState(() {
+                  _time = d;
+                  _blocks = _suggested();
+                }),
               ),
-            ),
-            TextButton(
-              onPressed: () => setState(() => _blocks = _suggested()),
-              child: const Text('Reset to suggested'),
-            ),
           ],
-        ),
-        Text(
-          'Level: ${_level.name} · $total exercises',
-          style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 8),
-        ReorderableListView(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          onReorder: _reorder,
+        Text('Level: ${_level.name}', style: theme.textTheme.bodySmall),
+        const SizedBox(height: 8),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: const Text('Edit blocks'),
+          subtitle: Text('$total exercises'),
           children: [
-            for (var i = 0; i < _blocks.length; i++)
-              ListTile(
-                key: ObjectKey(_blocks[i]),
-                contentPadding: EdgeInsets.zero,
-                title: Text(_roleLabels[_blocks[i].role]!),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.remove_circle_outline),
-                      tooltip: 'Fewer',
-                      onPressed: _blocks[i].count > 0
-                          ? () => _setCount(i, _blocks[i].count - 1)
-                          : null,
-                    ),
-                    Text(
-                      '${_blocks[i].count}',
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.add_circle_outline),
-                      tooltip: 'More',
-                      onPressed: _blocks[i].count < _maxBlockCount
-                          ? () => _setCount(i, _blocks[i].count + 1)
-                          : null,
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      tooltip: 'Remove block',
-                      onPressed: () => _remove(i),
-                    ),
-                    const SizedBox(width: 24), // room for the drag handle
-                  ],
-                ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => setState(() => _blocks = _suggested()),
+                child: const Text('Reset to suggested'),
               ),
+            ),
+            ReorderableListView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              onReorder: _reorder,
+              children: [
+                for (var i = 0; i < _blocks.length; i++)
+                  ListTile(
+                    key: ObjectKey(_blocks[i]),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_roleLabels[_blocks[i].role]!),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.remove_circle_outline),
+                          tooltip: 'Fewer',
+                          onPressed: _blocks[i].count > 0
+                              ? () => _setCount(i, _blocks[i].count - 1)
+                              : null,
+                        ),
+                        Text(
+                          '${_blocks[i].count}',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.add_circle_outline),
+                          tooltip: 'More',
+                          onPressed: _blocks[i].count < _maxBlockCount
+                              ? () => _setCount(i, _blocks[i].count + 1)
+                              : null,
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          tooltip: 'Remove block',
+                          onPressed: () => _remove(i),
+                        ),
+                        const SizedBox(width: 24), // room for the drag handle
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _addBlock,
+                icon: const Icon(Icons.add),
+                label: const Text('Add block'),
+              ),
+            ),
           ],
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: _addBlock,
-            icon: const Icon(Icons.add),
-            label: const Text('Add block'),
-          ),
-        ),
-        const Divider(),
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
           title: const Text('Equipment (this session only)'),

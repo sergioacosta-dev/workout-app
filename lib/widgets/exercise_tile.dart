@@ -14,28 +14,41 @@ class ExerciseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tile = ListTile(
-      title: Text(exercise.name),
-      subtitle: Text(exercise.muscleGroups.replaceAll(',', ' · ')),
-      onTap: onEdit,
-      leading: CircleAvatar(
-        child: Text(exercise.style[0].toUpperCase()),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (exercise.isHold)
-            const Padding(
-              padding: EdgeInsets.only(right: 8),
-              child: Chip(label: Text('Hold', style: TextStyle(fontSize: 11))),
-            ),
-          if (onEdit != null)
-            IconButton(
-              icon: const Icon(Icons.edit_outlined, size: 20),
-              tooltip: 'Edit exercise',
-              onPressed: onEdit,
-            ),
-        ],
+    final scheme = Theme.of(context).colorScheme;
+    final tile = Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        title: Text(exercise.name),
+        subtitle: Text(exercise.muscleGroups.replaceAll(',', ' · ')),
+        onTap: onEdit,
+        leading: CircleAvatar(
+          backgroundColor: scheme.secondaryContainer,
+          foregroundColor: scheme.onSecondaryContainer,
+          child: Text(exercise.style[0].toUpperCase()),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (exercise.isHold)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Chip(
+                  label: Text(
+                    'Hold',
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+            if (onEdit != null)
+              IconButton(
+                icon: const Icon(Icons.edit_outlined, size: 20),
+                tooltip: 'Edit exercise',
+                onPressed: onEdit,
+              ),
+          ],
+        ),
       ),
     );
 
@@ -48,7 +61,10 @@ class ExerciseTile extends StatelessWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         color: Theme.of(context).colorScheme.error,
-        child: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.onError),
+        child: Icon(
+          Icons.delete_outline,
+          color: Theme.of(context).colorScheme.onError,
+        ),
       ),
       confirmDismiss: (_) async {
         final confirmed = await showDialog<bool>(
@@ -57,8 +73,14 @@ class ExerciseTile extends StatelessWidget {
             title: const Text('Delete exercise?'),
             content: Text('"${exercise.name}" will be permanently deleted.'),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-              TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('Delete'),
+              ),
             ],
           ),
         );
@@ -71,9 +93,13 @@ class ExerciseTile extends StatelessWidget {
           return true;
         } catch (_) {
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text('"${exercise.name}" is used in a routine or workout history and can\'t be deleted.'),
-            ));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  '"${exercise.name}" is used in a routine or workout history and can\'t be deleted.',
+                ),
+              ),
+            );
           }
           return false;
         }

@@ -163,26 +163,67 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
               itemCount: _exercises.length,
               itemBuilder: (context, index) {
                 final g = _exercises[index];
-                return ListTile(
-                  title: Text(g.exercise.name),
-                  subtitle: Text(
-                    '${g.role.name} · '
-                    '${g.durationSec != null ? '${g.sets} x ${g.durationSec}s' : '${g.sets} x ${g.reps} reps'}',
+                final scheme = Theme.of(context).colorScheme;
+                final text = Theme.of(context).textTheme;
+                return Card(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
                   ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.swap_horiz),
-                        tooltip: 'Swap exercise',
-                        onPressed: () => _swap(index),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        tooltip: 'Remove exercise',
-                        onPressed: () => _remove(index),
-                      ),
-                    ],
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(g.exercise.name, style: text.titleMedium),
+                              const SizedBox(height: 6),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: scheme.secondaryContainer,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      g.role.name,
+                                      style: text.labelSmall?.copyWith(
+                                        color: scheme.onSecondaryContainer,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    g.durationSec != null
+                                        ? '${g.sets} x ${g.durationSec}s'
+                                        : '${g.sets} x ${g.reps} reps',
+                                    style: text.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.swap_horiz),
+                          tooltip: 'Swap exercise',
+                          onPressed: () => _swap(index),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          tooltip: 'Remove exercise',
+                          onPressed: () => _remove(index),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },

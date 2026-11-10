@@ -1,0 +1,166 @@
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:workout_app/data/database.dart';
+import 'package:workout_app/data/seed/preset_exercises.dart';
+import 'package:workout_app/domain/session_formula.dart';
+import 'package:workout_app/domain/session_generator.dart';
+import 'package:workout_app/providers/database_provider.dart';
+import 'package:workout_app/providers/user_profile_provider.dart';
+import 'package:workout_app/screens/generate/generate_screen.dart';
+import 'package:workout_app/screens/generate/review_workout_screen.dart';
+import 'package:workout_app/theme/app_theme.dart';
+
+late AppDatabase db;
+
+UserProfileTableData _profile({String time = '30 min'}) => UserProfileTableData(
+      id: 1,
+      goal: 'Build muscle',
+      why: '',
+      level: 'Beginner',
+      equipment: '',
+      stylePref: 'mixed',
+      timePref: time,
+      createdAt: DateTime(2026, 1, 1),
+    );
+
+Future<void> _setUp(WidgetTester t) async {
+  await t.runAsync(() async {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    await seedExercises(db);
+  });
+}
+
+Future<void> _tearDown(WidgetTester t) async {
+  await t.pumpWidget(const SizedBox());
+  await t.runAsync(db.close);
+}
+
+Future<void> _pumpApp(WidgetTester t, Widget home,
+    {double scale = 1.0, UserProfileTableData? profile}) async {
+  t.view.physicalSize = const Size(320, 700);
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  final router = GoRouter(routes: [GoRoute(path: '/', builder: (_, _) => home)]);
+  await t.pumpWidget(ProviderScope(
+    overrides: [
+      databaseProvider.overrideWithValue(db),
+      userProfileProvider.overrideWith((ref) => Stream.value(profile)),
+    ],
+    child: MaterialApp.router(
+      theme: AppTheme.dark(),
+      routerConfig: router,
+      builder: (c, child) => MediaQuery(
+        data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
+        child: child!,
+      ),
+    ),
+  ));
+  await t.pump();
+  await t.pump(const Duration(milliseconds: 100));
+}
+
+Future<void> _pumpGenerate(WidgetTester t,
+        {double scale = 1.0, String time = '30 min'}) =>
+    _pumpApp(t, const GenerateScreen(), scale: scale, profile: _profile(time: time));
+
+bool _selected(WidgetTester t, String label) =>
+    t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label)).selected;
+
+void main() {
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  testWidgets('duration chip is preselected from the profile', (t) async {
+    await _setUp(t);
+    await _pumpGenerate(t, time: '45 min');
+    expect(find.text('New workout'), findsOneWidget);
+    expect(_selected(t, '45 min'), isTrue);
+    expect(_selected(t, '30 min'), isFalse);
+    await _tearDown(t);
+  });
+
+  testWidgets('unknown profile time falls back to 30 min', (t) async {
+    await _setUp(t);
+    await _pumpGenerate(t, time: 'whenever');
+    expect(_selected(t, '30 min'), isTrue);
+    await _tearDown(t);
+  });
+
+  testWidgets('choosing 45 min changes the block total to 10', (t) async {
+    await _setUp(t);
+    await _pumpGenerate(t);
+    expect(find.text('7 exercises'), findsOneWidget);
+    await t.tap(find.widgetWithText(ChoiceChip, '45 min'));
+    await t.pump();
+    expect(find.text('10 exercises'), findsOneWidget);
+    expect(_selected(t, '45 min'), isTrue);
+    await _tearDown(t);
+  });
+
+  testWidgets('block editor is collapsed by default and expands', (t) async {
+    await _setUp(t);
+    await _pumpGenerate(t);
+    expect(find.text('Edit blocks'), findsOneWidget);
+    expect(find.text('Add block'), findsNothing);
+    await t.ensureVisible(find.text('Edit blocks'));
+    await t.tap(find.text('Edit blocks'));
+    await t.pumpAndSettle();
+    expect(find.text('Add block'), findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('generate stays disabled when the total is zero', (t) async {
+    await _setUp(t);
+    await _pumpGenerate(t);
+    FilledButton gen() =>
+        t.widget<FilledButton>(find.widgetWithText(FilledButton, 'Generate'));
+    expect(gen().onPressed, isNotNull);
+    await t.tap(find.text('Edit blocks'));
+    await t.pumpAndSettle();
+    while (find.byTooltip('Remove block').evaluate().isNotEmpty) {
+      final f = find.byTooltip('Remove block').first;
+      await t.ensureVisible(f);
+      await t.tap(f);
+      await t.pumpAndSettle();
+    }
+    expect(find.text('0 exercises'), findsOneWidget);
+    expect(gen().onPressed, isNull);
+    await _tearDown(t);
+  });
+
+  testWidgets('generate fits at 320 px and text scale 1.3', (t) async {
+    await _setUp(t);
+    await _pumpGenerate(t, scale: 1.3);
+    await t.tap(find.text('Edit blocks'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    await _tearDown(t);
+  });
+
+  testWidgets('review renders a 60-char exercise name at 320 px, scale 1.3',
+      (t) async {
+    await _setUp(t);
+    final ex = (await t.runAsync(() => db.exerciseDao.getAllExercises()))!.first;
+    final long = ex.copyWith(name: List.filled(60, 'W').join());
+    final draft = GenerateDraft(
+      exercises: [
+        GeneratedExercise(
+            exercise: long,
+            role: SessionRole.strength,
+            sets: 3,
+            reps: 10,
+            restSec: 60),
+      ],
+      formula: const SessionFormula([FormulaBlock(SessionRole.strength, 1)]),
+      level: FitnessLevel.beginner,
+      availableEquipment: const {},
+    );
+    await _pumpApp(t, ReviewWorkoutScreen(draft: draft), scale: 1.3);
+    expect(find.text(long.name), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await _tearDown(t);
+  });
+}
