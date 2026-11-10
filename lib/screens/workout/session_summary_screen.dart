@@ -2,60 +2,195 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/database_provider.dart';
-import '../../data/database.dart';
 
-class SessionSummaryScreen extends ConsumerWidget {
+/// What the screen shows; null from [_load] means the session doesn't exist.
+typedef _Summary = ({int minutes, int sets, int reps, int monthCount});
+
+class SessionSummaryScreen extends ConsumerStatefulWidget {
   final int sessionId;
   const SessionSummaryScreen({super.key, required this.sessionId});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final db = ref.watch(databaseProvider);
-    return FutureBuilder(
-      future: Future.wait([
-        db.sessionDao.getSession(sessionId),
-        db.sessionDao.getSetsForSession(sessionId),
-      ]),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData)
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        final session = snapshot.data![0] as WorkoutSessionsTableData?;
-        final sets = snapshot.data![1] as List<SessionSetsTableData>;
-        final duration =
-            session?.completedAt != null && session?.startedAt != null
-            ? session!.completedAt!.difference(session.startedAt)
-            : Duration.zero;
+  ConsumerState<SessionSummaryScreen> createState() =>
+      _SessionSummaryScreenState();
+}
 
-        return Scaffold(
-          body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                children: [
-                  const Icon(Icons.check_circle, size: 80, color: Colors.green),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Workout Complete!',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
+  // Held in state so rebuilds don't requery.
+  late final Future<_Summary?> _future = _load();
+
+  Future<_Summary?> _load() async {
+    final dao = ref.read(databaseProvider).sessionDao;
+    final session = await dao.getSession(widget.sessionId);
+    if (session == null) return null;
+    final sets = await dao.getSetsForSession(widget.sessionId);
+    final now = DateTime.now();
+    final done = session.completedAt;
+    return (
+      minutes: done == null ? 0 : done.difference(session.startedAt).inMinutes,
+      sets: sets.length,
+      reps: sets.fold<int>(0, (sum, s) => sum + (s.reps ?? 0)),
+      monthCount: await dao.completedCountSince(
+        DateTime(now.year, now.month, 1),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: FutureBuilder<_Summary?>(
+          future: _future,
+          builder: (context, snap) {
+            if (snap.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final summary = snap.data; // null on error too
+            return Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: summary == null
+                        ? const _NotFound()
+                        : _Body(summary: summary),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Duration: ${duration.inMinutes}m ${duration.inSeconds % 60}s',
-                  ),
-                  Text('Sets completed: ${sets.length}'),
-                  const SizedBox(height: 32),
-                  FilledButton(
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                  child: FilledButton(
                     onPressed: () => context.go('/'),
-                    child: const Text('Back to Home'),
+                    child: const Text('Done'),
                   ),
-                ],
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _NotFound extends StatelessWidget {
+  const _NotFound();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 48),
+    child: Center(
+      child: Text(
+        'Workout not found',
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+    ),
+  );
+}
+
+class _Body extends StatelessWidget {
+  final _Summary summary;
+  const _Body({required this.summary});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final n = summary.monthCount;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Icon(Icons.check_circle, size: 72, color: theme.colorScheme.tertiary),
+        const SizedBox(height: 12),
+        Text(
+          'Nice work',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.displaySmall,
+        ),
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            Expanded(
+              child: _Stat(
+                const Key('stat-minutes'),
+                '${summary.minutes}',
+                'min',
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _Stat(const Key('stat-sets'), '${summary.sets}', 'sets'),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _Stat(const Key('stat-reps'), '${summary.reps}', 'reps'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Card(
+          margin: EdgeInsets.zero,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => context.go('/history'),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'This month',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                    Text(
+                      '$n ${n == 1 ? 'workout' : 'workouts'}',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
               ),
             ),
           ),
-        );
-      },
+        ),
+      ],
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  final String value;
+  final String label;
+  const _Stat(Key key, this.value, this.label) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value, style: theme.textTheme.headlineMedium),
+            ),
+            Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
