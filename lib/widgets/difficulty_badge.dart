@@ -6,11 +6,12 @@ class DifficultyBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final color = switch (level.toLowerCase()) {
-      'beginner' => Colors.green,
-      'intermediate' => Colors.orange,
-      'advanced' => Colors.red,
-      _ => Colors.grey,
+      'beginner' => scheme.tertiary,
+      'intermediate' => scheme.primary,
+      'advanced' => scheme.error,
+      _ => scheme.onSurfaceVariant,
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -19,8 +20,10 @@ class DifficultyBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(level,
-          style: TextStyle(
-              color: color, fontSize: 11, fontWeight: FontWeight.w600)),
+          style: Theme.of(context)
+              .textTheme
+              .labelSmall
+              ?.copyWith(color: color, fontWeight: FontWeight.w600)),
     );
   }
 }

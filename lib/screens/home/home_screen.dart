@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/database_provider.dart';
-import '../../providers/user_profile_provider.dart';
+import '../../domain/week_dots.dart';
+import '../../providers/activity_providers.dart';
 import '../../providers/routine_providers.dart';
 import '../../widgets/routine_card.dart';
 
@@ -23,87 +24,180 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   // background and is the actual source of truth once it resolves.
   final _hiddenRoutineIds = <int>{};
 
+  static String _greeting(int hour) => hour < 12
+      ? 'Good morning'
+      : hour < 18
+          ? 'Good afternoon'
+          : 'Good evening';
+
   @override
   Widget build(BuildContext context) {
     final myRoutines = ref.watch(myRoutinesProvider);
-    final profile = ref.watch(userProfileProvider);
+    final week = ref.watch(weekActivityProvider);
+    final last = ref.watch(lastWorkoutProvider);
+    final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Workout'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.person_outline),
-            tooltip: 'Profile',
-            onPressed: () => context.push('/profile'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.add),
-            tooltip: 'New Routine',
-            onPressed: () => context.push('/generate'),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          profile.when(
-            data: (p) => p != null
-                ? Text(
-                    'For you: ${p.goal} · ${p.level}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  )
-                : const SizedBox.shrink(),
-            loading: () => const SizedBox.shrink(),
-            error: (_, __) => const SizedBox.shrink(),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Text(
-                'My Routines',
-                style: Theme.of(context).textTheme.titleLarge,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(_greeting(DateTime.now().hour),
+                      style: theme.textTheme.headlineMedium),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.person_outline),
+                  tooltip: 'Profile',
+                  constraints:
+                      const BoxConstraints.tightFor(width: 48, height: 48),
+                  onPressed: () => context.push('/profile'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            week.maybeWhen(
+              data: (days) => _WeekDots(days: days),
+              orElse: () => const SizedBox(height: 40),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('New workout', style: theme.textTheme.titleLarge),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () => context.push('/generate'),
+                      child: const Text('Generate'),
+                    ),
+                  ],
+                ),
               ),
-              const Spacer(),
-              TextButton(
-                onPressed: () => context.push('/generate'),
-                child: const Text('+ New'),
+            ),
+            if (last.value case final l?) ...[
+              const SizedBox(height: 8),
+              Card(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => context.push('/workout/${l.routine.id}'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Icon(Icons.replay, color: theme.colorScheme.primary),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Repeat last',
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                      color:
+                                          theme.colorScheme.onSurfaceVariant)),
+                              Text(l.routine.name,
+                                  style: theme.textTheme.titleMedium,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis),
+                              Text('${l.routine.estimatedMinutes} min',
+                                  style: theme.textTheme.bodySmall),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          myRoutines.when(
-            data: (routines) {
-              final visible = routines
-                  .where((r) => !_hiddenRoutineIds.contains(r.id))
-                  .toList();
-              return visible.isEmpty
-                  ? const Text(
-                      'No custom routines yet. Tap + New to create one.',
-                    )
-                  : Column(
-                      children: visible
-                          .map(
-                            (r) => RoutineCard(
-                              routine: r,
-                              onDelete: () async {
-                                setState(() => _hiddenRoutineIds.add(r.id));
-                                await ref
-                                    .read(databaseProvider)
-                                    .routineDao
-                                    .deleteRoutine(r.id);
-                                ref.invalidate(myRoutinesProvider);
-                              },
-                            ),
-                          )
-                          .toList(),
-                    );
-            },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Text('Error: $e'),
-          ),
-        ],
+            const SizedBox(height: 24),
+            Text('Saved routines', style: theme.textTheme.titleLarge),
+            const SizedBox(height: 8),
+            myRoutines.when(
+              data: (routines) {
+                final visible = routines
+                    .where((r) => !_hiddenRoutineIds.contains(r.id))
+                    .toList();
+                return visible.isEmpty
+                    ? const Text(
+                        'No saved routines yet. Generate one and save it.',
+                      )
+                    : Column(
+                        children: visible
+                            .map(
+                              (r) => RoutineCard(
+                                routine: r,
+                                onDelete: () async {
+                                  setState(() => _hiddenRoutineIds.add(r.id));
+                                  await ref
+                                      .read(databaseProvider)
+                                      .routineDao
+                                      .deleteRoutine(r.id);
+                                  ref.invalidate(myRoutinesProvider);
+                                  // Deleting a routine cascades its sessions.
+                                  ref.invalidate(lastWorkoutProvider);
+                                  ref.invalidate(weekActivityProvider);
+                                },
+                              ),
+                            )
+                            .toList(),
+                      );
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Text('Error: $e'),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+class _WeekDots extends StatelessWidget {
+  const _WeekDots({required this.days});
+  final List<WeekDay> days;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        for (final d in days)
+          Semantics(
+            label: '${d.label}${d.trained ? ', trained' : ''}${d.isToday ? ', today' : ''}',
+            excludeSemantics: true,
+            child: Column(
+              children: [
+                Text(d.label,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: d.isToday
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant)),
+                const SizedBox(height: 6),
+                Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: d.trained ? scheme.tertiary : Theme.of(context).colorScheme.surface,
+                    border: d.trained
+                        ? null
+                        : Border.all(
+                            color: d.isToday
+                                ? scheme.primary
+                                : scheme.surfaceContainerHighest,
+                            width: 2),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

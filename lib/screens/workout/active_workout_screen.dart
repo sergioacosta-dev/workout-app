@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/daos/session_dao.dart';
 import '../../data/database.dart';
+import '../../providers/activity_providers.dart';
 import '../../providers/database_provider.dart';
 import '../../widgets/rep_stepper.dart';
 import '../../widgets/rest_view.dart';
@@ -138,6 +139,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
 
       if (_isFinalSet) {
         await db.sessionDao.completeSession(_sessionId);
+        ref.invalidate(weekActivityProvider);
+        ref.invalidate(lastWorkoutProvider);
         leaving = true; // stay disabled while the route changes
         if (mounted) context.go('/summary/$_sessionId');
         return;
@@ -196,6 +199,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
     if (_sessionId != -1) {
       try {
         await ref.read(databaseProvider).sessionDao.finishEarly(_sessionId);
+        ref.invalidate(weekActivityProvider);
+        ref.invalidate(lastWorkoutProvider);
       } catch (e, st) {
         // Sets already logged stay saved; only the session's end state is lost.
         debugPrint('ActiveWorkoutScreen.finishEarly failed: $e\n$st');

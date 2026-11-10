@@ -18,6 +18,7 @@ class RoutineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final card = Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -54,15 +55,18 @@ class RoutineCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis),
               const SizedBox(height: 12),
               Row(children: [
-                Icon(Icons.schedule, size: 14, color: Colors.grey[600]),
+                Icon(Icons.schedule, size: 14, color: muted),
                 const SizedBox(width: 4),
                 Text('${routine.estimatedMinutes} min',
                     style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(width: 12),
-                Icon(Icons.fitness_center, size: 14, color: Colors.grey[600]),
+                Icon(Icons.fitness_center, size: 14, color: muted),
                 const SizedBox(width: 4),
-                Text(routine.equipment,
-                    style: Theme.of(context).textTheme.bodySmall),
+                Flexible(
+                  child: Text(routine.equipment,
+                      style: Theme.of(context).textTheme.bodySmall,
+                      overflow: TextOverflow.ellipsis),
+                ),
               ]),
             ],
           ),
