@@ -11,6 +11,7 @@ import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:workout_app/screens/generate/generate_screen.dart';
 import 'package:workout_app/screens/history/history_screen.dart';
 import 'package:workout_app/screens/home/home_screen.dart';
+import 'package:workout_app/screens/onboarding/onboarding_screen.dart';
 import 'package:workout_app/screens/tools/tools_screen.dart';
 import 'package:workout_app/theme/app_theme.dart';
 
@@ -33,6 +34,8 @@ void main() {
     'generate': const GenerateScreen(),
     'history': const HistoryScreen(),
     'tools': const ToolsScreen(),
+    'onboarding': const OnboardingScreen(),
+    'onboarding editing': const OnboardingScreen(editing: true),
   };
   final themes = <String, ThemeData Function()>{
     'light': AppTheme.light,

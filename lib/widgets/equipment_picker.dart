@@ -66,7 +66,9 @@ class _EquipmentPickerState extends ConsumerState<EquipmentPicker> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
             child: const Text('Add'),
           ),
         ],
@@ -88,7 +90,8 @@ class _EquipmentPickerState extends ConsumerState<EquipmentPicker> {
 
     return equipmentAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => Center(child: Text('Failed to load equipment: $error')),
+      error: (error, _) =>
+          Center(child: Text('Failed to load equipment: $error')),
       data: (equipment) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [

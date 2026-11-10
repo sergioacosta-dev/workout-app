@@ -188,6 +188,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                   const Spacer(),
                   FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(64, 52),
+                    ),
                     onPressed: _step < _stepCount - 1
                         ? () => setState(() => _step++)
                         : _finish,
