@@ -27,15 +27,30 @@ class RestView extends StatefulWidget {
 }
 
 class _RestViewState extends State<RestView> {
-  late int _remaining = widget.totalSec.clamp(0, kRestMaxSec);
-  late int _total = math.max(_remaining, 1);
+  late int _remaining;
+  late int _total;
   Timer? _timer;
   bool _finished = false;
 
   @override
   void initState() {
     super.initState();
+    _start();
+  }
+
+  // Seeds the countdown from widget.totalSec and (re)starts the single timer.
+  void _start() {
+    _remaining = widget.totalSec.clamp(0, kRestMaxSec);
+    _total = math.max(_remaining, 1);
+    _finished = false;
+    _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  @override
+  void didUpdateWidget(RestView old) {
+    super.didUpdateWidget(old);
+    if (old.totalSec != widget.totalSec) _start();
   }
 
   @override

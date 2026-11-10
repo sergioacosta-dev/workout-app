@@ -89,4 +89,30 @@ void main() {
     expect(find.text('Set 2 of 3'), findsOneWidget);
     expect(find.text('Last: 8 x 40 kg'), findsOneWidget);
   });
+
+  testWidgets('a changed totalSec restarts the countdown and onDone fires again',
+      (t) async {
+    var done = 0;
+    await _pumpRest(t, 2, () => done++);
+    await t.pump(const Duration(seconds: 2));
+    expect(done, 1);
+
+    await _pumpRest(t, 3, () => done++);
+    expect(find.text('3'), findsOneWidget);
+    await t.pump(const Duration(seconds: 3));
+    expect(done, 2);
+    await t.pump(const Duration(seconds: 3));
+    expect(done, 2);
+    await t.pumpWidget(_host(const SizedBox()));
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('a rebuild with the same totalSec does not restart the countdown',
+      (t) async {
+    await _pumpRest(t, 10, () {}, title: 'A');
+    await t.pump(const Duration(seconds: 3));
+    await _pumpRest(t, 10, () {}, title: 'B');
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('B'), findsOneWidget);
+  });
 }
