@@ -1,0 +1,86 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:workout_app/screens/home/home_screen.dart';
+import 'package:workout_app/screens/tools/tools_screen.dart';
+
+import '../support/screen_harness.dart';
+
+const _longName = 'Seated hamstring stretch with towel!!'; // 40 chars
+
+void main() {
+  setUpAll(() async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await loadAppFonts();
+  });
+
+  testWidgets('harness writes a non-empty PNG for Home', (t) async {
+    final db = await seededDb(t);
+    await pumpScreen(t, const HomeScreen(), db: db, shot: 'home');
+    expect(File('build/screens/home.png').lengthSync(), greaterThan(5000));
+    await t.pumpWidget(const SizedBox());
+    await t.runAsync(db.close);
+  });
+
+  group('Tools', () {
+    // Task 3 fixes the Tools layout; entries that overflow today are skipped.
+    // Key: '<state> <width>x<scale>'.
+    const knownBroken = <String>{};
+
+    for (final (w, scale) in kScreenMatrix) {
+      final tag = '${w.toInt()}x$scale';
+
+      Future<void> run(
+        WidgetTester t,
+        String state,
+        Future<void> Function(WidgetTester) setup,
+      ) async {
+        final db = await seededDb(t);
+        await pumpScreen(
+          t,
+          const ToolsScreen(),
+          db: db,
+          size: Size(w, 800),
+          textScale: scale,
+        );
+        await setup(t);
+        await settle(t);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'tools-$state-$tag');
+        await t.pumpWidget(const SizedBox()); // disposes the drill Timer
+        await t.runAsync(db.close);
+      }
+
+      bool skipFor(String s) => knownBroken.contains('$s $tag');
+
+      testWidgets('drill idle $tag', (t) async {
+        await run(t, 'drill-idle', (_) async {});
+      }, skip: skipFor('drill-idle'));
+
+      testWidgets('drill running $tag', (t) async {
+        await run(t, 'drill-running', (t) async {
+          await t.tap(find.text('Start'));
+          await t.pump(const Duration(seconds: 1));
+        });
+      }, skip: skipFor('drill-running'));
+
+      testWidgets('stretch six items $tag', (t) async {
+        await run(t, 'stretch-six', (t) async {
+          await t.tap(find.text('Stretch Timer'));
+          await t.pumpAndSettle();
+          for (var i = 0; i < 6; i++) {
+            await t.enterText(
+              find.byType(TextField),
+              i == 3 ? _longName : 'Stretch $i',
+            );
+            await t.tap(find.byIcon(Icons.add_circle));
+            await t.pump();
+          }
+        });
+      }, skip: skipFor('stretch-six'));
+    }
+  });
+}
