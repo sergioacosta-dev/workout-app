@@ -7,6 +7,7 @@ import '../../data/daos/session_dao.dart';
 import '../../data/database.dart';
 import '../../providers/activity_providers.dart';
 import '../../providers/database_provider.dart';
+import '../../providers/stats_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/rep_stepper.dart';
@@ -142,6 +143,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       if (_isFinalSet) {
         await db.sessionDao.completeSession(_sessionId);
         ref.invalidate(weekActivityProvider);
+        ref.invalidate(statsProvider);
         ref.invalidate(lastWorkoutProvider);
         leaving = true; // stay disabled while the route changes
         if (mounted) context.go('/summary/$_sessionId');
@@ -202,6 +204,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       try {
         await ref.read(databaseProvider).sessionDao.finishEarly(_sessionId);
         ref.invalidate(weekActivityProvider);
+        ref.invalidate(statsProvider);
         ref.invalidate(lastWorkoutProvider);
       } catch (e, st) {
         // Sets already logged stay saved; only the session's end state is lost.

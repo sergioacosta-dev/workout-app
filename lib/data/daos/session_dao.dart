@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 import '../database.dart';
 import '../tables/workout_sessions_table.dart';
 import '../tables/session_sets_table.dart';
+import '../tables/exercises_table.dart';
+import '../../domain/stat_engine.dart';
 
 part 'session_dao.g.dart';
 
@@ -15,7 +17,7 @@ class LastPerformance {
   final int? holdSec;
 }
 
-@DriftAccessor(tables: [WorkoutSessionsTable, SessionSetsTable])
+@DriftAccessor(tables: [WorkoutSessionsTable, SessionSetsTable, ExercisesTable])
 class SessionDao extends DatabaseAccessor<AppDatabase>
     with _$SessionDaoMixin {
   SessionDao(super.db);
@@ -123,6 +125,30 @@ class SessionDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> completedCountSince(DateTime since) async =>
       (await _completedSince(since)).length;
+
+  /// Completed sets of completed sessions finished at or after [since], each
+  /// stamped with its session's completedAt (input for the stat engine).
+  Future<List<SetRecord>> completedSetsSince(DateTime since) async {
+    final query = select(sessionSetsTable).join([
+      innerJoin(workoutSessionsTable,
+          workoutSessionsTable.id.equalsExp(sessionSetsTable.sessionId)),
+      innerJoin(exercisesTable,
+          exercisesTable.id.equalsExp(sessionSetsTable.exerciseId)),
+    ])
+      ..where(sessionSetsTable.completed.equals(true) &
+          workoutSessionsTable.completedAt.isNotNull() &
+          workoutSessionsTable.completedAt.isBiggerOrEqualValue(since));
+    return [
+      for (final r in await query.get())
+        SetRecord(
+          exercise: r.readTable(exercisesTable),
+          at: r.readTable(workoutSessionsTable).completedAt!,
+          reps: r.readTable(sessionSetsTable).reps,
+          weightKg: r.readTable(sessionSetsTable).weightKg,
+          holdSec: r.readTable(sessionSetsTable).holdSec,
+        ),
+    ];
+  }
 
   Future<WorkoutSessionsTableData?> lastCompletedSession() =>
       (select(workoutSessionsTable)

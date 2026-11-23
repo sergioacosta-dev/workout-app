@@ -172,4 +172,65 @@ void main() {
       expect(await db.sessionDao.lastCompletedSession(), isNull);
     });
   });
+
+  group('completedSetsSince', () {
+    final since = DateTime(2026, 1, 1);
+
+    Future<int> session({DateTime? completedAt}) async {
+      final r = (await db.routineDao.getAllRoutines()).first;
+      final id = await db.sessionDao.startSession(r.id);
+      if (completedAt != null) {
+        await (db.update(db.workoutSessionsTable)
+              ..where((s) => s.id.equals(id)))
+            .write(WorkoutSessionsTableCompanion(completedAt: Value(completedAt)));
+      }
+      return id;
+    }
+
+    Future<int> exId() async => (await db.select(db.exercisesTable).get()).first.id;
+
+    test('returns completed sets stamped with the session completedAt', () async {
+      final at = DateTime(2026, 3, 5, 10);
+      final id = await session(completedAt: at);
+      await db.sessionDao.logSet(
+          sessionId: id, exerciseId: await exId(), setNumber: 1, reps: 8, weightKg: 20);
+      final sets = await db.sessionDao.completedSetsSince(since);
+      expect(sets, hasLength(1));
+      expect(sets.single.at, at);
+      expect(sets.single.reps, 8);
+      expect(sets.single.weightKg, 20);
+      expect(sets.single.exercise.id, await exId());
+    });
+
+    test('ignores a session with null completedAt', () async {
+      final id = await session();
+      await db.sessionDao.logSet(
+          sessionId: id, exerciseId: await exId(), setNumber: 1, reps: 8);
+      expect(await db.sessionDao.completedSetsSince(since), isEmpty);
+    });
+
+    test('ignores an early-finished empty (deleted) session', () async {
+      final id = await session();
+      await db.sessionDao.finishEarly(id);
+      expect(await db.sessionDao.completedSetsSince(since), isEmpty);
+    });
+
+    test('excludes sets older than since', () async {
+      final id = await session(completedAt: DateTime(2025, 12, 31));
+      await db.sessionDao.logSet(
+          sessionId: id, exerciseId: await exId(), setNumber: 1, reps: 8);
+      expect(await db.sessionDao.completedSetsSince(since), isEmpty);
+    });
+
+    test('excludes sets with completed == false', () async {
+      final id = await session(completedAt: DateTime(2026, 3, 5));
+      await db.into(db.sessionSetsTable).insert(SessionSetsTableCompanion.insert(
+          sessionId: id,
+          exerciseId: await exId(),
+          setNumber: 1,
+          reps: const Value(8),
+          completed: const Value(false)));
+      expect(await db.sessionDao.completedSetsSince(since), isEmpty);
+    });
+  });
 }
