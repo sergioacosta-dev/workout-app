@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/friendly_date.dart';
 import '../../providers/database_provider.dart';
 import '../../data/database.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/cyber_panel.dart';
 
 @visibleForTesting
 final historySessionsProvider =
@@ -23,16 +25,21 @@ class HistoryScreen extends ConsumerWidget {
       body: history.when(
         data: (sessions) {
           if (sessions.isEmpty) {
-            return const Center(
+            return Center(
               child: Text(
                 'No workouts logged yet.\nComplete a routine to see your history here.',
                 textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AppTheme.mono,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             );
           }
-          return ListView.builder(
+          return ListView.separated(
             padding: const EdgeInsets.all(12),
             itemCount: sessions.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (_, i) => _HistoryRow(sessions[i]),
           );
         },
@@ -70,33 +77,38 @@ class _HistoryRow extends ConsumerWidget {
       builder: (_, snap) {
         final name = snap.data?.$1 ?? 'Workout';
         final sets = snap.data?.$2;
-        return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(name, style: theme.textTheme.titleLarge),
-                      const SizedBox(height: 4),
-                      Text(
-                        [
-                          friendlyDate(s.startedAt, DateTime.now()),
-                          if (sets != null) '$sets sets',
-                        ].join(' · '),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+        return CyberPanel(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, style: theme.textTheme.titleLarge),
+                    const SizedBox(height: 4),
+                    Text(
+                      [
+                        friendlyDate(s.startedAt, DateTime.now()),
+                        if (sets != null) '$sets sets',
+                      ].join(' · '),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontFamily: AppTheme.mono,
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Text('${minutes}m', style: theme.textTheme.titleMedium),
-              ],
-            ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                '${minutes}m',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontFamily: AppTheme.mono,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ],
           ),
         );
       },

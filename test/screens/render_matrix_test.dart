@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:drift/native.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
@@ -12,7 +14,10 @@ import 'package:workout_app/screens/generate/generate_screen.dart';
 import 'package:workout_app/screens/generate/review_workout_screen.dart';
 import 'package:workout_app/widgets/cyber_panel.dart';
 import 'package:workout_app/widgets/routine_card.dart';
+import 'package:workout_app/screens/history/history_screen.dart';
 import 'package:workout_app/screens/home/home_screen.dart';
+import 'package:workout_app/screens/onboarding/onboarding_screen.dart';
+import 'package:workout_app/widgets/equipment_picker.dart';
 import 'package:workout_app/screens/tools/tools_screen.dart';
 import 'package:workout_app/screens/workout/active_workout_screen.dart';
 import 'package:workout_app/screens/workout/session_summary_screen.dart';
@@ -551,6 +556,91 @@ void main() {
         expect(find.text('This month'), findsOneWidget);
         expect(t.takeException(), isNull);
         await shoot(t, 'summary-$tag');
+        await done(t, db);
+      });
+    }
+  });
+
+  group('History, onboarding, profile', () {
+    final sizes = [
+      for (final (w, scale) in kScreenMatrix) (w, 800.0, scale),
+      ...kShortScreenMatrix,
+    ];
+    for (final (w, h, scale) in sizes) {
+      final tag = '${w.toInt()}x${h.toInt()}x$scale';
+
+      testWidgets('history with sessions $tag', (t) async {
+        final db = await seededDb(t);
+        await t.runAsync(() async {
+          final rid = (await db.routineDao.getAllRoutines()).first.id;
+          final sid = await db.sessionDao.startSession(rid);
+          await db.sessionDao.completeSession(sid);
+        });
+        await pumpScreen(t, const HistoryScreen(),
+            db: db, size: Size(w, h), textScale: scale);
+        expect(find.byType(CyberPanel), findsNWidgets(2));
+        expect(t.takeException(), isNull);
+        await shoot(t, 'history-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('history empty $tag', (t) async {
+        late AppDatabase db;
+        await t.runAsync(() async {
+          db = AppDatabase.forTesting(NativeDatabase.memory());
+        });
+        await pumpScreen(t, const HistoryScreen(),
+            db: db, size: Size(w, h), textScale: scale);
+        expect(find.textContaining('No workouts logged yet'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'history-empty-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('onboarding question step $tag', (t) async {
+        final db = await seededDb(t);
+        await pumpScreen(t, const OnboardingScreen(),
+            db: db, size: Size(w, h), textScale: scale);
+        expect(find.text('What is your goal?'), findsOneWidget);
+        expect(find.text('Stay active'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'onboarding-q-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('onboarding equipment step $tag', (t) async {
+        final db = await seededDb(t);
+        await pumpScreen(t, const OnboardingScreen(),
+            db: db, size: Size(w, h), textScale: scale);
+        for (var i = 0; i < 5; i++) {
+          await t.tap(find.text('Next'));
+          await t.pump();
+        }
+        await settle(t);
+        expect(find.byType(EquipmentPicker), findsOneWidget);
+        await t.tap(find.byType(CheckboxListTile).first);
+        await settle(t);
+        expect(find.text('Get Started'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'onboarding-equip-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('profile editing $tag', (t) async {
+        final db = await seededDb(t);
+        // Wait for the profile to load so the form is pre-filled like the app.
+        await pumpScreen(
+            t,
+            Consumer(
+              builder: (_, ref, _) => ref.watch(userProfileProvider).hasValue
+                  ? const OnboardingScreen(editing: true)
+                  : const SizedBox(),
+            ),
+            db: db, size: Size(w, h), textScale: scale);
+        expect(find.text('Edit profile'), findsOneWidget);
+        expect(find.text('Build muscle'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'profile-$tag');
         await done(t, db);
       });
     }

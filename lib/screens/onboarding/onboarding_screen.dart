@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/profile_equipment.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/user_profile_provider.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/equipment_picker.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -138,7 +139,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               const SizedBox(height: 40),
               Text(
                 '${_step + 1} of $_stepCount',
-                style: theme.textTheme.bodySmall,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontFamily: AppTheme.mono,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -166,8 +170,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             child: OutlinedButton(
                               style: OutlinedButton.styleFrom(
                                 backgroundColor: selected
-                                    ? theme.colorScheme.primaryContainer
+                                    ? theme.colorScheme.surfaceContainerHigh
                                     : null,
+                                side: BorderSide(
+                                  color: selected
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.outline,
+                                  width: selected ? 2 : 1,
+                                ),
+                                foregroundColor: selected
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.onSurface,
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 16,
                                 ),
