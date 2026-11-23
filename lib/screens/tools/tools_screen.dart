@@ -288,7 +288,8 @@ class _StretchTimerTab extends ConsumerStatefulWidget {
   ConsumerState<_StretchTimerTab> createState() => _StretchTimerTabState();
 }
 
-class _StretchTimerTabState extends ConsumerState<_StretchTimerTab> {
+class _StretchTimerTabState extends ConsumerState<_StretchTimerTab>
+    with WidgetsBindingObserver {
   final _nameCtrl = TextEditingController();
   final _nameFocus = FocusNode();
   int _holdSec = 30;
@@ -296,18 +297,21 @@ class _StretchTimerTabState extends ConsumerState<_StretchTimerTab> {
   @override
   void initState() {
     super.initState();
-    // Rebuild on focus so the Start button can make room for the keyboard.
-    _nameFocus.addListener(() => setState(() {}));
+    WidgetsBinding.instance.addObserver(this);
   }
 
+  // Rebuild when the keyboard opens or closes so Start tracks the real inset.
+  @override
+  void didChangeMetrics() => setState(() {});
+
   void _addItem() {
+    _nameFocus.unfocus();
     if (_nameCtrl.text.trim().isEmpty) return;
     ref.read(_stretchItemsProvider.notifier).set([
       ...ref.read(_stretchItemsProvider),
       _StretchItem(_nameCtrl.text.trim(), _holdSec),
     ]);
     _nameCtrl.clear();
-    _nameFocus.unfocus(); // closes the keyboard so the new item and Start show
   }
 
   Future<void> _start() async {
@@ -343,6 +347,7 @@ class _StretchTimerTabState extends ConsumerState<_StretchTimerTab> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _nameCtrl.dispose();
     _nameFocus.dispose();
     super.dispose();
@@ -355,6 +360,8 @@ class _StretchTimerTabState extends ConsumerState<_StretchTimerTab> {
     final secs = ref.watch(_stretchSecondsProvider);
     final running = ref.watch(_stretchRunningProvider);
     final theme = Theme.of(context);
+    // Raw view inset: the shell Scaffold strips it from MediaQuery.
+    final keyboardOpen = View.of(context).viewInsets.bottom > 0;
 
     if (running && idx >= 0 && idx < items.length) {
       final total = items[idx].holdSec;
@@ -419,6 +426,7 @@ class _StretchTimerTabState extends ConsumerState<_StretchTimerTab> {
                     TextField(
                       controller: _nameCtrl,
                       focusNode: _nameFocus,
+                      onTapOutside: (_) => _nameFocus.unfocus(),
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _addItem(),
                       decoration: const InputDecoration(
@@ -531,7 +539,7 @@ class _StretchTimerTabState extends ConsumerState<_StretchTimerTab> {
                     ],
                   ),
           ),
-          if (items.isNotEmpty && !_nameFocus.hasFocus) ...[
+          if (items.isNotEmpty && !keyboardOpen) ...[
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: _start,

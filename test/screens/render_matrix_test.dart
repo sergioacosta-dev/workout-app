@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:workout_app/data/database.dart';
 import 'package:workout_app/screens/home/home_screen.dart';
 import 'package:workout_app/screens/tools/tools_screen.dart';
 
@@ -189,5 +190,61 @@ void main() {
         );
       });
     }
+  });
+
+  group('Tools stretch start visibility', () {
+    Future<AppDatabase> open(WidgetTester t) async {
+      final db = await seededDb(t);
+      await pumpScreen(
+        t,
+        const ToolsScreen(),
+        db: db,
+        size: const Size(360, 640),
+        shell: true,
+      );
+      await t.tap(find.text('Stretch Timer'));
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField), 'Stretch 0');
+      await t.tap(find.byIcon(Icons.add_circle));
+      await t.pump();
+      return db;
+    }
+
+    Future<void> close(WidgetTester t, AppDatabase db) async {
+      await t.pumpWidget(const SizedBox());
+      await t.runAsync(db.close);
+    }
+
+    testWidgets('hidden while keyboard inset is up, back after', (t) async {
+      final db = await open(t);
+      addTearDown(t.view.resetViewInsets);
+      await t.tap(find.byType(TextField));
+      t.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text('Start Sequence'), findsNothing);
+      // Keyboard dismissed (e.g. Android back) but focus is still in place.
+      t.view.viewInsets = FakeViewPadding.zero;
+      await t.pump(const Duration(milliseconds: 300));
+      expect(FocusManager.instance.primaryFocus?.hasPrimaryFocus, isTrue);
+      expect(find.text('Start Sequence').hitTestable(), findsOneWidget);
+      await close(t, db);
+    });
+
+    testWidgets('submitting an empty field unfocuses it', (t) async {
+      final db = await open(t);
+      await t.tap(find.byType(TextField));
+      await t.pump();
+      expect(
+        t.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus,
+        isTrue,
+      );
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await t.pump();
+      expect(
+        t.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus,
+        isFalse,
+      );
+      await close(t, db);
+    });
   });
 }
