@@ -7,6 +7,8 @@ import '../../data/daos/session_dao.dart';
 import '../../data/database.dart';
 import '../../providers/activity_providers.dart';
 import '../../providers/database_provider.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/cyber_panel.dart';
 import '../../widgets/rep_stepper.dart';
 import '../../widgets/rest_view.dart';
 import '../../widgets/segment_bar.dart';
@@ -251,7 +253,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
             child: Center(
               child: Semantics(
                 label: 'Elapsed $_elapsed',
-                child: Text(_elapsed, style: text.titleMedium),
+                child: Text(_elapsed,
+                    style: text.titleMedium
+                        ?.copyWith(fontFamily: AppTheme.mono)),
               ),
             ),
           ),
@@ -384,6 +388,10 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
             width: double.infinity,
             child: FilledButton(
               onPressed: _saving ? null : _logAndAdvance,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(56),
+                textStyle: text.titleMedium,
+              ),
               child: Text(_isFinalSet ? 'Finish workout' : 'Done set $_currentSet'),
             ),
           ),
@@ -417,23 +425,23 @@ class _LastTimeCard extends StatelessWidget {
     final theme = Theme.of(context);
     return SizedBox(
       width: double.infinity,
-      child: Card(
-        color: theme.colorScheme.surfaceContainerHighest,
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Last time',
-                style: theme.textTheme.labelMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: 4),
-              Text(_summary, style: theme.textTheme.titleMedium),
-            ],
-          ),
+      child: CyberPanel(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Last time',
+              style: theme.textTheme.labelMedium
+                  ?.copyWith(color: AppPalette.mute),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              _summary,
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontFamily: AppTheme.mono),
+            ),
+          ],
         ),
       ),
     );

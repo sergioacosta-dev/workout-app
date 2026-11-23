@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:workout_app/data/database.dart';
+import 'package:workout_app/data/seed/preset_exercises.dart';
 import 'package:workout_app/domain/session_formula.dart';
 import 'package:workout_app/domain/session_generator.dart';
 import 'package:workout_app/screens/generate/generate_screen.dart';
@@ -13,6 +14,11 @@ import 'package:workout_app/widgets/cyber_panel.dart';
 import 'package:workout_app/widgets/routine_card.dart';
 import 'package:workout_app/screens/home/home_screen.dart';
 import 'package:workout_app/screens/tools/tools_screen.dart';
+import 'package:workout_app/screens/workout/active_workout_screen.dart';
+import 'package:workout_app/screens/workout/session_summary_screen.dart';
+import 'package:workout_app/widgets/rep_stepper.dart';
+import 'package:workout_app/widgets/rest_view.dart';
+import 'package:workout_app/widgets/set_dots.dart';
 
 import '../support/screen_harness.dart';
 
@@ -416,5 +422,137 @@ void main() {
       );
       await close(t, db);
     });
+  });
+
+  group('Workout, rest, summary', () {
+    final sizes = [
+      for (final (w, scale) in kScreenMatrix) (w, 800.0, scale),
+      ...kShortScreenMatrix,
+    ];
+
+    /// Db with a routine of [rows] (name, sets, reps, durationSec) and one
+    /// earlier finished session of the first exercise, so "Last time" shows.
+    Future<(AppDatabase, int)> workoutDb(
+      WidgetTester t,
+      List<(String, int, int?, int?)> rows,
+    ) async {
+      late AppDatabase db;
+      late int rid;
+      await t.runAsync(() async {
+        db = AppDatabase.forTesting(NativeDatabase.memory());
+        await seedExercises(db);
+        final all = await db.exerciseDao.getAllExercises();
+        int exId(String n) => all.firstWhere((e) => e.name == n).id;
+        rid = await db.routineDao.createRoutine(
+          name: 'Leg Day',
+          description: '',
+          style: 'weightlifting',
+          goal: 'Build muscle',
+          level: 'Beginner',
+          equipment: 'None',
+          estimatedMinutes: 30,
+        );
+        for (var i = 0; i < rows.length; i++) {
+          final (name, sets, reps, dur) = rows[i];
+          await db.routineDao.addExerciseToRoutine(
+            routineId: rid,
+            exerciseId: exId(name),
+            sortOrder: i,
+            sets: sets,
+            reps: reps,
+            durationSec: dur,
+            restSec: 60,
+          );
+        }
+        final sid = await db.sessionDao.startSession(rid);
+        await db.sessionDao.logSet(
+          sessionId: sid,
+          exerciseId: exId(rows.first.$1),
+          setNumber: 1,
+          reps: 8,
+          weightKg: 40,
+        );
+        await db.sessionDao.completeSession(sid);
+      });
+      return (db, rid);
+    }
+
+    const squat = 'Barbell Squat';
+    const plank = 'Plank';
+
+    for (final (w, h, scale) in sizes) {
+      final tag = '${w.toInt()}x${h.toInt()}x$scale';
+
+      testWidgets('workout mid-set $tag', (t) async {
+        final (db, rid) = await workoutDb(t, [
+          (squat, 3, 10, null),
+          (plank, 1, null, 30),
+        ]);
+        await pumpScreen(t, ActiveWorkoutScreen(routineId: rid),
+            db: db, size: Size(w, h), textScale: scale);
+        expect(find.byType(RepStepper), findsOneWidget);
+        expect(find.byType(SetDots), findsOneWidget);
+        expect(find.text('Last time'), findsOneWidget);
+        expect(find.text('Done set 1'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'workout-reps-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('workout hold $tag', (t) async {
+        final (db, rid) = await workoutDb(t, [
+          (plank, 2, null, 30),
+          (squat, 1, 10, null),
+        ]);
+        await pumpScreen(t, ActiveWorkoutScreen(routineId: rid),
+            db: db, size: Size(w, h), textScale: scale);
+        expect(find.text('Hold for 30s'), findsOneWidget);
+        expect(find.byType(RepStepper), findsNothing);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'workout-hold-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('rest between sets $tag', (t) async {
+        final (db, rid) = await workoutDb(t, [(squat, 3, 10, null)]);
+        await pumpScreen(t, ActiveWorkoutScreen(routineId: rid),
+            db: db, size: Size(w, h), textScale: scale);
+        await t.tap(find.text('Done set 1'));
+        await settle(t);
+        expect(find.byType(RestView), findsOneWidget);
+        expect(find.text('$squat · set 2'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'rest-sets-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('rest between exercises $tag', (t) async {
+        final (db, rid) = await workoutDb(t, [
+          (squat, 1, 10, null),
+          (plank, 1, null, 30),
+        ]);
+        await pumpScreen(t, ActiveWorkoutScreen(routineId: rid),
+            db: db, size: Size(w, h), textScale: scale);
+        await t.tap(find.text('Done set 1'));
+        await settle(t);
+        expect(find.byType(RestView), findsOneWidget);
+        expect(find.text('$plank · set 1'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'rest-exercises-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('summary $tag', (t) async {
+        final (db, _) = await workoutDb(t, [(squat, 3, 10, null)]);
+        await pumpScreen(t, const SessionSummaryScreen(sessionId: 1),
+            db: db, size: Size(w, h), textScale: scale);
+        expect(find.text('Nice work'), findsOneWidget);
+        expect(find.byKey(const Key('stat-sets')), findsOneWidget);
+        expect(find.text('This month'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'summary-$tag');
+        await done(t, db);
+      });
+    }
   });
 }

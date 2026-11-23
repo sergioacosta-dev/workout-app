@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 /// Big-number stepper: minus / value / plus with a label underneath.
 class RepStepper extends StatelessWidget {
   const RepStepper({
@@ -38,7 +40,8 @@ class RepStepper extends StatelessWidget {
               child: Text(
                 '$value',
                 textAlign: TextAlign.center,
-                style: theme.textTheme.displaySmall,
+                style: theme.textTheme.displaySmall
+                    ?.copyWith(fontFamily: AppTheme.mono),
               ),
             ),
             IconButton.filledTonal(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/database_provider.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/cyber_panel.dart';
 
 /// What the screen shows; null from [_load] means the session doesn't exist.
 typedef _Summary = ({int minutes, int sets, int reps, int monthCount});
@@ -69,6 +71,10 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
                   child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(56),
+                      textStyle: Theme.of(context).textTheme.titleMedium,
+                    ),
                     onPressed: () => context.go('/'),
                     child: const Text('Done'),
                   ),
@@ -136,36 +142,22 @@ class _Body extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        Card(
-          margin: EdgeInsets.zero,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => context.go('/history'),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'This month',
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                    Text(
-                      '$n ${n == 1 ? 'workout' : 'workouts'}',
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
+        CyberPanel(
+          onTap: () => context.go('/history'),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text('This month', style: theme.textTheme.titleMedium),
               ),
-            ),
+              Text(
+                '$n ${n == 1 ? 'workout' : 'workouts'}',
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontFamily: AppTheme.mono),
+              ),
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_right),
+            ],
           ),
         ),
       ],
@@ -181,24 +173,24 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
-        child: Column(
-          children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(value, style: theme.textTheme.headlineMedium),
+    return CyberPanel(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: theme.textTheme.headlineMedium
+                  ?.copyWith(fontFamily: AppTheme.mono),
             ),
-            Text(
-              label,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
+          ),
+          Text(
+            label,
+            style: theme.textTheme.labelMedium
+                ?.copyWith(color: AppPalette.mute),
+          ),
+        ],
       ),
     );
   }

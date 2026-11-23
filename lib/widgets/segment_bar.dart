@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 /// Progress strip of [total] segments. [current] is 0-based.
 class SegmentBar extends StatelessWidget {
   const SegmentBar({super.key, required this.total, required this.current});
@@ -9,7 +11,6 @@ class SegmentBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return Row(
       children: [
         for (var i = 0; i < total; i++)
@@ -23,12 +24,11 @@ class SegmentBar extends StatelessWidget {
               height: 6,
               margin: const EdgeInsets.symmetric(horizontal: 2),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(3),
                 color: i < current
-                    ? cs.primary
+                    ? AppPalette.accent
                     : i == current
-                        ? cs.onSurface
-                        : cs.surfaceContainerHighest,
+                        ? AppPalette.text
+                        : AppPalette.line,
               ),
             ),
           ),

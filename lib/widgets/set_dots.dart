@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 /// One dot per set. [current] is 1-based.
 class SetDots extends StatelessWidget {
   const SetDots({super.key, required this.total, required this.current});
@@ -9,7 +11,6 @@ class SetDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -26,15 +27,12 @@ class SetDots extends StatelessWidget {
               height: 14,
               margin: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: n < current
-                    ? cs.tertiary
-                    : n == current
-                        ? null
-                        : cs.surfaceContainerHighest,
-                border: n == current
-                    ? Border.all(color: cs.primary, width: 2)
-                    : null,
+                borderRadius: BorderRadius.circular(2),
+                color: n < current ? AppPalette.accent : null,
+                border: Border.all(
+                  color: n <= current ? AppPalette.accent : AppPalette.line,
+                  width: 2,
+                ),
               ),
             ),
           ),

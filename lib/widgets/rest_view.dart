@@ -3,6 +3,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+import 'cyber_panel.dart';
+
 const kRestStepSec = 15;
 const kRestMaxSec = 600;
 
@@ -92,7 +95,6 @@ class _RestViewState extends State<RestView> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final text = theme.textTheme;
     const stepStyle = ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(64, 48)));
 
@@ -109,13 +111,15 @@ class _RestViewState extends State<RestView> {
             child: CustomPaint(
               painter: _RingPainter(
                 progress: _remaining / _total,
-                track: cs.surfaceContainerHighest,
-                arc: cs.primary,
+                track: AppPalette.line,
+                arc: AppPalette.accent,
               ),
               child: Center(
                 child: Semantics(
                   label: '$_remaining seconds remaining',
-                  child: Text('$_remaining', style: text.displayLarge),
+                  child: Text('$_remaining',
+                      style: text.displayLarge
+                          ?.copyWith(fontFamily: AppTheme.mono)),
                 ),
               ),
             ),
@@ -140,26 +144,26 @@ class _RestViewState extends State<RestView> {
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Next', style: text.labelMedium),
-                    const SizedBox(height: 4),
-                    Text(widget.nextTitle, style: text.titleMedium),
-                    if (widget.nextHint != null)
-                      Text(widget.nextHint!, style: text.bodyMedium),
-                  ],
-                ),
+            child: CyberPanel(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Next',
+                      style:
+                          text.labelMedium?.copyWith(color: AppPalette.mute)),
+                  const SizedBox(height: 4),
+                  Text(widget.nextTitle, style: text.titleMedium),
+                  if (widget.nextHint != null)
+                    Text(widget.nextHint!, style: text.bodyMedium),
+                ],
               ),
             ),
           ),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
-            child: FilledButton.tonal(
+            child: OutlinedButton(
               onPressed: _finish,
               child: const Text('Skip rest'),
             ),
@@ -185,7 +189,7 @@ class _RingPainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = _stroke
-      ..strokeCap = StrokeCap.round;
+      ..strokeCap = StrokeCap.butt;
     canvas.drawArc(rect, 0, 2 * math.pi, false, paint..color = track);
     canvas.drawArc(
         rect, -math.pi / 2, 2 * math.pi * progress.clamp(0.0, 1.0), false,
