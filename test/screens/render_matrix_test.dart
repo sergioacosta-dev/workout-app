@@ -30,8 +30,12 @@ void main() {
     // Key: '<state> <width>x<scale>'.
     const knownBroken = <String>{};
 
-    for (final (w, scale) in kScreenMatrix) {
-      final tag = '${w.toInt()}x$scale';
+    final sizes = [
+      for (final (w, scale) in kScreenMatrix) (w, 800.0, scale),
+      ...kShortScreenMatrix,
+    ];
+    for (final (w, h, scale) in sizes) {
+      final tag = '${w.toInt()}x${h.toInt()}x$scale';
 
       Future<void> run(
         WidgetTester t,
@@ -43,8 +47,9 @@ void main() {
           t,
           const ToolsScreen(),
           db: db,
-          size: Size(w, 800),
+          size: Size(w, h),
           textScale: scale,
+          shell: true,
         );
         await setup(t);
         await settle(t);

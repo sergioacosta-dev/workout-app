@@ -13,6 +13,7 @@ import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
 import 'package:workout_app/providers/database_provider.dart';
 import 'package:workout_app/providers/user_profile_provider.dart';
+import 'package:workout_app/router.dart';
 import 'package:workout_app/theme/app_theme.dart';
 
 /// (width, textScale) pairs every screen should lay out cleanly at.
@@ -22,6 +23,13 @@ const kScreenMatrix = [
   (430.0, 1.0),
   (360.0, 1.3),
   (400.0, 1.3),
+];
+
+/// (width, height, textScale) viewports for phones with real shell chrome.
+const kShortScreenMatrix = [
+  (360.0, 640.0, 1.0),
+  (400.0, 700.0, 1.0),
+  (360.0, 640.0, 1.3),
 ];
 
 final testProfile = UserProfileTableData(
@@ -96,13 +104,23 @@ Future<void> pumpScreen(
   Size size = const Size(400, 800),
   double textScale = 1.0,
   String? shot,
+  bool shell = false,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final router = GoRouter(
-    routes: [GoRoute(path: '/', builder: (_, _) => screen)],
-  );
+  // shell: true wraps the screen in the real ScaffoldWithNav bottom bar.
+  final router = shell
+      ? GoRouter(
+          initialLocation: '/screen',
+          routes: [
+            ShellRoute(
+              builder: (_, _, child) => ScaffoldWithNav(child: child),
+              routes: [GoRoute(path: '/screen', builder: (_, _) => screen)],
+            ),
+          ],
+        )
+      : GoRouter(routes: [GoRoute(path: '/', builder: (_, _) => screen)]);
   await t.pumpWidget(
     RepaintBoundary(
       key: _shotKey,
