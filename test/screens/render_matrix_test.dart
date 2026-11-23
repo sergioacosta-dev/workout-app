@@ -41,6 +41,7 @@ void main() {
         WidgetTester t,
         String state,
         Future<void> Function(WidgetTester) setup,
+        void Function(WidgetTester) verify,
       ) async {
         final db = await seededDb(t);
         await pumpScreen(
@@ -54,6 +55,7 @@ void main() {
         await setup(t);
         await settle(t);
         expect(t.takeException(), isNull);
+        verify(t);
         await shoot(t, 'tools-$state-$tag');
         await t.pumpWidget(const SizedBox()); // disposes the drill Timer
         await t.runAsync(db.close);
@@ -62,29 +64,58 @@ void main() {
       bool skipFor(String s) => knownBroken.contains('$s $tag');
 
       testWidgets('drill idle $tag', (t) async {
-        await run(t, 'drill-idle', (_) async {});
+        await run(t, 'drill-idle', (_) async {}, (_) {
+          expect(find.text('Start'), findsOneWidget);
+          expect(find.text('Rounds: '), findsOneWidget);
+        });
       }, skip: skipFor('drill-idle'));
 
       testWidgets('drill running $tag', (t) async {
-        await run(t, 'drill-running', (t) async {
-          await t.tap(find.text('Start'));
-          await t.pump(const Duration(seconds: 1));
-        });
+        await run(
+          t,
+          'drill-running',
+          (t) async {
+            await t.tap(find.text('Start'));
+            await t.pump(const Duration(seconds: 1));
+          },
+          (_) {
+            expect(find.text('WORK'), findsOneWidget);
+            expect(find.text('Pause'), findsOneWidget);
+            expect(find.text('Start'), findsNothing);
+          },
+        );
       }, skip: skipFor('drill-running'));
 
       testWidgets('stretch six items $tag', (t) async {
-        await run(t, 'stretch-six', (t) async {
-          await t.tap(find.text('Stretch Timer'));
-          await t.pumpAndSettle();
-          for (var i = 0; i < 6; i++) {
-            await t.enterText(
-              find.byType(TextField),
-              i == 3 ? _longName : 'Stretch $i',
-            );
-            await t.tap(find.byIcon(Icons.add_circle));
-            await t.pump();
-          }
-        });
+        await run(
+          t,
+          'stretch-six',
+          (t) async {
+            await t.tap(find.text('Stretch Timer'));
+            await t.pumpAndSettle();
+            for (var i = 0; i < 6; i++) {
+              await t.enterText(
+                find.byType(TextField),
+                i == 3 ? _longName : 'Stretch $i',
+              );
+              await t.tap(find.byIcon(Icons.add_circle));
+              await t.pump();
+            }
+          },
+          (t) {
+            for (final n in [
+              'Stretch 0',
+              'Stretch 1',
+              'Stretch 2',
+              'Stretch 4',
+              'Stretch 5',
+            ]) {
+              expect(find.text(n, skipOffstage: false), findsOneWidget);
+            }
+            expect(find.text(_longName), findsOneWidget);
+            expect(find.text('Start Sequence'), findsOneWidget);
+          },
+        );
       }, skip: skipFor('stretch-six'));
     }
   });
