@@ -41,8 +41,9 @@ void main() {
         WidgetTester t,
         String state,
         Future<void> Function(WidgetTester) setup,
-        void Function(WidgetTester) verify,
-      ) async {
+        void Function(WidgetTester) verify, {
+        Future<void> Function(WidgetTester)? after,
+      }) async {
         final db = await seededDb(t);
         await pumpScreen(
           t,
@@ -57,6 +58,7 @@ void main() {
         expect(t.takeException(), isNull);
         verify(t);
         await shoot(t, 'tools-$state-$tag');
+        if (after != null) await after(t);
         await t.pumpWidget(const SizedBox()); // disposes the drill Timer
         await t.runAsync(db.close);
       }
@@ -66,7 +68,7 @@ void main() {
       testWidgets('drill idle $tag', (t) async {
         await run(t, 'drill-idle', (_) async {}, (_) {
           expect(find.text('Start'), findsOneWidget);
-          expect(find.text('Rounds: '), findsOneWidget);
+          expect(find.text('ROUNDS'), findsOneWidget);
         });
       }, skip: skipFor('drill-idle'));
 
@@ -112,11 +114,80 @@ void main() {
             ]) {
               expect(find.text(n, skipOffstage: false), findsOneWidget);
             }
-            expect(find.text(_longName), findsOneWidget);
+            expect(find.text(_longName, skipOffstage: false), findsOneWidget);
             expect(find.text('Start Sequence'), findsOneWidget);
           },
         );
       }, skip: skipFor('stretch-six'));
+
+      Future<void> addStretches(WidgetTester t, {String? first}) async {
+        await t.tap(find.text('Stretch Timer'));
+        await t.pumpAndSettle();
+        for (var i = 0; i < 3; i++) {
+          await t.enterText(
+            find.byType(TextField),
+            i == 0 ? (first ?? 'Stretch 0') : 'Stretch $i',
+          );
+          await t.tap(find.byIcon(Icons.add_circle));
+          await t.pump();
+        }
+      }
+
+      testWidgets('drill done $tag', (t) async {
+        await run(
+          t,
+          'drill-done',
+          (t) async {
+            await t.tap(find.text('Start'));
+            await t.pump(const Duration(seconds: 700));
+          },
+          (_) {
+            expect(find.text('DONE'), findsOneWidget);
+            expect(find.text('Reset'), findsOneWidget);
+          },
+        );
+      });
+
+      testWidgets('stretch running long name $tag', (t) async {
+        await run(
+          t,
+          'stretch-running',
+          (t) async {
+            await addStretches(t, first: _longName);
+            await t.tap(find.text('Start Sequence'));
+            await t.pump(const Duration(seconds: 1));
+          },
+          (_) {
+            expect(find.text(_longName), findsOneWidget);
+            expect(find.text('Stop'), findsOneWidget);
+            expect(find.text('Start Sequence'), findsNothing);
+          },
+          after: (t) async {
+            await t.tap(find.text('Stop'));
+            await t.pump(const Duration(seconds: 2));
+          },
+        );
+      });
+
+      testWidgets('stretch keyboard open $tag', (t) async {
+        await run(
+          t,
+          'stretch-keyboard',
+          (t) async {
+            await addStretches(t);
+            t.view.viewInsets = const FakeViewPadding(bottom: 300);
+            addTearDown(t.view.resetViewInsets);
+            await t.tap(find.byType(TextField));
+            await t.pump(const Duration(milliseconds: 300));
+          },
+          (t) {
+            expect(FocusManager.instance.primaryFocus?.hasPrimaryFocus, isTrue);
+            final field = t.getRect(find.byType(TextField));
+            expect(field.bottom, lessThanOrEqualTo(h - 300));
+            expect(find.byIcon(Icons.add_circle).hitTestable(), findsOneWidget);
+          },
+        );
+      });
     }
   });
 }

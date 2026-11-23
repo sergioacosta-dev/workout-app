@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/timer_provider.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/cyber_panel.dart';
 
 class ToolsScreen extends ConsumerStatefulWidget {
   const ToolsScreen({super.key});
@@ -43,6 +45,82 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen>
   );
 }
 
+/// Mono-face number inside a ring that drains as [fraction] goes 1 -> 0.
+class _TimerRing extends StatelessWidget {
+  final String text;
+  final double fraction;
+  final Color color;
+  final double fontSize;
+  const _TimerRing(this.text, this.fraction, this.color, this.fontSize);
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 220,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        SizedBox.expand(
+          child: CircularProgressIndicator(
+            value: fraction.clamp(0.0, 1.0),
+            strokeWidth: 6,
+            color: color,
+            backgroundColor: AppPalette.line,
+          ),
+        ),
+        Text(
+          text,
+          style: TextStyle(
+            fontFamily: AppTheme.mono,
+            fontSize: fontSize,
+            color: color,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Label, minus, mono value, plus, inside a CyberPanel row.
+class _Stepper extends StatelessWidget {
+  final String label;
+  final String value;
+  final VoidCallback onMinus;
+  final VoidCallback onPlus;
+  const _Stepper(this.label, this.value, this.onMinus, this.onPlus);
+
+  @override
+  Widget build(BuildContext context) => CyberPanel(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            label.toUpperCase(),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: AppPalette.mute,
+              letterSpacing: 1,
+            ),
+          ),
+        ),
+        IconButton(icon: const Icon(Icons.remove), onPressed: onMinus),
+        SizedBox(
+          width: 64,
+          child: Text(
+            value,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: AppTheme.mono,
+              fontSize: 22,
+              color: AppPalette.accent,
+            ),
+          ),
+        ),
+        IconButton(icon: const Icon(Icons.add), onPressed: onPlus),
+      ],
+    ),
+  );
+}
+
 class _DrillTimerTab extends ConsumerWidget {
   const _DrillTimerTab();
 
@@ -53,10 +131,10 @@ class _DrillTimerTab extends ConsumerWidget {
     final theme = Theme.of(context);
 
     final phaseColor = switch (state.phase) {
-      TimerPhase.work => theme.colorScheme.primary,
-      TimerPhase.rest => theme.colorScheme.tertiary,
-      TimerPhase.done => theme.colorScheme.onSurfaceVariant,
-      _ => theme.colorScheme.primary,
+      TimerPhase.work => AppPalette.accent,
+      TimerPhase.rest => AppPalette.secondary,
+      TimerPhase.done => AppPalette.ok,
+      _ => AppPalette.accent,
     };
 
     final phaseLabel = switch (state.phase) {
@@ -65,56 +143,81 @@ class _DrillTimerTab extends ConsumerWidget {
       TimerPhase.done => 'DONE',
       _ => 'READY',
     };
+    final phaseTotal = state.phase == TimerPhase.rest
+        ? state.restSec
+        : state.workSec;
 
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          if (state.phase == TimerPhase.idle) ...[
-            _SecondPicker('Work', state.workSec, notifier.setWorkSec),
-            const SizedBox(height: 12),
-            _SecondPicker('Rest', state.restSec, notifier.setRestSec),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text('Rounds: '),
-                IconButton(
-                  icon: const Icon(Icons.remove),
-                  onPressed: () =>
-                      notifier.setRounds((state.rounds - 1).clamp(1, 99)),
-                ),
-                Text('${state.rounds}', style: theme.textTheme.titleLarge),
-                IconButton(
-                  icon: const Icon(Icons.add),
-                  onPressed: () => notifier.setRounds(state.rounds + 1),
-                ),
-              ],
+          Expanded(
+            child: SingleChildScrollView(
+              child: state.phase == TimerPhase.idle
+                  ? Column(
+                      children: [
+                        _Stepper(
+                          'Work',
+                          '${state.workSec}s',
+                          () => notifier.setWorkSec(
+                            (state.workSec - 5).clamp(5, 300),
+                          ),
+                          () => notifier.setWorkSec(state.workSec + 5),
+                        ),
+                        const SizedBox(height: 12),
+                        _Stepper(
+                          'Rest',
+                          '${state.restSec}s',
+                          () => notifier.setRestSec(
+                            (state.restSec - 5).clamp(5, 300),
+                          ),
+                          () => notifier.setRestSec(state.restSec + 5),
+                        ),
+                        const SizedBox(height: 12),
+                        _Stepper(
+                          'Rounds',
+                          '${state.rounds}',
+                          () => notifier.setRounds(
+                            (state.rounds - 1).clamp(1, 99),
+                          ),
+                          () => notifier.setRounds(state.rounds + 1),
+                        ),
+                      ],
+                    )
+                  : Center(
+                      child: Column(
+                        children: [
+                          Text(
+                            phaseLabel,
+                            style: theme.textTheme.headlineMedium?.copyWith(
+                              color: phaseColor,
+                              letterSpacing: 2,
+                            ),
+                          ),
+                          Text(
+                            'Round ${state.currentRound} of ${state.rounds}',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: AppPalette.mute,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _TimerRing(
+                            // remaining stays at 1 after the last tick.
+                            state.phase == TimerPhase.done
+                                ? '0'
+                                : '${state.remaining}',
+                            state.phase == TimerPhase.done || phaseTotal == 0
+                                ? 0
+                                : state.remaining / phaseTotal,
+                            phaseColor,
+                            72,
+                          ),
+                        ],
+                      ),
+                    ),
             ),
-          ] else ...[
-            Text(
-              phaseLabel,
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: phaseColor,
-              ),
-            ),
-            Text(
-              'Round ${state.currentRound} of ${state.rounds}',
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '${state.remaining}',
-              style: TextStyle(
-                fontSize: 96,
-                fontWeight: FontWeight.w100,
-                color: phaseColor,
-              ),
-            ),
-          ],
-          const Spacer(),
+          ),
+          const SizedBox(height: 12),
           if (state.phase == TimerPhase.idle)
             FilledButton.icon(
               onPressed: notifier.start,
@@ -147,31 +250,6 @@ class _DrillTimerTab extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _SecondPicker extends StatelessWidget {
-  final String label;
-  final int value;
-  final ValueChanged<int> onChanged;
-  const _SecondPicker(this.label, this.value, this.onChanged);
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      SizedBox(width: 64, child: Text('$label:', textAlign: TextAlign.right)),
-      const SizedBox(width: 8),
-      IconButton(
-        icon: const Icon(Icons.remove),
-        onPressed: () => onChanged((value - 5).clamp(5, 300)),
-      ),
-      Text('${value}s', style: Theme.of(context).textTheme.titleLarge),
-      IconButton(
-        icon: const Icon(Icons.add),
-        onPressed: () => onChanged(value + 5),
-      ),
-    ],
-  );
 }
 
 // --- Stretch Timer ---
@@ -212,7 +290,15 @@ class _StretchTimerTab extends ConsumerStatefulWidget {
 
 class _StretchTimerTabState extends ConsumerState<_StretchTimerTab> {
   final _nameCtrl = TextEditingController();
+  final _nameFocus = FocusNode();
   int _holdSec = 30;
+
+  @override
+  void initState() {
+    super.initState();
+    // Rebuild on focus so the Start button can make room for the keyboard.
+    _nameFocus.addListener(() => setState(() {}));
+  }
 
   void _addItem() {
     if (_nameCtrl.text.trim().isEmpty) return;
@@ -221,6 +307,7 @@ class _StretchTimerTabState extends ConsumerState<_StretchTimerTab> {
       _StretchItem(_nameCtrl.text.trim(), _holdSec),
     ]);
     _nameCtrl.clear();
+    _nameFocus.unfocus(); // closes the keyboard so the new item and Start show
   }
 
   Future<void> _start() async {
@@ -255,112 +342,202 @@ class _StretchTimerTabState extends ConsumerState<_StretchTimerTab> {
   }
 
   @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _nameFocus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final items = ref.watch(_stretchItemsProvider);
     final idx = ref.watch(_stretchIndexProvider);
     final secs = ref.watch(_stretchSecondsProvider);
     final running = ref.watch(_stretchRunningProvider);
+    final theme = Theme.of(context);
 
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          if (running && idx >= 0 && idx < items.length) ...[
-            Text(
-              items[idx].name,
-              style: Theme.of(context).textTheme.headlineSmall,
+    if (running && idx >= 0 && idx < items.length) {
+      final total = items[idx].holdSec;
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Center(
+                  child: Column(
+                    children: [
+                      Text(
+                        items[idx].name,
+                        textAlign: TextAlign.center,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${idx + 1} / ${items.length}',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: AppPalette.mute,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _TimerRing(
+                        '$secs s',
+                        total == 0 ? 0 : secs / total,
+                        AppPalette.accent,
+                        56,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            Text(
-              '$secs s',
-              style: const TextStyle(fontSize: 72, fontWeight: FontWeight.w100),
-            ),
-            Text('${idx + 1} / ${items.length}'),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             OutlinedButton(
               onPressed: () =>
                   ref.read(_stretchRunningProvider.notifier).set(false),
               child: const Text('Stop'),
             ),
-          ] else ...[
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Stretch name',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Column(
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          // Scrolls on its own when the keyboard leaves too little height.
+          Flexible(
+            flex: 0,
+            child: SingleChildScrollView(
+              child: CyberPanel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('Hold'),
+                    TextField(
+                      controller: _nameCtrl,
+                      focusNode: _nameFocus,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _addItem(),
+                      decoration: const InputDecoration(
+                        labelText: 'Stretch name',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     Row(
                       children: [
+                        Text(
+                          'HOLD',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: AppPalette.mute,
+                            letterSpacing: 1,
+                          ),
+                        ),
                         IconButton(
                           icon: const Icon(Icons.remove),
                           onPressed: () => setState(
                             () => _holdSec = (_holdSec - 5).clamp(5, 300),
                           ),
                         ),
-                        Text('${_holdSec}s'),
+                        Text(
+                          '${_holdSec}s',
+                          style: const TextStyle(
+                            fontFamily: AppTheme.mono,
+                            fontSize: 18,
+                            color: AppPalette.accent,
+                          ),
+                        ),
                         IconButton(
                           icon: const Icon(Icons.add),
                           onPressed: () => setState(() => _holdSec += 5),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          iconSize: 36,
+                          color: AppPalette.accent,
+                          tooltip: 'Add stretch',
+                          icon: const Icon(Icons.add_circle),
+                          onPressed: _addItem,
                         ),
                       ],
                     ),
                   ],
                 ),
-                IconButton(
-                  icon: const Icon(Icons.add_circle),
-                  onPressed: _addItem,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: items.isEmpty
-                  ? const Center(
-                      child: Text('Add stretches to build a sequence.'),
-                    )
-                  : ReorderableListView(
-                      onReorderItem: (a, b) {
-                        final list = [...items];
-                        final item = list.removeAt(a);
-                        list.insert(b, item);
-                        ref.read(_stretchItemsProvider.notifier).set(list);
-                      },
-                      children: items
-                          .asMap()
-                          .entries
-                          .map(
-                            (e) => ListTile(
-                              key: ValueKey(e.key),
-                              title: Text(e.value.name),
-                              subtitle: Text('${e.value.holdSec}s hold'),
-                              trailing: IconButton(
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: () {
-                                  final list = [...items]..removeAt(e.key);
-                                  ref
-                                      .read(_stretchItemsProvider.notifier)
-                                      .set(list);
-                                },
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-            ),
-            if (items.isNotEmpty)
-              FilledButton.icon(
-                onPressed: _start,
-                icon: const Icon(Icons.play_arrow),
-                label: const Text('Start Sequence'),
               ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: items.isEmpty
+                ? const Center(
+                    child: Text(
+                      'Add stretches to build a sequence.',
+                      style: TextStyle(color: AppPalette.mute),
+                    ),
+                  )
+                : ReorderableListView(
+                    onReorderItem: (a, b) {
+                      final list = [...items];
+                      final item = list.removeAt(a);
+                      list.insert(b, item);
+                      ref.read(_stretchItemsProvider.notifier).set(list);
+                    },
+                    children: [
+                      for (final e in items.asMap().entries)
+                        Padding(
+                          key: ValueKey(e.key),
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: CyberPanel(
+                            padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        e.value.name,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.titleMedium,
+                                      ),
+                                      Text(
+                                        '${e.value.holdSec}s hold',
+                                        style: const TextStyle(
+                                          fontFamily: AppTheme.mono,
+                                          color: AppPalette.mute,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: () {
+                                    final list = [...items]..removeAt(e.key);
+                                    ref
+                                        .read(_stretchItemsProvider.notifier)
+                                        .set(list);
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
+          if (items.isNotEmpty && !_nameFocus.hasFocus) ...[
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: _start,
+              icon: const Icon(Icons.play_arrow),
+              label: const Text('Start Sequence'),
+            ),
           ],
         ],
       ),
