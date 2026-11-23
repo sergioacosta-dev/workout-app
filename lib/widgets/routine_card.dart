@@ -25,54 +25,52 @@ class RoutineCard extends StatelessWidget {
         fontFamily: AppTheme.mono, color: muted);
     final card = Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: InkWell(
+      child: CyberPanel(
         onTap: () => context.push('/workout/${routine.id}'),
-        child: CyberPanel(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
-                Expanded(
-                  child: Text(routine.name,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold)),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Expanded(
+                child: Text(routine.name,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold)),
+              ),
+              DifficultyBadge(level: routine.level),
+              if (onEdit != null)
+                IconButton(
+                  icon: const Icon(Icons.edit_outlined, size: 20),
+                  tooltip: 'Edit routine',
+                  onPressed: onEdit,
                 ),
-                DifficultyBadge(level: routine.level),
-                if (onEdit != null)
-                  IconButton(
-                    icon: const Icon(Icons.edit_outlined, size: 20),
-                    tooltip: 'Edit routine',
-                    onPressed: onEdit,
-                  ),
-                if (onDuplicate != null)
-                  IconButton(
-                    icon: const Icon(Icons.copy_outlined, size: 20),
-                    tooltip: 'Duplicate as custom routine',
-                    onPressed: onDuplicate,
-                  ),
-              ]),
-              const SizedBox(height: 6),
-              Text(routine.description,
-                  style: Theme.of(context).textTheme.bodySmall,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 12),
-              Row(children: [
-                Icon(Icons.schedule, size: 14, color: muted),
-                const SizedBox(width: 4),
-                Text('${routine.estimatedMinutes} min', style: mono),
-                const SizedBox(width: 12),
-                Icon(Icons.fitness_center, size: 14, color: muted),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(routine.equipment,
-                      style: mono,
-                      overflow: TextOverflow.ellipsis),
+              if (onDuplicate != null)
+                IconButton(
+                  icon: const Icon(Icons.copy_outlined, size: 20),
+                  tooltip: 'Duplicate as custom routine',
+                  onPressed: onDuplicate,
                 ),
-              ]),
-            ],
-          ),
+            ]),
+            const SizedBox(height: 6),
+            Text(routine.description,
+                style: Theme.of(context).textTheme.bodySmall,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 12),
+            Row(children: [
+              Icon(Icons.schedule, size: 14, color: muted),
+              const SizedBox(width: 4),
+              Text('${routine.estimatedMinutes} min', style: mono),
+              const SizedBox(width: 12),
+              Icon(Icons.fitness_center, size: 14, color: muted),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(routine.equipment,
+                    style: mono,
+                    overflow: TextOverflow.ellipsis),
+              ),
+            ]),
+          ],
         ),
       ),
     );

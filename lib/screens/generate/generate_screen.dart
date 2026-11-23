@@ -181,24 +181,24 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
               Text('How long?', style: theme.textTheme.titleLarge),
               const SizedBox(height: 12),
               Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final d in _durations)
-              ChoiceChip(
-                label: Text(d),
-                selected: _time == d,
-                selectedColor: AppPalette.accent.withValues(alpha: 0.2),
-                side: BorderSide(
-                  color: _time == d ? AppPalette.accent : AppPalette.line,
-                ),
-                shape: const RoundedRectangleBorder(),
-                onSelected: (_) => setState(() {
-                  _time = d;
-                  _blocks = _suggested();
-                }),
-              ),
-              ],
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final d in _durations)
+                    ChoiceChip(
+                      label: Text(d),
+                      selected: _time == d,
+                      selectedColor: AppPalette.accent.withValues(alpha: 0.2),
+                      side: BorderSide(
+                        color: _time == d ? AppPalette.accent : AppPalette.line,
+                      ),
+                      shape: const RoundedRectangleBorder(),
+                      onSelected: (_) => setState(() {
+                        _time = d;
+                        _blocks = _suggested();
+                      }),
+                    ),
+                ],
               ),
               const SizedBox(height: 12),
               Text('Level: ${_level.name}',

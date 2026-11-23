@@ -18,6 +18,11 @@ import '../support/screen_harness.dart';
 
 const _longName = 'Seated hamstring stretch with towel!!'; // 40 chars
 
+Future<void> done(WidgetTester t, AppDatabase db) async {
+  await t.pumpWidget(const SizedBox());
+  await t.runAsync(db.close);
+}
+
 void main() {
   setUpAll(() async {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -34,21 +39,21 @@ void main() {
   });
 
   group('Home, Generate, Review', () {
-    for (final (w, scale) in kScreenMatrix) {
-      final tag = '${w.toInt()}x800x$scale';
-
-      Future<void> done(WidgetTester t, AppDatabase db) async {
-        await t.pumpWidget(const SizedBox());
-        await t.runAsync(db.close);
-      }
+    final shortSizes = [
+      for (final (w, scale) in kScreenMatrix) (w, 800.0, scale),
+      ...kShortScreenMatrix,
+    ];
+    for (final (w, h, scale) in shortSizes) {
+      final tag = '${w.toInt()}x${h.toInt()}x$scale';
 
       testWidgets('home with session and routine $tag', (t) async {
         final db = await seededDb(t);
         await pumpScreen(t, const HomeScreen(),
-            db: db, size: Size(w, 800), textScale: scale);
+            db: db, size: Size(w, h), textScale: scale);
         expect(find.byType(RoutineCard), findsOneWidget);
         expect(find.text('Repeat last'), findsOneWidget);
         expect(find.byType(CyberPanel), findsWidgets);
+        expect(t.takeException(), isNull);
         await shoot(t, 'home-full-$tag');
         await done(t, db);
       });
@@ -59,10 +64,11 @@ void main() {
           db = AppDatabase.forTesting(NativeDatabase.memory());
         });
         await pumpScreen(t, const HomeScreen(),
-            db: db, size: Size(w, 800), textScale: scale);
+            db: db, size: Size(w, h), textScale: scale);
         expect(find.byType(RoutineCard), findsNothing);
         expect(find.textContaining('No saved routines'), findsOneWidget);
         expect(find.byType(CyberPanel), findsWidgets);
+        expect(t.takeException(), isNull);
         await shoot(t, 'home-empty-$tag');
         await done(t, db);
       });
@@ -70,7 +76,7 @@ void main() {
       testWidgets('generate $tag', (t) async {
         final db = await seededDb(t);
         await pumpScreen(t, const GenerateScreen(),
-            db: db, size: Size(w, 800), textScale: scale);
+            db: db, size: Size(w, h), textScale: scale);
         expect(find.widgetWithText(FilledButton, 'Generate'), findsOneWidget);
         expect(find.byType(CyberPanel), findsWidgets);
         await shoot(t, 'generate-$tag');
@@ -113,14 +119,81 @@ void main() {
           );
         });
         await pumpScreen(t, ReviewWorkoutScreen(draft: draft),
-            db: db, size: Size(w, 800), textScale: scale);
+            db: db, size: Size(w, h), textScale: scale);
         expect(find.byTooltip('Swap exercise'), findsWidgets);
         expect(find.text('Save & Start'), findsOneWidget);
         expect(find.byType(CyberPanel), findsWidgets);
+        expect(t.takeException(), isNull);
         await shoot(t, 'review-$tag');
         await done(t, db);
       });
     }
+  });
+
+  group('Equipment picker and tap feedback', () {
+    for (final (w, h, scale) in [(360.0, 800.0, 1.3), (360.0, 640.0, 1.3)]) {
+      testWidgets('equipment selected + long custom name ${w}x${h}x$scale',
+          (t) async {
+        final db = await seededDb(t);
+        await pumpScreen(t, const GenerateScreen(),
+            db: db, size: Size(w, h), textScale: scale);
+        await t.tap(find.text('Equipment (this session only)'));
+        await t.pumpAndSettle();
+        await settle(t);
+        final first = find.byType(CheckboxListTile).first;
+        await t.ensureVisible(first);
+        await t.tap(first);
+        await t.pumpAndSettle();
+        expect(find.byIcon(Icons.add_circle_outline), findsOneWidget);
+        expect(t.takeException(), isNull);
+        // Custom item with a very long name, selected on add.
+        final add = find.text('Add equipment');
+        await Scrollable.ensureVisible(t.element(add), alignment: 0.5);
+        await t.pumpAndSettle();
+        await t.tap(add);
+        await t.pumpAndSettle();
+        await t.enterText(find.byType(TextField), 'Adjustable weight bench ' * 3);
+        await t.tap(find.widgetWithText(FilledButton, 'Add'));
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await t.pumpAndSettle();
+        await settle(t);
+        expect(find.byIcon(Icons.add_circle_outline), findsNWidgets(2));
+        expect(t.takeException(), isNull);
+        await shoot(t, 'generate-equipment-selected-${w.toInt()}x${h.toInt()}x$scale');
+        await done(t, db);
+      });
+    }
+
+    testWidgets('Repeat last and routine card show ink and still tap',
+        (t) async {
+      final db = await seededDb(t);
+      await pumpScreen(t, const HomeScreen(), db: db);
+      for (final finder in [
+        find.ancestor(
+            of: find.text('Repeat last'), matching: find.byType(CyberPanel)),
+        find.byType(RoutineCard),
+      ]) {
+        final panel = find.descendant(
+            of: finder, matching: find.byType(CyberPanel)).evaluate().isEmpty
+            ? finder
+            : find.descendant(of: finder, matching: find.byType(CyberPanel));
+        final ink = find.descendant(of: panel, matching: find.byType(InkWell));
+        expect(ink, findsWidgets);
+        // The InkWell's nearest Material is the panel's own, not a parent.
+        final nearest = t.widget(
+          find.ancestor(of: ink.first, matching: find.byType(Material)).first,
+        );
+        final inPanel = find
+            .descendant(of: panel, matching: find.byType(Material))
+            .evaluate()
+            .map((e) => e.widget);
+        expect(inPanel, contains(nearest));
+        expect(t.widget<InkWell>(ink.first).onTap, isNotNull);
+      }
+      await done(t, db);
+    });
   });
 
   group('Tools', () {

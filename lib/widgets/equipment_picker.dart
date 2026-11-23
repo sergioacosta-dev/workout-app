@@ -116,7 +116,9 @@ class _EquipmentPickerState extends ConsumerState<EquipmentPicker> {
       onChanged: (v) => _toggle(name, v ?? false),
       title: Text(name),
       controlAffinity: ListTileControlAffinity.leading,
-      secondary: isSelected
+      // Stepper sits under the name (not beside it) so long names keep the
+      // full row width instead of wrapping a word per line.
+      subtitle: isSelected
           ? Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -126,7 +128,10 @@ class _EquipmentPickerState extends ConsumerState<EquipmentPicker> {
                       ? () => _setQuantity(name, quantity - 1)
                       : null,
                 ),
-                Text('$quantity', style: const TextStyle(fontFamily: AppTheme.mono)),
+                Text(
+                  '$quantity',
+                  style: const TextStyle(fontFamily: AppTheme.mono),
+                ),
                 IconButton(
                   icon: const Icon(Icons.add_circle_outline),
                   onPressed: quantity < _maxQuantity

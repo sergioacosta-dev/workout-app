@@ -81,35 +81,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             if (last.value case final l?) ...[
               const SizedBox(height: 8),
-              InkWell(
+              CyberPanel(
                 onTap: () => context.push('/workout/${l.routine.id}'),
-                child: CyberPanel(
-                  rule: AppPalette.secondary,
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Icon(Icons.replay, color: theme.colorScheme.secondary),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Repeat last',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant)),
-                            Text(l.routine.name,
-                                style: theme.textTheme.titleMedium,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis),
-                            Text('${l.routine.estimatedMinutes} min',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                    fontFamily: AppTheme.mono,
-                                    color: theme.colorScheme.onSurfaceVariant)),
-                          ],
-                        ),
+                rule: AppPalette.secondary,
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Icon(Icons.replay, color: theme.colorScheme.secondary),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Repeat last',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant)),
+                          Text(l.routine.name,
+                              style: theme.textTheme.titleMedium,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis),
+                          Text('${l.routine.estimatedMinutes} min',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                  fontFamily: AppTheme.mono,
+                                  color: theme.colorScheme.onSurfaceVariant)),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -186,9 +184,15 @@ class _WeekDots extends StatelessWidget {
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    color: d.trained ? scheme.primary : scheme.surface,
+                    // trained = filled green; today = amber outline;
+                    // today + trained = green fill, amber outline.
+                    color: d.trained ? scheme.tertiary : scheme.surface,
                     border: Border.all(
-                        color: d.isToday ? scheme.primary : AppPalette.line,
+                        color: d.isToday
+                            ? scheme.primary
+                            : d.trained
+                                ? scheme.tertiary
+                                : AppPalette.line,
                         width: 2),
                   ),
                 ),
