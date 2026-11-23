@@ -7,6 +7,8 @@ import '../../domain/session_formula.dart';
 import '../../domain/session_generator.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/user_profile_provider.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/cyber_panel.dart';
 import '../../widgets/equipment_picker.dart';
 
 const _maxBlockCount = 6;
@@ -144,6 +146,26 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
     );
   }
 
+  // Expansion tiles styled like a CyberPanel. Not a CyberPanel itself: its
+  // IntrinsicHeight mis-measures an animating ExpansionTile (overflow), and a
+  // Material (not a DecoratedBox) is what keeps the tile's ink visible.
+  Widget _section(Widget tile) => Material(
+    color: AppPalette.card,
+    shape: const Border(
+      left: BorderSide(color: AppPalette.accent, width: 3),
+      top: BorderSide(color: AppPalette.line),
+      right: BorderSide(color: AppPalette.line),
+      bottom: BorderSide(color: AppPalette.line),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: AppPalette.card),
+        child: tile,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -151,9 +173,14 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('How long?', style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Wrap(
+        CyberPanel(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('How long?', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 12),
+              Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
@@ -161,17 +188,28 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
               ChoiceChip(
                 label: Text(d),
                 selected: _time == d,
+                selectedColor: AppPalette.accent.withValues(alpha: 0.2),
+                side: BorderSide(
+                  color: _time == d ? AppPalette.accent : AppPalette.line,
+                ),
+                shape: const RoundedRectangleBorder(),
                 onSelected: (_) => setState(() {
                   _time = d;
                   _blocks = _suggested();
                 }),
               ),
-          ],
+              ],
+              ),
+              const SizedBox(height: 12),
+              Text('Level: ${_level.name}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                      fontFamily: AppTheme.mono,
+                      color: theme.colorScheme.onSurfaceVariant)),
+            ],
+          ),
         ),
         const SizedBox(height: 8),
-        Text('Level: ${_level.name}', style: theme.textTheme.bodySmall),
-        const SizedBox(height: 8),
-        ExpansionTile(
+        _section(ExpansionTile(
           tilePadding: EdgeInsets.zero,
           title: const Text('Edit blocks'),
           subtitle: Text('$total exercises'),
@@ -234,8 +272,9 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
               ),
             ),
           ],
-        ),
-        ExpansionTile(
+        )),
+        const SizedBox(height: 8),
+        _section(ExpansionTile(
           tilePadding: EdgeInsets.zero,
           title: const Text('Equipment (this session only)'),
           subtitle: Text(
@@ -247,7 +286,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
               onChanged: (next) => setState(() => _equipment = next),
             ),
           ],
-        ),
+        )),
         const SizedBox(height: 24),
         FilledButton(
           onPressed: total > 0 ? _generate : null,

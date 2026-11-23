@@ -5,6 +5,8 @@ import '../../providers/database_provider.dart';
 import '../../domain/week_dots.dart';
 import '../../providers/activity_providers.dart';
 import '../../providers/routine_providers.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/cyber_panel.dart';
 import '../../widgets/routine_card.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -63,53 +65,50 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               orElse: () => const SizedBox(height: 40),
             ),
             const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('New workout', style: theme.textTheme.titleLarge),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () => context.push('/generate'),
-                      child: const Text('Generate'),
-                    ),
-                  ],
-                ),
+            CyberPanel(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('New workout', style: theme.textTheme.titleLarge),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: () => context.push('/generate'),
+                    child: const Text('Generate'),
+                  ),
+                ],
               ),
             ),
             if (last.value case final l?) ...[
               const SizedBox(height: 8),
-              Card(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => context.push('/workout/${l.routine.id}'),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Icon(Icons.replay, color: theme.colorScheme.primary),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Repeat last',
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                      color:
-                                          theme.colorScheme.onSurfaceVariant)),
-                              Text(l.routine.name,
-                                  style: theme.textTheme.titleMedium,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis),
-                              Text('${l.routine.estimatedMinutes} min',
-                                  style: theme.textTheme.bodySmall),
-                            ],
-                          ),
+              InkWell(
+                onTap: () => context.push('/workout/${l.routine.id}'),
+                child: CyberPanel(
+                  rule: AppPalette.secondary,
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Icon(Icons.replay, color: theme.colorScheme.secondary),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Repeat last',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant)),
+                            Text(l.routine.name,
+                                style: theme.textTheme.titleMedium,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis),
+                            Text('${l.routine.estimatedMinutes} min',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                    fontFamily: AppTheme.mono,
+                                    color: theme.colorScheme.onSurfaceVariant)),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -123,8 +122,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     .where((r) => !_hiddenRoutineIds.contains(r.id))
                     .toList();
                 return visible.isEmpty
-                    ? const Text(
-                        'No saved routines yet. Generate one and save it.',
+                    ? const CyberPanel(
+                        rule: AppPalette.line,
+                        child: Text(
+                          'No saved routines yet. Generate one and save it.',
+                        ),
                       )
                     : Column(
                         children: visible
@@ -175,6 +177,7 @@ class _WeekDots extends StatelessWidget {
               children: [
                 Text(d.label,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        fontFamily: AppTheme.mono,
                         color: d.isToday
                             ? scheme.primary
                             : scheme.onSurfaceVariant)),
@@ -183,15 +186,10 @@ class _WeekDots extends StatelessWidget {
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: d.trained ? scheme.tertiary : Theme.of(context).colorScheme.surface,
-                    border: d.trained
-                        ? null
-                        : Border.all(
-                            color: d.isToday
-                                ? scheme.primary
-                                : scheme.surfaceContainerHighest,
-                            width: 2),
+                    color: d.trained ? scheme.primary : scheme.surface,
+                    border: Border.all(
+                        color: d.isToday ? scheme.primary : AppPalette.line,
+                        width: 2),
                   ),
                 ),
               ],

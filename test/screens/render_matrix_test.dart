@@ -3,7 +3,14 @@ import 'dart:io';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/native.dart';
 import 'package:workout_app/data/database.dart';
+import 'package:workout_app/domain/session_formula.dart';
+import 'package:workout_app/domain/session_generator.dart';
+import 'package:workout_app/screens/generate/generate_screen.dart';
+import 'package:workout_app/screens/generate/review_workout_screen.dart';
+import 'package:workout_app/widgets/cyber_panel.dart';
+import 'package:workout_app/widgets/routine_card.dart';
 import 'package:workout_app/screens/home/home_screen.dart';
 import 'package:workout_app/screens/tools/tools_screen.dart';
 
@@ -24,6 +31,96 @@ void main() {
     expect(File('build/screens/home.png').lengthSync(), greaterThan(5000));
     await t.pumpWidget(const SizedBox());
     await t.runAsync(db.close);
+  });
+
+  group('Home, Generate, Review', () {
+    for (final (w, scale) in kScreenMatrix) {
+      final tag = '${w.toInt()}x800x$scale';
+
+      Future<void> done(WidgetTester t, AppDatabase db) async {
+        await t.pumpWidget(const SizedBox());
+        await t.runAsync(db.close);
+      }
+
+      testWidgets('home with session and routine $tag', (t) async {
+        final db = await seededDb(t);
+        await pumpScreen(t, const HomeScreen(),
+            db: db, size: Size(w, 800), textScale: scale);
+        expect(find.byType(RoutineCard), findsOneWidget);
+        expect(find.text('Repeat last'), findsOneWidget);
+        expect(find.byType(CyberPanel), findsWidgets);
+        await shoot(t, 'home-full-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('home empty $tag', (t) async {
+        late AppDatabase db;
+        await t.runAsync(() async {
+          db = AppDatabase.forTesting(NativeDatabase.memory());
+        });
+        await pumpScreen(t, const HomeScreen(),
+            db: db, size: Size(w, 800), textScale: scale);
+        expect(find.byType(RoutineCard), findsNothing);
+        expect(find.textContaining('No saved routines'), findsOneWidget);
+        expect(find.byType(CyberPanel), findsWidgets);
+        await shoot(t, 'home-empty-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('generate $tag', (t) async {
+        final db = await seededDb(t);
+        await pumpScreen(t, const GenerateScreen(),
+            db: db, size: Size(w, 800), textScale: scale);
+        expect(find.widgetWithText(FilledButton, 'Generate'), findsOneWidget);
+        expect(find.byType(CyberPanel), findsWidgets);
+        await shoot(t, 'generate-$tag');
+        await t.tap(find.text('Edit blocks'));
+        await t.pumpAndSettle();
+        expect(find.text('Add block'), findsOneWidget);
+        await shoot(t, 'generate-blocks-$tag');
+        await t.tap(find.text('Edit blocks')); // collapse again
+        await t.pumpAndSettle();
+        await t.tap(find.text('Equipment (this session only)'));
+        await t.pumpAndSettle();
+        await settle(t);
+        expect(find.text('Add equipment'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'generate-equipment-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('review $tag', (t) async {
+        final db = await seededDb(t);
+        late GenerateDraft draft;
+        await t.runAsync(() async {
+          final pool = await db.exerciseDao.getAllExercises();
+          const formula = SessionFormula([
+            FormulaBlock(SessionRole.warmup, 1),
+            FormulaBlock(SessionRole.strength, 2),
+            FormulaBlock(SessionRole.core, 1),
+          ]);
+          final fill = fillFormula(
+            pool: pool,
+            formula: formula,
+            availableEquipment: const {},
+            level: FitnessLevel.beginner,
+          );
+          draft = GenerateDraft(
+            exercises: fill.exercises,
+            formula: formula,
+            level: FitnessLevel.beginner,
+            availableEquipment: const {},
+          );
+        });
+        await pumpScreen(t, ReviewWorkoutScreen(draft: draft),
+            db: db, size: Size(w, 800), textScale: scale);
+        expect(find.byTooltip('Swap exercise'), findsWidgets);
+        expect(find.text('Save & Start'), findsOneWidget);
+        expect(find.byType(CyberPanel), findsWidgets);
+        await shoot(t, 'review-$tag');
+        await done(t, db);
+      });
+    }
   });
 
   group('Tools', () {

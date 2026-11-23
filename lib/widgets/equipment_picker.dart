@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/database_provider.dart';
 import '../providers/equipment_providers.dart';
+import '../theme/app_theme.dart';
 
 const _minQuantity = 1;
 const _maxQuantity = 4;
@@ -125,7 +126,7 @@ class _EquipmentPickerState extends ConsumerState<EquipmentPicker> {
                       ? () => _setQuantity(name, quantity - 1)
                       : null,
                 ),
-                Text('$quantity'),
+                Text('$quantity', style: const TextStyle(fontFamily: AppTheme.mono)),
                 IconButton(
                   icon: const Icon(Icons.add_circle_outline),
                   onPressed: quantity < _maxQuantity

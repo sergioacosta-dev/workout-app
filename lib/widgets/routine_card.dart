@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../data/database.dart';
+import '../theme/app_theme.dart';
+import 'cyber_panel.dart';
 import 'difficulty_badge.dart';
 
 class RoutineCard extends StatelessWidget {
@@ -19,11 +21,13 @@ class RoutineCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final card = Card(
+    final mono = Theme.of(context).textTheme.bodySmall?.copyWith(
+        fontFamily: AppTheme.mono, color: muted);
+    final card = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: () => context.push('/workout/${routine.id}'),
-        child: Padding(
+        child: CyberPanel(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,14 +61,13 @@ class RoutineCard extends StatelessWidget {
               Row(children: [
                 Icon(Icons.schedule, size: 14, color: muted),
                 const SizedBox(width: 4),
-                Text('${routine.estimatedMinutes} min',
-                    style: Theme.of(context).textTheme.bodySmall),
+                Text('${routine.estimatedMinutes} min', style: mono),
                 const SizedBox(width: 12),
                 Icon(Icons.fitness_center, size: 14, color: muted),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(routine.equipment,
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: mono,
                       overflow: TextOverflow.ellipsis),
                 ),
               ]),
@@ -82,11 +85,8 @@ class RoutineCard extends StatelessWidget {
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        margin: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.error,
-          borderRadius: BorderRadius.circular(12),
-        ),
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        color: Theme.of(context).colorScheme.error,
         child: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.onError),
       ),
       confirmDismiss: (_) => showDialog<bool>(

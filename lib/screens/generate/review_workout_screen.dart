@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../domain/session_generator.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/routine_providers.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/cyber_panel.dart';
 
 // ponytail: rough seconds-per-set assumption for rep-based exercises (no
 // durationSec recorded) when estimating total routine length. ~10 reps at a
@@ -166,12 +168,12 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
                 final g = _exercises[index];
                 final scheme = Theme.of(context).colorScheme;
                 final text = Theme.of(context).textTheme;
-                return Card(
-                  margin: const EdgeInsets.symmetric(
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
                     horizontal: 16,
-                    vertical: 6,
+                    vertical: 4,
                   ),
-                  child: Padding(
+                  child: CyberPanel(
                     padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
                     child: Row(
                       children: [
@@ -192,13 +194,16 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: scheme.secondaryContainer,
-                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: scheme.secondary.withValues(
+                                          alpha: 0.6,
+                                        ),
+                                      ),
                                     ),
                                     child: Text(
                                       g.role.name,
                                       style: text.labelSmall?.copyWith(
-                                        color: scheme.onSecondaryContainer,
+                                        color: scheme.secondary,
                                       ),
                                     ),
                                   ),
@@ -206,7 +211,10 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
                                     g.durationSec != null
                                         ? '${g.sets} x ${g.durationSec}s'
                                         : '${g.sets} x ${g.reps} reps',
-                                    style: text.bodySmall,
+                                    style: text.bodySmall?.copyWith(
+                                      fontFamily: AppTheme.mono,
+                                      color: scheme.onSurfaceVariant,
+                                    ),
                                   ),
                                 ],
                               ),
