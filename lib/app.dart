@@ -15,13 +15,13 @@ class WorkoutApp extends ConsumerWidget {
     return seed.when(
       data: (_) => _RoutedApp(router: ref.watch(routerProvider)),
       loading: () => MaterialApp(
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
+        theme: AppTheme.dark(),
+        themeMode: ThemeMode.dark,
         home: const Scaffold(body: Center(child: CircularProgressIndicator())),
       ),
       error: (e, _) => MaterialApp(
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
+        theme: AppTheme.dark(),
+        themeMode: ThemeMode.dark,
         home: Scaffold(body: Center(child: Text('Failed to load: $e'))),
       ),
     );
@@ -35,8 +35,8 @@ class _RoutedApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp.router(
     title: 'Workout App',
-    theme: AppTheme.light(),
-    darkTheme: AppTheme.dark(),
+    theme: AppTheme.dark(),
+    themeMode: ThemeMode.dark,
     routerConfig: router,
   );
 }

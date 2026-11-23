@@ -7,21 +7,15 @@ import 'package:workout_app/theme/app_theme.dart';
 void main() {
   test('dark theme uses the approved palette', () {
     final t = AppTheme.dark();
-    expect(t.colorScheme.primary, AppPalette.accent);
-    expect(t.scaffoldBackgroundColor, AppPalette.ink);
+    expect(t.colorScheme.primary, const Color(0xFFFFB000));
+    expect(t.scaffoldBackgroundColor, const Color(0xFF100C08));
+    expect(AppTheme.mono, 'ShareTechMono');
   });
 
   test('headlines use the condensed font', () {
     final t = AppTheme.dark();
     expect(t.textTheme.headlineMedium!.fontFamily, 'BarlowCondensed');
     expect(t.textTheme.bodyMedium!.fontFamily, 'Barlow');
-  });
-
-  test('light theme builds with the same accent family', () {
-    final t = AppTheme.light();
-    expect(t.brightness, Brightness.light);
-    expect(t.colorScheme.onSurface.computeLuminance(), lessThan(0.5));
-    expect(t.colorScheme.primary, isNot(AppTheme.dark().colorScheme.primary));
   });
 
   const teal = Color(0xff03dac6);
@@ -43,6 +37,8 @@ void main() {
     expect(c.primary, AppPalette.accent);
     expect(c.surface, AppPalette.ink);
     expect(c.tertiary, AppPalette.ok);
+    expect(c.secondary, AppPalette.secondary);
+    expect(c.error, AppPalette.warn);
     expect(c.surfaceContainer, AppPalette.card);
     expect(c.surfaceContainerHighest, AppPalette.cardRaised);
   });
@@ -51,5 +47,6 @@ void main() {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('family: Barlow\n'));
     expect(pubspec, contains('family: BarlowCondensed'));
+    expect(pubspec, contains('family: ShareTechMono'));
   });
 }

@@ -26,7 +26,6 @@ void main() {
     'onboarding editing': const OnboardingScreen(editing: true),
   };
   final themes = <String, ThemeData Function()>{
-    'light': AppTheme.light,
     'dark': AppTheme.dark,
   };
 
