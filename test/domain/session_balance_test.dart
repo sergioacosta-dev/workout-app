@@ -7,6 +7,7 @@ import 'package:workout_app/data/seed/preset_exercises.dart';
 import 'package:workout_app/domain/movement_pattern.dart';
 import 'package:workout_app/domain/session_formula.dart';
 import 'package:workout_app/domain/session_generator.dart';
+import 'package:workout_app/domain/stat_mapping.dart';
 
 void main() {
   late AppDatabase db;
@@ -19,8 +20,13 @@ void main() {
   });
   tearDown(() => db.close());
 
+  final weaknessCases = <String, Map<StatKind, double>?>{
+    '': null,
+    ' with a weakness map': {StatKind.pull: 1.0, StatKind.core: 0.6},
+  };
   for (final goal in ['Build muscle', 'Stay active']) {
-    test('no-equipment beginner $goal sessions are balanced', () {
+    for (final wc in weaknessCases.entries) {
+    test('no-equipment beginner $goal sessions are balanced${wc.key}', () {
       for (var seed = 1; seed <= 20; seed++) {
         final formula = defaultFormula(goal: goal, time: '30 min');
         final strengthSlots = formula.blocks
@@ -32,6 +38,7 @@ void main() {
           availableEquipment: const {},
           level: FitnessLevel.beginner,
           random: Random(seed),
+          weakness: wc.value,
         );
         final patterns = {
           for (final g in fill.exercises)
@@ -60,5 +67,5 @@ void main() {
         }
       }
     });
-  }
+  }  }
 }

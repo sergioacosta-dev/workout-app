@@ -8,7 +8,9 @@ import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
 import 'package:workout_app/domain/session_formula.dart';
 import 'package:workout_app/domain/session_generator.dart';
+import 'package:workout_app/domain/stat_mapping.dart';
 import 'package:workout_app/providers/database_provider.dart';
+import 'package:workout_app/providers/stats_provider.dart';
 import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:workout_app/screens/generate/generate_screen.dart';
 import 'package:workout_app/screens/generate/review_workout_screen.dart';
@@ -40,15 +42,23 @@ Future<void> _tearDown(WidgetTester t) async {
 }
 
 Future<void> _pumpApp(WidgetTester t, Widget home,
-    {double scale = 1.0, UserProfileTableData? profile}) async {
+    {double scale = 1.0,
+    UserProfileTableData? profile,
+    StatsSnapshot? stats,
+    String? reviewMarker}) async {
   t.view.physicalSize = const Size(320, 700);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final router = GoRouter(routes: [GoRoute(path: '/', builder: (_, _) => home)]);
+  final router = GoRouter(routes: [
+    GoRoute(path: '/', builder: (_, _) => home),
+    if (reviewMarker != null)
+      GoRoute(path: '/generate/review', builder: (_, _) => Text(reviewMarker)),
+  ]);
   await t.pumpWidget(ProviderScope(
     overrides: [
       databaseProvider.overrideWithValue(db),
       userProfileProvider.overrideWith((ref) => Stream.value(profile)),
+      if (stats != null) statsProvider.overrideWith((ref) async => stats),
     ],
     child: MaterialApp.router(
       theme: AppTheme.dark(),
@@ -163,4 +173,29 @@ void main() {
     expect(t.takeException(), isNull);
     await _tearDown(t);
   });
+
+  for (final hasHistory in [false, true]) {
+    testWidgets('generate still works with hasHistory=$hasHistory stats',
+        (t) async {
+      await _setUp(t);
+      final snapshot = StatsSnapshot(
+        stats: {for (final k in StatKind.values) k: hasHistory ? 10.0 : 0.0},
+        weak: hasHistory ? StatKind.values : const [],
+        level: 1,
+        xp: 0,
+        sessionCount: hasHistory ? 3 : 0,
+        hasHistory: hasHistory,
+      );
+      await _pumpApp(t, const GenerateScreen(),
+          profile: _profile(), stats: snapshot, reviewMarker: 'REVIEW');
+      await t.runAsync(() async {
+        await t.tap(find.widgetWithText(FilledButton, 'Generate'));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await t.pumpAndSettle();
+      expect(find.text('REVIEW'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await _tearDown(t);
+    });
+  }
 }

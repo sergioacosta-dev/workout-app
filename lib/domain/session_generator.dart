@@ -4,6 +4,7 @@ import 'package:workout_app/data/database.dart';
 import 'package:workout_app/domain/equipment_eligibility.dart';
 import 'package:workout_app/domain/movement_pattern.dart';
 import 'package:workout_app/domain/session_formula.dart';
+import 'package:workout_app/domain/stat_mapping.dart';
 
 /// One exercise slot in a generated session, with prescription values.
 class GeneratedExercise {
@@ -99,6 +100,10 @@ GeneratedExercise prescribe(
   );
 }
 
+// Max weakness bonus; must stay below the pattern weight (4) so slice-1
+// variety does not collapse.
+const _weaknessWeight = 1.5;
+
 const _tiers = ['beginner', 'intermediate', 'advanced'];
 
 Iterable<ExercisesTableData> _candidates({
@@ -120,15 +125,27 @@ Iterable<ExercisesTableData> _candidates({
 String _primaryMuscle(ExercisesTableData e) =>
     e.muscleGroups.split(',').first.trim();
 
+double _weaknessBonus(ExercisesTableData e, Map<StatKind, double>? weakness) {
+  if (weakness == null || weakness.isEmpty) return 0;
+  var sum = 0.0;
+  for (final w in statWeights(e).entries) {
+    sum += w.value * (weakness[w.key] ?? 0);
+  }
+  return _weaknessWeight * sum;
+}
+
 /// Fills each block in order. Within a strength block it prefers an unused
 /// movement pattern, then an unused muscle group, then equipment-specific
 /// exercises, with random tie-breaking. Other roles use muscle then equipment.
+/// [weakness] (per-stat 0..1, 1 = weakest) adds up to [_weaknessWeight] to the
+/// score of exercises that train weak stats; null or empty adds nothing.
 SessionFill fillFormula({
   required List<ExercisesTableData> pool,
   required SessionFormula formula,
   required Map<String, int> availableEquipment,
   required FitnessLevel level,
   Random? random,
+  Map<StatKind, double>? weakness,
 }) {
   final rng = random ?? Random();
   final chosenIds = <int>{};
@@ -150,7 +167,7 @@ SessionFill fillFormula({
         unfilled.add(block.role);
         continue;
       }
-      // Pattern weight 4 exceeds the max of the other terms (2 + 1 + 0.5).
+      // Pattern weight 4 exceeds the max of the other terms (2 + 1 + 0.5 + 1.5).
       double score(ExercisesTableData e) {
         final pattern = patternOf(e);
         final fresh =
@@ -160,7 +177,8 @@ SessionFill fillFormula({
         return (fresh ? 4 : 0) +
             (usedMuscles.contains(_primaryMuscle(e)) ? 0 : 2) +
             (e.equipment == 'none' ? 0 : 1) +
-            rng.nextDouble() * 0.5;
+            rng.nextDouble() * 0.5 +
+            _weaknessBonus(e, weakness);
       }
 
       final scored = {for (final e in candidates) e: score(e)};

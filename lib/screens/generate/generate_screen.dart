@@ -5,7 +5,9 @@ import '../../data/database.dart';
 import '../../domain/profile_equipment.dart';
 import '../../domain/session_formula.dart';
 import '../../domain/session_generator.dart';
+import '../../domain/stat_engine.dart';
 import '../../providers/database_provider.dart';
+import '../../providers/stats_provider.dart';
 import '../../providers/user_profile_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/cyber_panel.dart';
@@ -109,11 +111,15 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
   Future<void> _generate() async {
     final formula = SessionFormula(_blocks);
     final pool = await ref.read(databaseProvider).exerciseDao.getAllExercises();
+    final snapshot = ref.read(statsProvider).value;
     final fill = fillFormula(
       pool: pool,
       formula: formula,
       availableEquipment: _equipment,
       level: _level,
+      weakness: snapshot != null && snapshot.hasHistory
+          ? weaknessOf(snapshot.stats)
+          : null,
     );
     if (!mounted) return;
     if (fill.exercises.isEmpty) {

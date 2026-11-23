@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../domain/session_generator.dart';
+import '../../domain/stat_engine.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/routine_providers.dart';
+import '../../providers/stats_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/cyber_panel.dart';
 
@@ -65,11 +67,15 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
 
   Future<void> _regenerate() async {
     final pool = await ref.read(databaseProvider).exerciseDao.getAllExercises();
+    final snapshot = ref.read(statsProvider).value;
     final fill = fillFormula(
       pool: pool,
       formula: widget.draft.formula,
       availableEquipment: widget.draft.availableEquipment,
       level: widget.draft.level,
+      weakness: snapshot != null && snapshot.hasHistory
+          ? weaknessOf(snapshot.stats)
+          : null,
     );
     if (!mounted) return;
     setState(() => _exercises = List.of(fill.exercises));
