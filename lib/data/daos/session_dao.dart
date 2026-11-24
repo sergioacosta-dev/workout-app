@@ -96,6 +96,41 @@ class SessionDao extends DatabaseAccessor<AppDatabase>
         holdSec: last.holdSec);
   }
 
+  /// The sets of the newest completed session that logged [exerciseId]
+  /// (excluding [excludeSessionId]), plus the target reps the routine had for
+  /// it; null target when the routine has no row for the exercise.
+  Future<({List<SessionSetsTableData> sets, int? targetReps})?>
+      lastExerciseSets(int exerciseId, {required int excludeSessionId}) async {
+    final query = select(workoutSessionsTable).join([
+      innerJoin(sessionSetsTable,
+          sessionSetsTable.sessionId.equalsExp(workoutSessionsTable.id)),
+    ])
+      ..where(workoutSessionsTable.completedAt.isNotNull() &
+          workoutSessionsTable.id.equals(excludeSessionId).not() &
+          sessionSetsTable.exerciseId.equals(exerciseId) &
+          sessionSetsTable.completed.equals(true))
+      ..orderBy([
+        OrderingTerm.desc(workoutSessionsTable.startedAt),
+        OrderingTerm.desc(workoutSessionsTable.id),
+        OrderingTerm.asc(sessionSetsTable.setNumber),
+      ]);
+    final rows = await query.get();
+    if (rows.isEmpty) return null;
+    final session = rows.first.readTable(workoutSessionsTable);
+    final sets = [
+      for (final r in rows)
+        if (r.readTable(workoutSessionsTable).id == session.id)
+          r.readTable(sessionSetsTable),
+    ];
+    final target = await (select(attachedDatabase.routineExercisesTable)
+          ..where((re) =>
+              re.routineId.equals(session.routineId) &
+              re.exerciseId.equals(exerciseId))
+          ..limit(1))
+        .getSingleOrNull();
+    return (sets: sets, targetReps: target?.reps);
+  }
+
   /// Completes a session that has logged sets; discards an empty one.
   Future<void> finishEarly(int sessionId) async {
     final logged = await (select(sessionSetsTable)

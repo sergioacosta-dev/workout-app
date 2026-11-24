@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:workout_app/data/database.dart';
@@ -6,6 +6,8 @@ import 'package:workout_app/data/seed/preset_exercises.dart';
 
 void main() {
   late AppDatabase db;
+
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
   setUp(() async {
     db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -232,5 +234,108 @@ void main() {
           completed: const Value(false)));
       expect(await db.sessionDao.completedSetsSince(since), isEmpty);
     });
+  });
+
+  group('lastExerciseSets', lastExerciseSetsTests);
+}
+
+void lastExerciseSetsTests() {
+  late AppDatabase db;
+  late int exerciseId;
+  late int routineId;
+
+  setUp(() async {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    await seedExercises(db);
+    exerciseId = (await db.exerciseDao.getAllExercises())
+        .firstWhere((e) => e.name == 'Dumbbell Row')
+        .id;
+    routineId = await db.routineDao.createRoutine(
+      name: 'R',
+      description: '',
+      style: 'weightlifting',
+      goal: 'Build muscle',
+      level: 'Beginner',
+      equipment: 'None',
+      estimatedMinutes: 30,
+    );
+    await db.routineDao.addExerciseToRoutine(
+      routineId: routineId,
+      exerciseId: exerciseId,
+      sortOrder: 0,
+      reps: 10,
+    );
+  });
+  tearDown(() => db.close());
+
+  Future<int> logSession(List<int> reps, {bool complete = true}) async {
+    final sid = await db.sessionDao.startSession(routineId);
+    for (var i = 0; i < reps.length; i++) {
+      await db.sessionDao.logSet(
+        sessionId: sid,
+        exerciseId: exerciseId,
+        setNumber: i + 1,
+        reps: reps[i],
+        weightKg: 4.54,
+      );
+    }
+    if (complete) await db.sessionDao.completeSession(sid);
+    return sid;
+  }
+
+  test('returns the newest completed session with its target reps', () async {
+    await logSession([8, 8]);
+    final newest = await logSession([12, 12, 11]);
+    final current = await db.sessionDao.startSession(routineId);
+    final r = await db.sessionDao.lastExerciseSets(
+      exerciseId,
+      excludeSessionId: current,
+    );
+    expect(r, isNotNull);
+    expect(r!.sets.map((s) => s.reps), [12, 12, 11]);
+    expect(r.sets.every((s) => s.sessionId == newest), isTrue);
+    expect(r.targetReps, 10);
+  });
+
+  test('ignores incomplete sessions and the excluded session', () async {
+    final done = await logSession([9]);
+    final open = await logSession([12], complete: false);
+    final r = await db.sessionDao.lastExerciseSets(
+      exerciseId,
+      excludeSessionId: open,
+    );
+    expect(r!.sets.single.sessionId, done);
+    final none = await db.sessionDao.lastExerciseSets(
+      exerciseId,
+      excludeSessionId: done,
+    );
+    expect(none, isNull);
+  });
+
+  test('target reps are null when the routine has no row for the exercise',
+      () async {
+    final other = (await db.exerciseDao.getAllExercises())
+        .firstWhere((e) => e.name == 'Goblet Squat')
+        .id;
+    final sid = await db.sessionDao.startSession(routineId);
+    await db.sessionDao.logSet(
+      sessionId: sid,
+      exerciseId: other,
+      setNumber: 1,
+      reps: 10,
+    );
+    await db.sessionDao.completeSession(sid);
+    final r = await db.sessionDao.lastExerciseSets(
+      other,
+      excludeSessionId: -1,
+    );
+    expect(r!.targetReps, isNull);
+  });
+
+  test('returns null when the exercise was never done', () async {
+    expect(
+      await db.sessionDao.lastExerciseSets(exerciseId, excludeSessionId: -1),
+      isNull,
+    );
   });
 }
