@@ -81,6 +81,23 @@ void main() {
     () => expect(eligible({}, 'core').length, greaterThanOrEqualTo(6)),
   );
 
+  test('library has at least 6 one-sided (single dumbbell) exercises', () {
+    final singles = all.where(
+      (e) => e.equipment == 'dumbbells' && e.requiredQty == 1,
+    );
+    expect(singles.length, greaterThanOrEqualTo(6));
+    for (final e in singles) {
+      expect(e.instructions.trim(), isNotEmpty, reason: e.name);
+      expect({'strength', 'core'}, contains(e.role), reason: e.name);
+    }
+    final patterns = {for (final e in singles) patternOf(e)};
+    expect(patterns, containsAll([
+      MovementPattern.push,
+      MovementPattern.pull,
+      MovementPattern.legs,
+    ]));
+  });
+
   test('names are unique', () {
     expect(all.map((e) => e.name).toSet().length, all.length);
   });

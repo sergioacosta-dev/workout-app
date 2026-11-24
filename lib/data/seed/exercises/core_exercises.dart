@@ -141,4 +141,12 @@ final List<ExercisesTableCompanion> coreExercises = [
     role: 'core',
     tier: 'intermediate',
   ),
+  presetExercise(
+    'Dumbbell Side Bend',
+    'core',
+    'dumbbells',
+    'weightlifting',
+    'Hold one dumbbell at your side. Bend sideways at the waist, then return to upright. Complete all reps, then switch sides.',
+    role: 'core',
+  ),
 ];
