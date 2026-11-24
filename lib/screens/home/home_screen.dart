@@ -5,6 +5,8 @@ import '../../providers/database_provider.dart';
 import '../../domain/week_dots.dart';
 import '../../providers/activity_providers.dart';
 import '../../providers/routine_providers.dart';
+import '../../providers/stats_provider.dart';
+import '../stats/stats_screen.dart' show weakNames;
 import '../../theme/app_theme.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/routine_card.dart';
@@ -65,6 +67,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               orElse: () => const SizedBox(height: 40),
             ),
             const SizedBox(height: 16),
+            // Loading or error: no alert.
+            if (ref.watch(statsProvider).value case final s?
+                when s.hasHistory && s.weak.isNotEmpty) ...[
+              CyberPanel(
+                onTap: () => context.go('/stats'),
+                rule: AppPalette.warn,
+                child: Row(
+                  children: [
+                    const Icon(Icons.warning_amber, color: AppPalette.warn),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '${weakNames(s.weak.take(2).toList())} '
+                        '${s.weak.length == 1 ? 'is' : 'are'} lagging',
+                        semanticsLabel: '${weakNames(s.weak.take(2).toList())}'
+                            ' lagging, tap for details',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                            fontFamily: AppTheme.mono, color: AppPalette.text),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, color: AppPalette.mute),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
             CyberPanel(
               padding: const EdgeInsets.all(16),
               child: Column(

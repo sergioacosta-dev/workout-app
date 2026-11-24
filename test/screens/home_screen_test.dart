@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
+import 'package:workout_app/domain/stat_mapping.dart';
 import 'package:workout_app/providers/database_provider.dart';
+import 'package:workout_app/providers/stats_provider.dart';
 import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:workout_app/screens/home/home_screen.dart';
 import 'package:workout_app/theme/app_theme.dart';
@@ -31,7 +33,8 @@ Future<void> _settle(WidgetTester t) async {
   }
 }
 
-Future<void> _pump(WidgetTester t, {double scale = 1.0}) async {
+Future<void> _pump(WidgetTester t,
+    {double scale = 1.0, StatsSnapshot? stats}) async {
   t.view.physicalSize = const Size(320, 700);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -40,11 +43,13 @@ Future<void> _pump(WidgetTester t, {double scale = 1.0}) async {
     GoRoute(path: '/generate', builder: (_, _) => const Text('generate page')),
     GoRoute(path: '/profile', builder: (_, _) => const Text('profile page')),
     GoRoute(path: '/workout/:id', builder: (_, s) => Text('workout ${s.pathParameters['id']}')),
+    GoRoute(path: '/stats', builder: (_, _) => const Text('stats page')),
   ]);
   await t.pumpWidget(ProviderScope(
     overrides: [
       databaseProvider.overrideWithValue(db),
       userProfileProvider.overrideWith((ref) => Stream.value(null)),
+      if (stats != null) statsProvider.overrideWith((ref) async => stats),
     ],
     child: MaterialApp.router(
       theme: AppTheme.dark(),
@@ -137,6 +142,48 @@ void main() {
     });
     await _pump(t, scale: 1.3);
     expect(t.takeException(), isNull);
+    await _tearDown(t);
+  });
+
+  StatsSnapshot snap({required bool history, List<StatKind> weak = const []}) =>
+      StatsSnapshot(
+        stats: {for (final k in StatKind.values) k: weak.contains(k) ? 20 : 60},
+        weak: weak,
+        level: 3,
+        xp: 0.5,
+        sessionCount: 4,
+        hasHistory: history,
+      );
+
+  testWidgets('imbalance alert shows only with history and a weak stat',
+      (t) async {
+    const alert = 'Pull and Flex are lagging';
+    for (final (s, shown) in [
+      (snap(history: false, weak: StatKind.values), false),
+      (snap(history: true), false),
+      (snap(history: true, weak: [StatKind.pull, StatKind.flex]), true),
+    ]) {
+      await _setUp(t);
+      await _pump(t, stats: s);
+      expect(find.text(alert), shown ? findsOneWidget : findsNothing);
+      await _tearDown(t);
+    }
+  });
+
+  testWidgets('one weak stat reads singular', (t) async {
+    await _setUp(t);
+    await _pump(t, stats: snap(history: true, weak: [StatKind.core]));
+    expect(find.text('Core is lagging'), findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('tapping the imbalance alert goes to /stats', (t) async {
+    await _setUp(t);
+    await _pump(t,
+        stats: snap(history: true, weak: [StatKind.pull, StatKind.flex]));
+    await t.tap(find.text('Pull and Flex are lagging'));
+    await _settle(t);
+    expect(find.text('stats page'), findsOneWidget);
     await _tearDown(t);
   });
 }
