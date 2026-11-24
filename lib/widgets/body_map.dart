@@ -28,6 +28,9 @@ class BodyMap extends StatelessWidget {
       final size = c.biggest;
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
+        // Region taps for screen readers come from the painter's semantics;
+        // a whole-map tap action would carry no usable position.
+        excludeFromSemantics: true,
         onTapUp: (d) {
           final hit = regionAt(_toBox(size, d.localPosition));
           if (hit != null) onRegionTap(hit);
