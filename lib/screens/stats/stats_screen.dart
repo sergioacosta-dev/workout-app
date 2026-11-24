@@ -1,0 +1,413 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../domain/stat_mapping.dart';
+import '../../providers/database_provider.dart';
+import '../../providers/stats_provider.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/body_map.dart';
+import '../../widgets/cyber_panel.dart';
+import '../../widgets/hazard_banner.dart';
+
+String statLabel(StatKind k) => k.name.toUpperCase();
+
+String _title(StatKind k) => k.name[0].toUpperCase() + k.name.substring(1);
+
+/// What a session "leans" toward to fix a stat.
+const _lean = {
+  StatKind.push: 'push',
+  StatKind.pull: 'pull',
+  StatKind.legs: 'legs',
+  StatKind.core: 'core',
+  StatKind.stam: 'cardio',
+  StatKind.flex: 'mobility',
+};
+
+/// "A", "A and B", "A, B and C".
+String joinAnd(List<String> xs) => xs.length < 2
+    ? xs.join()
+    : '${xs.sublist(0, xs.length - 1).join(', ')} and ${xs.last}';
+
+/// Names the weak stats, weakest first: "Pull and Flex".
+String weakNames(List<StatKind> weak) => joinAnd(weak.map(_title).toList());
+
+String imbalanceText(StatsSnapshot s) {
+  final parts = [
+    for (final k in s.weak) '${_title(k)} ${(s.stats[k] ?? 0).round()}',
+  ];
+  final verb = parts.length == 1 ? 'is' : 'are';
+  return '${joinAnd(parts)} $verb lagging. Next session leans '
+      '${s.weak.map((k) => _lean[k]).join(' + ')}.';
+}
+
+class StatsScreen extends ConsumerWidget {
+  const StatsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final snap = ref.watch(statsProvider);
+    return Scaffold(
+      body: SafeArea(
+        child: snap.when(
+          data: (s) => _StatsBody(s),
+          loading: () => const Center(
+            child: SizedBox.square(
+              dimension: 28,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
+          error: (e, st) {
+            debugPrint('StatsScreen: statsProvider failed: $e\n$st');
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: CyberPanel(
+                  rule: AppPalette.warn,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Could not load stats.'),
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        onPressed: () => ref.invalidate(statsProvider),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _StatsBody extends ConsumerWidget {
+  final StatsSnapshot s;
+  const _StatsBody(this.s);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final mute = theme.textTheme.labelSmall?.copyWith(
+      fontFamily: AppTheme.mono,
+      color: AppPalette.mute,
+      letterSpacing: 1.4,
+    );
+    final empty = !s.hasHistory;
+    void open(StatKind k) => _showTrainers(context, ref, k);
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('OPERATOR', style: mute),
+                  Text('STATUS', style: theme.textTheme.headlineMedium),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text('LEVEL', style: mute),
+                Text(
+                  s.level.toString().padLeft(2, '0'),
+                  style: theme.textTheme.headlineLarge?.copyWith(
+                    fontFamily: AppTheme.mono,
+                    color: AppPalette.accent,
+                    height: 1,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        _Bar(
+          value: s.xp,
+          height: 6,
+          color: empty ? AppPalette.mute : AppPalette.accent,
+          label: 'XP to next level',
+        ),
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (_, c) {
+            final mapW = (c.maxWidth * 0.38).clamp(120.0, 170.0);
+            return Row(
+              children: [
+                SizedBox(
+                  width: mapW,
+                  child: CyberPanel(
+                    padding: const EdgeInsets.all(8),
+                    child: AspectRatio(
+                      aspectRatio: 0.5,
+                      child: BodyMap(
+                        stats: s.stats,
+                        dimmed: empty,
+                        onRegionTap: open,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    children: [
+                      for (final k in StatKind.values)
+                        _StatRow(
+                          kind: k,
+                          value: empty ? 0 : (s.stats[k] ?? 0),
+                          weak: !empty && s.weak.contains(k),
+                          muted: empty,
+                          onTap: () => open(k),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 16),
+        if (empty)
+          CyberPanel(
+            rule: AppPalette.line,
+            child: Text(
+              'No data yet. Finish a session to power up your stats.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontFamily: AppTheme.mono,
+                color: AppPalette.mute,
+              ),
+            ),
+          )
+        else if (s.weak.isNotEmpty)
+          HazardBanner(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  const TextSpan(
+                    text: '⚠ IMBALANCE  ',
+                    style: TextStyle(color: AppPalette.warn),
+                  ),
+                  TextSpan(text: imbalanceText(s)),
+                ],
+              ),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontFamily: AppTheme.mono,
+                color: AppPalette.text,
+              ),
+            ),
+          ),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () => context.push('/generate'),
+          child: const Text('Start session'),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          '${s.sessionCount} ${s.sessionCount == 1 ? 'session' : 'sessions'}'
+          ' in the last $kStatsLookbackDays days',
+          textAlign: TextAlign.center,
+          style: mute,
+        ),
+      ],
+    );
+  }
+}
+
+class _StatRow extends StatelessWidget {
+  final StatKind kind;
+  final double value;
+  final bool weak;
+  final bool muted;
+  final VoidCallback onTap;
+  const _StatRow({
+    required this.kind,
+    required this.value,
+    required this.weak,
+    required this.muted,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = muted
+        ? AppPalette.mute
+        : weak
+        ? AppPalette.warn
+        : AppPalette.accent;
+    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
+      fontFamily: AppTheme.mono,
+      letterSpacing: 1,
+      color: muted ? AppPalette.mute : AppPalette.text,
+    );
+    final v = value.round();
+    return Semantics(
+      button: true,
+      label: '${statLabel(kind)} $v${weak ? ', weak' : ''}, tap for details',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Row(
+            children: [
+              SizedBox(width: 48, child: Text(statLabel(kind), style: style)),
+              Expanded(
+                child: _Bar(value: value / 100, height: 8, color: color),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '$v',
+                style: style?.copyWith(color: weak ? AppPalette.warn : null),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Thin track with a filled fraction [value] (clamped 0..1).
+class _Bar extends StatelessWidget {
+  final double value;
+  final double height;
+  final Color color;
+  final String? label;
+  const _Bar({
+    required this.value,
+    required this.height,
+    required this.color,
+    this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final v = value.isFinite ? value.clamp(0.0, 1.0) : 0.0;
+    return Semantics(
+      label: label,
+      value: label == null ? null : '${(v * 100).round()}%',
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: AppPalette.ink,
+          border: Border.all(color: AppPalette.line),
+        ),
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: v,
+          child: Container(
+            decoration: BoxDecoration(
+              color: color,
+              boxShadow: [
+                if (v > 0) BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 6),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Up to [limit] seed exercises that train [k] most, by stat weight.
+Future<List<String>> trainersFor(WidgetRef ref, StatKind k, {int limit = 5}) async {
+  final all = await ref.read(databaseProvider).exerciseDao.getAllExercises();
+  final scored = [
+    for (final e in all)
+      if ((statWeights(e)[k] ?? 0) > 0) (e.name, statWeights(e)[k]!),
+  ]..sort((a, b) {
+      final byWeight = b.$2.compareTo(a.$2);
+      return byWeight != 0 ? byWeight : a.$1.compareTo(b.$1);
+    });
+  return scored.take(limit).map((e) => e.$1).toList();
+}
+
+void _showTrainers(BuildContext context, WidgetRef ref, StatKind k) {
+  final future = trainersFor(ref, k);
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: AppPalette.card,
+    shape: const Border(top: BorderSide(color: AppPalette.accent, width: 2)),
+    builder: (ctx) {
+      final theme = Theme.of(ctx);
+      return SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.7,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'What trains ${statLabel(k)}',
+                  style: theme.textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                FutureBuilder<List<String>>(
+                  future: future,
+                  builder: (_, snap) {
+                    if (snap.hasError) {
+                      debugPrint('trainersFor($k) failed: ${snap.error}');
+                      return const Text('Could not load exercises.');
+                    }
+                    final names = snap.data;
+                    if (names == null) {
+                      return const LinearProgressIndicator();
+                    }
+                    if (names.isEmpty) {
+                      return const Text('No preset exercises train this yet.');
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final n in names)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '> ',
+                                  style: TextStyle(
+                                    fontFamily: AppTheme.mono,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    n,
+                                    style: theme.textTheme.bodyLarge,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}

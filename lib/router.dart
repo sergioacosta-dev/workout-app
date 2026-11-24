@@ -6,6 +6,7 @@ import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/tools/tools_screen.dart';
 import 'screens/history/history_screen.dart';
+import 'screens/stats/stats_screen.dart';
 import 'screens/generate/generate_screen.dart';
 import 'screens/generate/review_workout_screen.dart';
 import 'domain/session_generator.dart';
@@ -70,6 +71,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/', builder: (_, __) => const HomeScreen()),
           GoRoute(path: '/tools', builder: (_, __) => const ToolsScreen()),
           GoRoute(path: '/history', builder: (_, __) => const HistoryScreen()),
+          GoRoute(path: '/stats', builder: (_, _) => const StatsScreen()),
         ],
       ),
     ],
@@ -103,6 +105,7 @@ class ScaffoldWithNav extends StatelessWidget {
       '/' => 0,
       '/tools' => 1,
       '/history' => 2,
+      '/stats' => 3,
       _ => 0,
     };
     return Scaffold(
@@ -110,7 +113,7 @@ class ScaffoldWithNav extends StatelessWidget {
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
         onDestinationSelected: (i) {
-          const paths = ['/', '/tools', '/history'];
+          const paths = ['/', '/tools', '/history', '/stats'];
           context.go(paths[i]);
         },
         destinations: const [
@@ -128,6 +131,11 @@ class ScaffoldWithNav extends StatelessWidget {
             icon: Icon(Icons.history_outlined),
             selectedIcon: Icon(Icons.history),
             label: 'History',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bolt_outlined),
+            selectedIcon: Icon(Icons.bolt),
+            label: 'Stats',
           ),
         ],
       ),

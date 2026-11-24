@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
 import 'package:workout_app/providers/database_provider.dart';
+import 'package:workout_app/providers/stats_provider.dart';
 import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:workout_app/router.dart';
 import 'package:workout_app/theme/app_theme.dart';
@@ -105,6 +106,7 @@ Future<void> pumpScreen(
   double textScale = 1.0,
   String? shot,
   bool shell = false,
+  StatsSnapshot? stats,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
@@ -128,6 +130,7 @@ Future<void> pumpScreen(
         overrides: [
           databaseProvider.overrideWithValue(db),
           userProfileProvider.overrideWith((ref) => Stream.value(testProfile)),
+          if (stats != null) statsProvider.overrideWith((ref) async => stats),
         ],
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
