@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/database.dart';
-import '../../domain/profile_equipment.dart';
+import '../../domain/owned_equipment.dart';
 import '../../domain/session_formula.dart';
 import '../../domain/session_generator.dart';
 import '../../domain/stat_engine.dart';
@@ -62,7 +62,9 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
       ? widget.profile.timePref
       : _fallbackDuration;
   late List<FormulaBlock> _blocks = _suggested();
-  late Map<String, int> _equipment = decodeEquipment(widget.profile.equipment);
+  late OwnedEquipment _equipment =
+      OwnedEquipment.decode(widget.profile.equipment);
+  Map<String, int> get _available => _equipment.eligibilityCounts;
   late final FitnessLevel _level = levelFromProfile(widget.profile.level);
 
   List<FormulaBlock> _suggested() => List.of(
@@ -115,7 +117,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
     final fill = fillFormula(
       pool: pool,
       formula: formula,
-      availableEquipment: _equipment,
+      availableEquipment: _available,
       level: _level,
       weakness: snapshot != null && snapshot.hasHistory
           ? weaknessOf(snapshot.stats)
@@ -147,7 +149,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
         exercises: fill.exercises,
         formula: formula,
         level: _level,
-        availableEquipment: _equipment,
+        availableEquipment: _available,
       ),
     );
   }
@@ -284,11 +286,11 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
           tilePadding: EdgeInsets.zero,
           title: const Text('Equipment (this session only)'),
           subtitle: Text(
-            _equipment.isEmpty ? 'Bodyweight only' : _equipment.keys.join(', '),
+            _available.isEmpty ? 'Bodyweight only' : _available.keys.join(', '),
           ),
           children: [
             EquipmentPicker(
-              initialSelection: _equipment,
+              initial: _equipment,
               onChanged: (next) => setState(() => _equipment = next),
             ),
           ],

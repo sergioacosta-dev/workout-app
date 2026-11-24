@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../domain/profile_equipment.dart';
+import '../../domain/owned_equipment.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/user_profile_provider.dart';
 import '../../theme/app_theme.dart';
@@ -21,7 +21,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   String _goal = 'Stay active';
   String _why = 'General health';
   String _level = 'Beginner';
-  Map<String, int> _equipment = {};
+  OwnedEquipment _equipment = const OwnedEquipment();
   String _style = 'Mixed';
   String _time = '30 min';
 
@@ -35,7 +35,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       _level = p.level;
       _style = p.stylePref;
       _time = p.timePref;
-      _equipment = decodeEquipment(p.equipment);
+      _equipment = OwnedEquipment.decode(p.equipment);
     }
   }
 
@@ -105,7 +105,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       goal: _goal,
       why: _why,
       level: _level,
-      equipment: encodeEquipment(_equipment),
+      equipment: _equipment.encode(),
       stylePref: _style,
       timePref: _time,
     );
@@ -158,7 +158,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 child: _isEquipmentStep
                     ? SingleChildScrollView(
                         child: EquipmentPicker(
-                          initialSelection: _equipment,
+                          initial: _equipment,
                           onChanged: (next) => _equipment = next,
                         ),
                       )

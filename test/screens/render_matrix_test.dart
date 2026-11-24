@@ -22,6 +22,8 @@ import 'package:workout_app/domain/stat_mapping.dart';
 import 'package:workout_app/providers/stats_provider.dart';
 import 'package:workout_app/screens/home/home_screen.dart';
 import 'package:workout_app/screens/onboarding/onboarding_screen.dart';
+import 'package:workout_app/domain/owned_equipment.dart';
+import 'package:workout_app/domain/weight_units.dart';
 import 'package:workout_app/widgets/equipment_picker.dart';
 import 'package:workout_app/screens/tools/tools_screen.dart';
 import 'package:workout_app/screens/workout/active_workout_screen.dart';
@@ -156,7 +158,8 @@ void main() {
         await t.tap(find.text('Equipment (this session only)'));
         await t.pumpAndSettle();
         await settle(t);
-        final first = find.byType(CheckboxListTile).first;
+        // Barbell: a plain quantity-stepper item (Dumbbells has its own UI).
+        final first = find.widgetWithText(CheckboxListTile, 'Barbell');
         await t.ensureVisible(first);
         await t.tap(first);
         await t.pumpAndSettle();
@@ -734,6 +737,80 @@ void main() {
         expect(find.text('What trains PULL'), findsOneWidget);
         expect(t.takeException(), isNull);
         await shoot(t, 'stats-sheet-$tag');
+        await done(t, db);
+      });
+    }
+  });
+
+  group('Equipment picker with dumbbell weights', () {
+    final sizes = [
+      for (final (w, scale) in kScreenMatrix) (w, 800.0, scale),
+      ...kShortScreenMatrix,
+    ];
+    Widget host(OwnedEquipment initial) => Scaffold(
+      body: SingleChildScrollView(
+        child: EquipmentPicker(initial: initial, onChanged: (_) {}),
+      ),
+    );
+    for (final (w, h, scale) in sizes) {
+      final tag = '${w.toInt()}x${h.toInt()}x$scale';
+
+      testWidgets('picker owner inventory $tag', (t) async {
+        final db = await seededDb(t);
+        await pumpScreen(
+          t,
+          host(OwnedEquipment(dumbbellsKg: {4.54: 2, 11.34: 1, 15.88: 1})),
+          db: db,
+          size: Size(w, h),
+          textScale: scale,
+        );
+        expect(find.text('10 lb'), findsOneWidget);
+        expect(find.text('35 lb'), findsOneWidget);
+        expect(find.text('Add weight'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'picker-owner-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('picker legacy dumbbells $tag', (t) async {
+        final db = await seededDb(t);
+        await pumpScreen(
+          t,
+          host(OwnedEquipment.decode('{"Dumbbells":2}')),
+          db: db,
+          size: Size(w, h),
+          textScale: scale,
+        );
+        expect(find.text('Add your dumbbell weights'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'picker-legacy-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('picker long custom name $tag', (t) async {
+        final db = await seededDb(t);
+        await t.runAsync(
+          () => db.equipmentDao.addCustomEquipment(
+            'Adjustable weight bench with leg developer attachment',
+          ),
+        );
+        await pumpScreen(
+          t,
+          host(OwnedEquipment(
+            counts: {
+              'Adjustable weight bench with leg developer attachment': 1,
+            },
+            dumbbellsKg: {4.54: 2},
+            unit: WeightUnit.kg,
+          )),
+          db: db,
+          size: Size(w, h),
+          textScale: scale,
+        );
+        expect(find.textContaining('Adjustable weight bench'), findsOneWidget);
+        expect(find.text('4.5 kg'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'picker-long-$tag');
         await done(t, db);
       });
     }
