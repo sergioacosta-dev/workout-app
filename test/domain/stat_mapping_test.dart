@@ -20,6 +20,10 @@ ExercisesTableData _ex(String role, String muscles) => ExercisesTableData(
     );
 
 void main() {
+  test('abs tag maps to core', () {
+    expect(statWeights(_ex('strength', 'abs')), {StatKind.core: 1.0});
+  });
+
   test('cardio role maps to stam only, ignoring tags', () {
     expect(statWeights(_ex('cardio', 'quads,chest')), {StatKind.stam: 1.0});
   });

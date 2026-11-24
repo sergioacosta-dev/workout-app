@@ -55,8 +55,6 @@ void main() {
   test('pull weakness raises the share of PULL strength slots', () {
     final base = pullShare(null, f: wide);
     final biased = pullShare({StatKind.pull: 1.0}, f: wide);
-    // ignore: avoid_print
-    print('PULL share: null=$base weakness=$biased');
     expect(biased, greaterThan(base));
   });
 

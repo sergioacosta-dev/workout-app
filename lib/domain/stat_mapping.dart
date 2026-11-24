@@ -27,6 +27,7 @@ const _tagStats = {
   'hip flexors': [_l],
   'lower back': [StatKind.core],
   'core': [StatKind.core],
+  'abs': [StatKind.core],
   'full body': [_p, _u, _l],
 };
 

@@ -167,7 +167,9 @@ SessionFill fillFormula({
         unfilled.add(block.role);
         continue;
       }
-      // Pattern weight 4 exceeds the max of the other terms (2 + 1 + 0.5 + 1.5).
+      // A fresh pattern (+4) usually dominates, but the other terms can sum to
+      // 5, so the weakness bonus can outweigh it when a fresh-pattern candidate
+      // reuses a muscle (no +2).
       double score(ExercisesTableData e) {
         final pattern = patternOf(e);
         final fresh =
