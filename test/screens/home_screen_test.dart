@@ -11,6 +11,7 @@ import 'package:workout_app/providers/database_provider.dart';
 import 'package:workout_app/providers/stats_provider.dart';
 import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:workout_app/screens/home/home_screen.dart';
+import 'package:workout_app/widgets/routine_card.dart';
 import 'package:workout_app/theme/app_theme.dart';
 
 late AppDatabase db;
@@ -152,6 +153,7 @@ void main() {
     final container = ProviderScope.containerOf(t.element(find.byType(HomeScreen)));
     expect((await t.runAsync(() => container.read(statsProvider.future)))!.hasHistory,
         isTrue);
+    await t.scrollUntilVisible(find.byType(RoutineCard), 200);
     await t.drag(find.text('Leg Day').last, const Offset(-400, 0));
     await _settle(t);
     await t.tap(find.text('Delete'));

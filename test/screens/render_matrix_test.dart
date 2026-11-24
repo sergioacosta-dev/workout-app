@@ -69,11 +69,15 @@ void main() {
         final db = await seededDb(t);
         await pumpScreen(t, const HomeScreen(),
             db: db, size: Size(w, h), textScale: scale);
-        expect(find.byType(RoutineCard), findsOneWidget);
-        expect(find.text('Repeat last'), findsOneWidget);
         expect(find.byType(CyberPanel), findsWidgets);
         expect(t.takeException(), isNull);
         await shoot(t, 'home-full-$tag');
+        // The list is lazy: scroll to each part before asserting it exists.
+        await t.scrollUntilVisible(find.text('Repeat last'), 200);
+        expect(find.text('Repeat last'), findsOneWidget);
+        await t.scrollUntilVisible(find.byType(RoutineCard), 200);
+        expect(find.byType(RoutineCard), findsOneWidget);
+        expect(t.takeException(), isNull);
         await done(t, db);
       });
 
