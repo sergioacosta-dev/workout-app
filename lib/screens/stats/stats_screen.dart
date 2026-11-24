@@ -14,7 +14,7 @@ String statLabel(StatKind k) => k.name.toUpperCase();
 
 String _title(StatKind k) => k.name[0].toUpperCase() + k.name.substring(1);
 
-/// What a session "leans" toward to fix a stat.
+/// What to train to raise a stat.
 const _lean = {
   StatKind.push: 'push',
   StatKind.pull: 'pull',
@@ -37,8 +37,9 @@ String imbalanceText(StatsSnapshot s) {
     for (final k in s.weak) '${_title(k)} ${(s.stats[k] ?? 0).round()}',
   ];
   final verb = parts.length == 1 ? 'is' : 'are';
-  return '${joinAnd(parts)} $verb lagging. Next session leans '
-      '${s.weak.map((k) => _lean[k]).join(' + ')}.';
+  final train = joinAnd(s.weak.map((k) => _lean[k]!).toList());
+  return '${joinAnd(parts)} $verb lagging. Train $train to bring '
+      '${parts.length == 1 ? 'it' : 'them'} up.';
 }
 
 class StatsScreen extends ConsumerWidget {

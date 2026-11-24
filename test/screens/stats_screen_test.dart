@@ -57,7 +57,7 @@ void main() {
       find.descendant(
         of: banner,
         matching: find.textContaining(
-          'Flex 22 and Pull 31 are lagging. Next session leans mobility + pull.',
+          'Flex 22 and Pull 31 are lagging. Train mobility and pull to bring them up.',
           findRichText: true,
         ),
       ),
