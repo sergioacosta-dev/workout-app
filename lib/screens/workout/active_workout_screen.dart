@@ -37,6 +37,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
   List<ExercisesTableData> _exercises = [];
   final Map<int, LastPerformance?> _lastTime = {};
   final Map<int, DumbbellSuggestion?> _suggestions = {};
+  // Exercises whose last session reached target + 2: the weight steps up, so
+  // the stepper restarts at the target (tapping through must not climb again).
+  final Set<int> _reachedTopLast = {};
   OwnedEquipment _owned = const OwnedEquipment();
   RoutinesTableData? _routine;
   int _sessionId = -1;
@@ -119,12 +122,13 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       final last = await db.sessionDao
           .lastExerciseSets(ex.id, excludeSessionId: _sessionId);
       final sets = last?.sets ?? const [];
+      final top = reachedTop([for (final s in sets) s.reps], last?.targetReps);
+      if (top) _reachedTopLast.add(ex.id);
       _suggestions[ex.id] = suggestDumbbell(
         ownedKg: _owned.dumbbellsKg,
         requiredQty: ex.requiredQty,
         lastWeightKg: sets.isEmpty ? null : sets.last.weightKg,
-        lastReachedTop:
-            reachedTop([for (final s in sets) s.reps], last?.targetReps),
+        lastReachedTop: top,
       );
     }
   }
@@ -153,7 +157,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
   /// Entering an exercise: last-time reps, else the routine's reps, else 8.
   /// Between sets [_reps] is kept, so it carries the previous set's reps.
   void _resetRepsForExercise() {
-    final seed = _lastTime[_currentExercise.id]?.reps ?? _currentRE.reps;
+    final stepsUp = _reachedTopLast.contains(_currentExercise.id);
+    final seed =
+        (stepsUp ? null : _lastTime[_currentExercise.id]?.reps) ?? _currentRE.reps;
     _reps = (seed ?? _kDefaultReps).clamp(1, _kMaxReps);
   }
 

@@ -65,15 +65,31 @@ class _AssessmentRatingScreenState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final step = _step;
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: Text('Level ${widget.level}'),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: step == null ? _ratingView(theme) : _resultView(theme, step),
+    // Back must not close the app and lose the unsaved rating: it is blocked
+    // until a rating is saved, then it goes home.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_step != null) {
+          context.go('/');
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Rate the workout to continue.')),
+          );
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: Text('Level ${widget.level}'),
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children:
+                step == null ? _ratingView(theme) : _resultView(theme, step),
+          ),
         ),
       ),
     );

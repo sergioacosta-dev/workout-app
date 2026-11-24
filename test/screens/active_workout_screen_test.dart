@@ -514,4 +514,44 @@ void main() {
       await _tearDown(t);
     });
   });
+
+  group('stepper after reaching the top', () {
+    final owner = OwnedEquipment(dumbbellsKg: {4.54: 2, 11.34: 1, 15.88: 1});
+
+    Future<int> lastSession(WidgetTester t, int reps) async {
+      final rid = await _setUpDb(t, [('Dumbbell Row', 2, 8, null)]);
+      await t.runAsync(() async {
+        final sid = await db.sessionDao.startSession(rid);
+        final id = await _exId('Dumbbell Row');
+        for (var i = 1; i <= 2; i++) {
+          await db.sessionDao.logSet(
+              sessionId: sid,
+              exerciseId: id,
+              setNumber: i,
+              reps: reps,
+              weightKg: 4.54);
+        }
+        await db.sessionDao.completeSession(sid);
+      });
+      return rid;
+    }
+
+    testWidgets('after hitting target + 2 the weight steps up but reps restart at the target',
+        (t) async {
+      final rid = await lastSession(t, 10);
+      await _pumpScreen(t, rid, equipment: owner.encode());
+      expect(find.text('USE THE 25 lb'), findsOneWidget);
+      expect(t.widget<RepStepper>(find.byType(RepStepper)).value, 8);
+      await _tearDown(t);
+    });
+
+    testWidgets('without reaching the top the stepper still starts at last time',
+        (t) async {
+      final rid = await lastSession(t, 9);
+      await _pumpScreen(t, rid, equipment: owner.encode());
+      expect(find.text('USE THE 10 lb'), findsOneWidget);
+      expect(t.widget<RepStepper>(find.byType(RepStepper)).value, 9);
+      await _tearDown(t);
+    });
+  });
 }

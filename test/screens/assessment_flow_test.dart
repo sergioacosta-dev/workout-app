@@ -233,6 +233,28 @@ void main() {
     await end(t);
   });
 
+
+  testWidgets('Android back cannot discard an unrated assessment', (t) async {
+    await openDb(t);
+    await pumpApp(t, initial: '/assessment/rate/1?level=2');
+    await t.binding.handlePopRoute();
+    await settle(t);
+    expect(find.text('How did that feel?'), findsOneWidget);
+    expect((await t.runAsync(() => db.assessmentDao.currentRun()))!, isEmpty);
+    await end(t);
+  });
+
+  testWidgets('after rating, Android back returns home', (t) async {
+    await openDb(t);
+    await pumpApp(t, initial: '/assessment/rate/1?level=2');
+    await t.tap(find.text('Just right'));
+    await settle(t);
+    await t.binding.handlePopRoute();
+    await settle(t);
+    expect(router.routerDelegate.currentConfiguration.last.matchedLocation, '/');
+    await end(t);
+  });
+
   testWidgets('state provider: not started, offer, settled', (t) async {
     await openDb(t);
     await pumpApp(t);
