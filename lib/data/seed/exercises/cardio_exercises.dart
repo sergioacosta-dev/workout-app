@@ -141,4 +141,12 @@ final List<ExercisesTableCompanion> cardioExercises = [
     'Lift the ball overhead and slam it to the floor with force. Catch it on the bounce.',
     role: 'cardio',
   ),
+  presetExercise(
+    'Marching in Place',
+    'legs,cardio',
+    'none',
+    'cardio',
+    'March on the spot, lifting your knees to hip height and swinging your arms. Low impact: keep one foot on the floor at all times.',
+    role: 'cardio',
+  ),
 ];

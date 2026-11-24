@@ -562,4 +562,23 @@ final List<ExercisesTableCompanion> strengthExercises = [
     'Hold one dumbbell at your chest. Step back into a lunge until both knees bend to 90 degrees, then drive through the front heel to stand.',
     role: 'strength',
   ),
+  presetExercise(
+    'Superman Hold',
+    'back,glutes',
+    'none',
+    'weightlifting',
+    'Lie face down with arms extended. Lift arms, chest and legs a few inches off the floor and hold, looking at the floor.',
+    isHold: true,
+    role: 'strength',
+    tier: 'intermediate',
+  ),
+  presetExercise(
+    'Prone Y-T-W Raise',
+    'back,shoulders',
+    'none',
+    'weightlifting',
+    'Lie face down. Lift your arms into a Y, lower, then a T, lower, then a W, pulling your shoulder blades together each time.',
+    role: 'strength',
+    tier: 'advanced',
+  ),
 ];
