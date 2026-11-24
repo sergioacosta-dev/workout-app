@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../domain/rep_range.dart';
 import '../../domain/session_generator.dart';
 import '../../domain/stat_engine.dart';
 import '../../providers/database_provider.dart';
@@ -216,7 +217,7 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
                                   Text(
                                     g.durationSec != null
                                         ? '${g.sets} x ${g.durationSec}s'
-                                        : '${g.sets} x ${g.reps} reps',
+                                        : '${g.sets} x ${formatRepRange(g.reps ?? 0)} reps',
                                     style: text.bodySmall?.copyWith(
                                       fontFamily: AppTheme.mono,
                                       color: scheme.onSurfaceVariant,

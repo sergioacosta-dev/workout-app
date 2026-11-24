@@ -140,6 +140,8 @@ void main() {
             db: db, size: Size(w, h), textScale: scale);
         expect(find.byTooltip('Swap exercise'), findsWidgets);
         expect(find.text('Save & Start'), findsOneWidget);
+        // Rep-based rows show a range (target +/- 2), never a single number.
+        expect(find.textContaining(RegExp(r'\\d+ x \\d+–\\d+ reps')), findsWidgets);
         expect(find.byType(CyberPanel), findsWidgets);
         expect(t.takeException(), isNull);
         await shoot(t, 'review-$tag');

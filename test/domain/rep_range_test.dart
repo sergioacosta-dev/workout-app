@@ -1,0 +1,18 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:workout_app/domain/rep_range.dart';
+
+void main() {
+  test('range is target minus 2 to target plus 2', () {
+    expect(repRange(10), (min: 8, max: 12));
+  });
+
+  test('range never starts below 1', () {
+    expect(repRange(2), (min: 1, max: 4));
+    expect(repRange(1), (min: 1, max: 3));
+  });
+
+  test('formatRepRange uses an en dash', () {
+    expect(formatRepRange(10), '8–12');
+    expect(formatRepRange(2), '1–4');
+  });
+}

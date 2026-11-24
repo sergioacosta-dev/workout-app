@@ -468,4 +468,22 @@ void main() {
       await _tearDown(t);
     });
   });
+
+  group('rep range', () {
+    testWidgets('a 10-rep exercise shows Target 8–12 reps and the stepper starts at 10',
+        (t) async {
+      final rid = await _setUpDb(t, [(_squat, 2, 10, null)]);
+      await _pumpScreen(t, rid);
+      expect(find.text('Target 8–12 reps'), findsOneWidget);
+      expect(t.widget<RepStepper>(find.byType(RepStepper)).value, 10);
+      await _tearDown(t);
+    });
+
+    testWidgets('a hold exercise shows no rep range', (t) async {
+      final rid = await _setUpDb(t, [(_plank, 1, null, 30)]);
+      await _pumpScreen(t, rid);
+      expect(find.textContaining('Target'), findsNothing);
+      await _tearDown(t);
+    });
+  });
 }

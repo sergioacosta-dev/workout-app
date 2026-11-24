@@ -7,6 +7,7 @@ import '../../data/daos/session_dao.dart';
 import '../../data/database.dart';
 import '../../domain/dumbbell_suggestion.dart';
 import '../../domain/owned_equipment.dart';
+import '../../domain/rep_range.dart';
 import '../../domain/weight_units.dart';
 import '../../providers/activity_providers.dart';
 import '../../providers/database_provider.dart';
@@ -425,6 +426,18 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                       onChanged: (v) => setState(() => _reps = v),
                     ),
                   ),
+                if (!ex.isHold && re.reps != null) ...[
+                  const SizedBox(height: 8),
+                  Center(
+                    child: Text(
+                      'Target ${formatRepRange(re.reps!)} reps',
+                      style: text.bodyMedium?.copyWith(
+                        fontFamily: AppTheme.mono,
+                        color: muted,
+                      ),
+                    ),
+                  ),
+                ],
                 if (_usesDumbbells(ex)) ...[
                   const SizedBox(height: 16),
                   DumbbellPrompt(
