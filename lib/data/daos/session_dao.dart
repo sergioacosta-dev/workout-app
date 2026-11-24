@@ -169,10 +169,15 @@ class SessionDao extends DatabaseAccessor<AppDatabase>
           workoutSessionsTable.id.equalsExp(sessionSetsTable.sessionId)),
       innerJoin(exercisesTable,
           exercisesTable.id.equalsExp(sessionSetsTable.exerciseId)),
+      innerJoin(attachedDatabase.routinesTable,
+          attachedDatabase.routinesTable.id
+              .equalsExp(workoutSessionsTable.routineId)),
     ])
+      // Assessment sessions are replaced by the starting prior, not counted.
       ..where(sessionSetsTable.completed.equals(true) &
           workoutSessionsTable.completedAt.isNotNull() &
-          workoutSessionsTable.completedAt.isBiggerOrEqualValue(since));
+          workoutSessionsTable.completedAt.isBiggerOrEqualValue(since) &
+          attachedDatabase.routinesTable.style.equals('assessment').not());
     return [
       for (final r in await query.get())
         SetRecord(

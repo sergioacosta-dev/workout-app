@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../data/database.dart';
+import 'assessment_ladder.dart';
 import 'stat_mapping.dart';
 
 /// Stats below this read as "weak" and steer the generator.
@@ -62,16 +63,37 @@ double setValue(SetRecord s) {
   return base * (1 + load / 20);
 }
 
+/// A starting level from the assessment: it adds to every stat the score
+/// that would read [kStartingStat] for [level], fading from [at] like any set.
+class StartingPrior {
+  const StartingPrior({required this.level, required this.at});
+  final int level;
+  final DateTime at;
+}
+
+double _ageDays(DateTime now, DateTime at) =>
+    max(0.0, now.difference(at).inMicroseconds / 8.64e10);
+
 /// All six stats in 0..100. Older sets count `0.5^(ageDays / kHalfLifeDays)`;
 /// age is clamped to >= 0 so future-dated sets cannot inflate a stat.
 Map<StatKind, double> computeStats(
   List<SetRecord> sets, {
   required DateTime now,
+  StartingPrior? prior,
 }) {
   final score = {for (final k in StatKind.values) k: 0.0};
+  if (prior != null) {
+    final start = kStartingStat[prior.level];
+    if (start == null) {
+      throw ArgumentError.value(prior.level, 'level', 'unknown assessment level');
+    }
+    final fade = pow(0.5, _ageDays(now, prior.at) / kHalfLifeDays);
+    for (final k in StatKind.values) {
+      score[k] = -kStatScale[k]! * log(1 - start / 100) * fade;
+    }
+  }
   for (final s in sets) {
-    final ageDays = max(0.0, now.difference(s.at).inMicroseconds / 8.64e10);
-    final value = setValue(s) * pow(0.5, ageDays / kHalfLifeDays);
+    final value = setValue(s) * pow(0.5, _ageDays(now, s.at) / kHalfLifeDays);
     statWeights(s.exercise).forEach((k, w) => score[k] = score[k]! + value * w);
   }
   return {

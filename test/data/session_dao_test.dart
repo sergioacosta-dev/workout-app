@@ -237,6 +237,41 @@ void main() {
   });
 
   group('lastExerciseSets', lastExerciseSetsTests);
+  group('assessment sessions', assessmentExclusionTests);
+}
+
+void assessmentExclusionTests() {
+  late AppDatabase db;
+  setUp(() => db = AppDatabase.forTesting(NativeDatabase.memory()));
+  tearDown(() => db.close());
+
+  test('completedSetsSince omits assessment sessions and keeps normal ones',
+      () async {
+    await seedExercises(db);
+    final exercise = (await db.exerciseDao.getAllExercises()).first.id;
+    Future<int> routine(String style) => db.routineDao.createRoutine(
+          name: style,
+          description: '',
+          style: style,
+          goal: 'Build muscle',
+          level: 'Beginner',
+          equipment: 'None',
+          estimatedMinutes: 30,
+          source: style == 'assessment' ? 'assessment' : 'custom',
+        );
+    Future<void> log(int routineId) async {
+      final sid = await db.sessionDao.startSession(routineId);
+      await db.sessionDao.logSet(
+          sessionId: sid, exerciseId: exercise, setNumber: 1, reps: 5);
+      await db.sessionDao.completeSession(sid);
+    }
+
+    await log(await routine('weightlifting'));
+    await log(await routine('assessment'));
+    final sets = await db.sessionDao
+        .completedSetsSince(DateTime.now().subtract(const Duration(days: 1)));
+    expect(sets, hasLength(1));
+  });
 }
 
 void lastExerciseSetsTests() {

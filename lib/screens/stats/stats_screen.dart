@@ -100,7 +100,7 @@ class _StatsBody extends ConsumerWidget {
       color: AppPalette.mute,
       letterSpacing: 1.4,
     );
-    final empty = !s.hasHistory;
+    final empty = !s.hasHistory && s.assessedLevel == null;
     void open(StatKind k) => _showTrainers(context, ref, k);
 
     return ListView(

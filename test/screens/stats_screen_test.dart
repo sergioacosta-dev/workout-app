@@ -79,6 +79,32 @@ void main() {
     await _close(t, db);
   });
 
+  testWidgets('a starting level without history shows the stats, not no-data',
+      (t) async {
+    const seeded = StatsSnapshot(
+      stats: {
+        StatKind.push: 35,
+        StatKind.pull: 35,
+        StatKind.legs: 35,
+        StatKind.core: 35,
+        StatKind.stam: 35,
+        StatKind.flex: 35,
+      },
+      weak: [],
+      level: 1,
+      xp: 0.2,
+      sessionCount: 1,
+      hasHistory: false,
+      assessedLevel: 3,
+    );
+    final db = await seededDb(t);
+    await pumpScreen(t, const StatsScreen(), db: db, stats: seeded);
+    expect(find.textContaining('Finish a session to power up'), findsNothing);
+    expect(find.text('35'), findsNWidgets(6));
+    expect(find.byType(HazardBanner), findsNothing);
+    await _close(t, db);
+  });
+
   testWidgets('tapping a stat row lists exercises that train it', (t) async {
     final db = await seededDb(t);
     late String top;

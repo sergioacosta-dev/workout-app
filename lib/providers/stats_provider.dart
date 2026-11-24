@@ -14,6 +14,7 @@ class StatsSnapshot {
     required this.xp,
     required this.sessionCount,
     required this.hasHistory,
+    this.assessedLevel,
   });
 
   final Map<StatKind, double> stats;
@@ -22,6 +23,9 @@ class StatsSnapshot {
   final double xp;
   final int sessionCount;
   final bool hasHistory;
+
+  /// The settled starting-level assessment seeding the stats, if any.
+  final int? assessedLevel;
 }
 
 final statsProvider = FutureProvider<StatsSnapshot>((ref) async {
@@ -30,7 +34,14 @@ final statsProvider = FutureProvider<StatsSnapshot>((ref) async {
   final since = now.subtract(const Duration(days: kStatsLookbackDays));
   final sets = await dao.completedSetsSince(since);
   final sessionCount = await dao.completedCountSince(since);
-  final stats = computeStats(sets, now: now);
+  final assessed = await ref.read(databaseProvider).assessmentDao.latestSettled();
+  final stats = computeStats(
+    sets,
+    now: now,
+    prior: assessed == null
+        ? null
+        : StartingPrior(level: assessed.level, at: assessed.completedAt),
+  );
   final lvl = operatorLevel(stats, sessionCount);
   return StatsSnapshot(
     stats: stats,
@@ -39,5 +50,6 @@ final statsProvider = FutureProvider<StatsSnapshot>((ref) async {
     xp: lvl.xp,
     sessionCount: sessionCount,
     hasHistory: sets.isNotEmpty,
+    assessedLevel: assessed?.level,
   );
 });
