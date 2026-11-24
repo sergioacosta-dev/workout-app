@@ -11,12 +11,14 @@ import 'tables/routine_exercises_table.dart';
 import 'tables/workout_sessions_table.dart';
 import 'tables/session_sets_table.dart';
 import 'tables/stretch_sequences_table.dart';
+import 'tables/assessments_table.dart';
 import 'daos/user_profile_dao.dart';
 import 'daos/exercise_dao.dart';
 import 'daos/equipment_dao.dart';
 import 'daos/routine_dao.dart';
 import 'daos/session_dao.dart';
 import 'daos/stretch_dao.dart';
+import 'daos/assessment_dao.dart';
 
 part 'database.g.dart';
 
@@ -31,6 +33,7 @@ part 'database.g.dart';
     SessionSetsTable,
     StretchSequencesTable,
     StretchSequenceItemsTable,
+    AssessmentsTable,
   ],
   daos: [
     UserProfileDao,
@@ -39,6 +42,7 @@ part 'database.g.dart';
     RoutineDao,
     SessionDao,
     StretchDao,
+    AssessmentDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -46,11 +50,14 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onUpgrade: (m, from, to) async {
+          if (from < 4) {
+            await m.createTable(assessmentsTable);
+          }
           if (from < 3) {
             await m.addColumn(exercisesTable, exercisesTable.role);
             await m.addColumn(exercisesTable, exercisesTable.tier);

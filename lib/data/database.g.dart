@@ -4061,6 +4061,359 @@ class StretchSequenceItemsTableCompanion
   }
 }
 
+class $AssessmentsTableTable extends AssessmentsTable
+    with TableInfo<$AssessmentsTableTable, AssessmentsTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AssessmentsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _levelMeta = const VerificationMeta('level');
+  @override
+  late final GeneratedColumn<int> level = GeneratedColumn<int>(
+    'level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
+  @override
+  late final GeneratedColumn<int> rating = GeneratedColumn<int>(
+    'rating',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _settledMeta = const VerificationMeta(
+    'settled',
+  );
+  @override
+  late final GeneratedColumn<bool> settled = GeneratedColumn<bool>(
+    'settled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("settled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    level,
+    rating,
+    settled,
+    completedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'assessments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AssessmentsTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('level')) {
+      context.handle(
+        _levelMeta,
+        level.isAcceptableOrUnknown(data['level']!, _levelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_levelMeta);
+    }
+    if (data.containsKey('rating')) {
+      context.handle(
+        _ratingMeta,
+        rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ratingMeta);
+    }
+    if (data.containsKey('settled')) {
+      context.handle(
+        _settledMeta,
+        settled.isAcceptableOrUnknown(data['settled']!, _settledMeta),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AssessmentsTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AssessmentsTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      level: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}level'],
+      )!,
+      rating: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rating'],
+      )!,
+      settled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}settled'],
+      )!,
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AssessmentsTableTable createAlias(String alias) {
+    return $AssessmentsTableTable(attachedDatabase, alias);
+  }
+}
+
+class AssessmentsTableData extends DataClass
+    implements Insertable<AssessmentsTableData> {
+  final int id;
+  final int level;
+  final int rating;
+  final bool settled;
+  final DateTime completedAt;
+  const AssessmentsTableData({
+    required this.id,
+    required this.level,
+    required this.rating,
+    required this.settled,
+    required this.completedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['level'] = Variable<int>(level);
+    map['rating'] = Variable<int>(rating);
+    map['settled'] = Variable<bool>(settled);
+    map['completed_at'] = Variable<DateTime>(completedAt);
+    return map;
+  }
+
+  AssessmentsTableCompanion toCompanion(bool nullToAbsent) {
+    return AssessmentsTableCompanion(
+      id: Value(id),
+      level: Value(level),
+      rating: Value(rating),
+      settled: Value(settled),
+      completedAt: Value(completedAt),
+    );
+  }
+
+  factory AssessmentsTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AssessmentsTableData(
+      id: serializer.fromJson<int>(json['id']),
+      level: serializer.fromJson<int>(json['level']),
+      rating: serializer.fromJson<int>(json['rating']),
+      settled: serializer.fromJson<bool>(json['settled']),
+      completedAt: serializer.fromJson<DateTime>(json['completedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'level': serializer.toJson<int>(level),
+      'rating': serializer.toJson<int>(rating),
+      'settled': serializer.toJson<bool>(settled),
+      'completedAt': serializer.toJson<DateTime>(completedAt),
+    };
+  }
+
+  AssessmentsTableData copyWith({
+    int? id,
+    int? level,
+    int? rating,
+    bool? settled,
+    DateTime? completedAt,
+  }) => AssessmentsTableData(
+    id: id ?? this.id,
+    level: level ?? this.level,
+    rating: rating ?? this.rating,
+    settled: settled ?? this.settled,
+    completedAt: completedAt ?? this.completedAt,
+  );
+  AssessmentsTableData copyWithCompanion(AssessmentsTableCompanion data) {
+    return AssessmentsTableData(
+      id: data.id.present ? data.id.value : this.id,
+      level: data.level.present ? data.level.value : this.level,
+      rating: data.rating.present ? data.rating.value : this.rating,
+      settled: data.settled.present ? data.settled.value : this.settled,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssessmentsTableData(')
+          ..write('id: $id, ')
+          ..write('level: $level, ')
+          ..write('rating: $rating, ')
+          ..write('settled: $settled, ')
+          ..write('completedAt: $completedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, level, rating, settled, completedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AssessmentsTableData &&
+          other.id == this.id &&
+          other.level == this.level &&
+          other.rating == this.rating &&
+          other.settled == this.settled &&
+          other.completedAt == this.completedAt);
+}
+
+class AssessmentsTableCompanion extends UpdateCompanion<AssessmentsTableData> {
+  final Value<int> id;
+  final Value<int> level;
+  final Value<int> rating;
+  final Value<bool> settled;
+  final Value<DateTime> completedAt;
+  const AssessmentsTableCompanion({
+    this.id = const Value.absent(),
+    this.level = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.settled = const Value.absent(),
+    this.completedAt = const Value.absent(),
+  });
+  AssessmentsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int level,
+    required int rating,
+    this.settled = const Value.absent(),
+    this.completedAt = const Value.absent(),
+  }) : level = Value(level),
+       rating = Value(rating);
+  static Insertable<AssessmentsTableData> custom({
+    Expression<int>? id,
+    Expression<int>? level,
+    Expression<int>? rating,
+    Expression<bool>? settled,
+    Expression<DateTime>? completedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (level != null) 'level': level,
+      if (rating != null) 'rating': rating,
+      if (settled != null) 'settled': settled,
+      if (completedAt != null) 'completed_at': completedAt,
+    });
+  }
+
+  AssessmentsTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? level,
+    Value<int>? rating,
+    Value<bool>? settled,
+    Value<DateTime>? completedAt,
+  }) {
+    return AssessmentsTableCompanion(
+      id: id ?? this.id,
+      level: level ?? this.level,
+      rating: rating ?? this.rating,
+      settled: settled ?? this.settled,
+      completedAt: completedAt ?? this.completedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<int>(level.value);
+    }
+    if (rating.present) {
+      map['rating'] = Variable<int>(rating.value);
+    }
+    if (settled.present) {
+      map['settled'] = Variable<bool>(settled.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssessmentsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('level: $level, ')
+          ..write('rating: $rating, ')
+          ..write('settled: $settled, ')
+          ..write('completedAt: $completedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4081,6 +4434,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $StretchSequencesTableTable(this);
   late final $StretchSequenceItemsTableTable stretchSequenceItemsTable =
       $StretchSequenceItemsTableTable(this);
+  late final $AssessmentsTableTable assessmentsTable = $AssessmentsTableTable(
+    this,
+  );
   late final UserProfileDao userProfileDao = UserProfileDao(
     this as AppDatabase,
   );
@@ -4089,6 +4445,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final RoutineDao routineDao = RoutineDao(this as AppDatabase);
   late final SessionDao sessionDao = SessionDao(this as AppDatabase);
   late final StretchDao stretchDao = StretchDao(this as AppDatabase);
+  late final AssessmentDao assessmentDao = AssessmentDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4103,6 +4460,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sessionSetsTable,
     stretchSequencesTable,
     stretchSequenceItemsTable,
+    assessmentsTable,
   ];
 }
 
@@ -7657,6 +8015,223 @@ typedef $$StretchSequenceItemsTableTableProcessedTableManager =
       StretchSequenceItemsTableData,
       PrefetchHooks Function({bool sequenceId})
     >;
+typedef $$AssessmentsTableTableCreateCompanionBuilder =
+    AssessmentsTableCompanion Function({
+      Value<int> id,
+      required int level,
+      required int rating,
+      Value<bool> settled,
+      Value<DateTime> completedAt,
+    });
+typedef $$AssessmentsTableTableUpdateCompanionBuilder =
+    AssessmentsTableCompanion Function({
+      Value<int> id,
+      Value<int> level,
+      Value<int> rating,
+      Value<bool> settled,
+      Value<DateTime> completedAt,
+    });
+
+class $$AssessmentsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $AssessmentsTableTable> {
+  $$AssessmentsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get settled => $composableBuilder(
+    column: $table.settled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AssessmentsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $AssessmentsTableTable> {
+  $$AssessmentsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get settled => $composableBuilder(
+    column: $table.settled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AssessmentsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AssessmentsTableTable> {
+  $$AssessmentsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+
+  GeneratedColumn<int> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => column);
+
+  GeneratedColumn<bool> get settled =>
+      $composableBuilder(column: $table.settled, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$AssessmentsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AssessmentsTableTable,
+          AssessmentsTableData,
+          $$AssessmentsTableTableFilterComposer,
+          $$AssessmentsTableTableOrderingComposer,
+          $$AssessmentsTableTableAnnotationComposer,
+          $$AssessmentsTableTableCreateCompanionBuilder,
+          $$AssessmentsTableTableUpdateCompanionBuilder,
+          (
+            AssessmentsTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $AssessmentsTableTable,
+              AssessmentsTableData
+            >,
+          ),
+          AssessmentsTableData,
+          PrefetchHooks Function()
+        > {
+  $$AssessmentsTableTableTableManager(
+    _$AppDatabase db,
+    $AssessmentsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AssessmentsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AssessmentsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AssessmentsTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> level = const Value.absent(),
+                Value<int> rating = const Value.absent(),
+                Value<bool> settled = const Value.absent(),
+                Value<DateTime> completedAt = const Value.absent(),
+              }) => AssessmentsTableCompanion(
+                id: id,
+                level: level,
+                rating: rating,
+                settled: settled,
+                completedAt: completedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int level,
+                required int rating,
+                Value<bool> settled = const Value.absent(),
+                Value<DateTime> completedAt = const Value.absent(),
+              }) => AssessmentsTableCompanion.insert(
+                id: id,
+                level: level,
+                rating: rating,
+                settled: settled,
+                completedAt: completedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AssessmentsTableTable, AssessmentsTableData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AssessmentsTableTable,
+                    AssessmentsTableData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AssessmentsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AssessmentsTableTable,
+      AssessmentsTableData,
+      $$AssessmentsTableTableFilterComposer,
+      $$AssessmentsTableTableOrderingComposer,
+      $$AssessmentsTableTableAnnotationComposer,
+      $$AssessmentsTableTableCreateCompanionBuilder,
+      $$AssessmentsTableTableUpdateCompanionBuilder,
+      (
+        AssessmentsTableData,
+        BaseReferences<
+          _$AppDatabase,
+          $AssessmentsTableTable,
+          AssessmentsTableData
+        >,
+      ),
+      AssessmentsTableData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7682,4 +8257,6 @@ class $AppDatabaseManager {
         _db,
         _db.stretchSequenceItemsTable,
       );
+  $$AssessmentsTableTableTableManager get assessmentsTable =>
+      $$AssessmentsTableTableTableManager(_db, _db.assessmentsTable);
 }
