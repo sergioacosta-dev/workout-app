@@ -194,6 +194,17 @@ void main() {
     await _tearDown(t);
   });
 
+  testWidgets('non-finite weight is rejected and nothing is logged', (t) async {
+    final rid = await _setUpDb(t, [(_squat, 1, 8, null)]);
+    await _pumpScreen(t, rid);
+    await t.enterText(find.byType(TextField), 'NaN');
+    await _tapText(t, 'Finish workout');
+    expect(find.text('Enter a valid weight'), findsOneWidget);
+    final sets = await t.runAsync(() => db.select(db.sessionSetsTable).get());
+    expect(sets, isEmpty);
+    await _tearDown(t);
+  });
+
   testWidgets('hold exercise shows hold text and no stepper', (t) async {
     final rid = await _setUpDb(t, [(_plank, 1, null, 30), (_squat, 1, 8, null)]);
     await _pumpScreen(t, rid);

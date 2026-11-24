@@ -118,9 +118,13 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
         );
         return;
       }
-      if (weight != null && weight < 0) {
+      if (weight != null && (weight < 0 || !weight.isFinite)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Weight cannot be negative')),
+          SnackBar(
+            content: Text(weight.isFinite
+                ? 'Weight cannot be negative'
+                : 'Enter a valid weight'),
+          ),
         );
         return;
       }

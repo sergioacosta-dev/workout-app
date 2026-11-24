@@ -56,7 +56,10 @@ double setValue(SetRecord s) {
   final base = s.exercise.isHold
       ? (s.holdSec != null ? hold : reps)
       : (s.reps != null ? reps : hold);
-  return base * (1 + max(0.0, s.weightKg ?? 0) / 20);
+  final w = s.weightKg;
+  // A NaN/infinite weight (e.g. typed "NaN") must not poison the stat.
+  final load = (w != null && w.isFinite) ? max(0.0, w) : 0.0;
+  return base * (1 + load / 20);
 }
 
 /// All six stats in 0..100. Older sets count `0.5^(ageDays / kHalfLifeDays)`;

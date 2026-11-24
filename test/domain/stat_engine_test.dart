@@ -38,6 +38,17 @@ List<SetRecord> _pushScore(double score) =>
     [_set(_push, reps: score.round())];
 
 void main() {
+  test('non-finite weight counts as 0 load; stats and level stay finite', () {
+    final base = setValue(_set(_push, reps: 10));
+    for (final w in [double.nan, double.infinity, double.negativeInfinity]) {
+      expect(setValue(_set(_push, reps: 10, kg: w)), base);
+      final stats = computeStats([_set(_push, reps: 10, kg: w)], now: _now);
+      expect(stats.values.every((v) => v.isFinite && v >= 0 && v <= 100),
+          isTrue);
+      expect(() => operatorLevel(stats, 1), returnsNormally);
+    }
+  });
+
   group('setValue', () {
     test('reps scale with weight', () {
       expect(setValue(_set(_push, reps: 10, kg: 20)), 20);

@@ -169,6 +169,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   // Deleting a routine cascades its sessions.
                                   ref.invalidate(lastWorkoutProvider);
                                   ref.invalidate(weekActivityProvider);
+                                  ref.invalidate(statsProvider);
                                 },
                               ),
                             )

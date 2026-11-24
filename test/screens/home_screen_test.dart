@@ -133,6 +133,34 @@ void main() {
     await _tearDown(t);
   });
 
+  testWidgets('deleting a routine drops its workouts from stats', (t) async {
+    await _setUp(t);
+    final rid = await _addRoutine(t, 'Leg Day');
+    await t.runAsync(() async {
+      final bench = (await db.exerciseDao.getAllExercises())
+          .firstWhere((e) => e.name == 'Dumbbell Bench Press');
+      final sid = await db.sessionDao.startSession(rid);
+      await db.sessionDao.logSet(
+          sessionId: sid,
+          exerciseId: bench.id,
+          setNumber: 1,
+          reps: 10,
+          weightKg: 20);
+      await db.sessionDao.completeSession(sid);
+    });
+    await _pump(t);
+    final container = ProviderScope.containerOf(t.element(find.byType(HomeScreen)));
+    expect((await t.runAsync(() => container.read(statsProvider.future)))!.hasHistory,
+        isTrue);
+    await t.drag(find.text('Leg Day').last, const Offset(-400, 0));
+    await _settle(t);
+    await t.tap(find.text('Delete'));
+    await _settle(t);
+    expect((await t.runAsync(() => container.read(statsProvider.future)))!.hasHistory,
+        isFalse);
+    await _tearDown(t);
+  });
+
   testWidgets('fits at 320 px and text scale 1.3', (t) async {
     await _setUp(t);
     final rid = await _addRoutine(t, 'L' * 60);
