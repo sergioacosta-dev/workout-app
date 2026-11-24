@@ -15,6 +15,11 @@ import 'package:workout_app/screens/generate/review_workout_screen.dart';
 import 'package:workout_app/widgets/cyber_panel.dart';
 import 'package:workout_app/widgets/routine_card.dart';
 import 'package:workout_app/screens/history/history_screen.dart';
+import 'package:workout_app/screens/stats/stats_screen.dart';
+import 'package:workout_app/widgets/body_map.dart';
+import 'package:workout_app/widgets/hazard_banner.dart';
+import 'package:workout_app/domain/stat_mapping.dart';
+import 'package:workout_app/providers/stats_provider.dart';
 import 'package:workout_app/screens/home/home_screen.dart';
 import 'package:workout_app/screens/onboarding/onboarding_screen.dart';
 import 'package:workout_app/widgets/equipment_picker.dart';
@@ -641,6 +646,94 @@ void main() {
         expect(find.text('Build muscle'), findsOneWidget);
         expect(t.takeException(), isNull);
         await shoot(t, 'profile-$tag');
+        await done(t, db);
+      });
+    }
+  });
+
+  group('Stats and Home alert', () {
+    const mixed = StatsSnapshot(
+      stats: {
+        StatKind.push: 72,
+        StatKind.pull: 31,
+        StatKind.legs: 58,
+        StatKind.core: 45,
+        StatKind.stam: 64,
+        StatKind.flex: 22,
+      },
+      weak: [StatKind.flex, StatKind.pull],
+      level: 7,
+      xp: 0.64,
+      sessionCount: 12,
+      hasHistory: true,
+    );
+    final sizes = [
+      for (final (w, scale) in kScreenMatrix) (w, 800.0, scale),
+      ...kShortScreenMatrix,
+    ];
+    for (final (w, h, scale) in sizes) {
+      final tag = '${w.toInt()}x${h.toInt()}x$scale';
+
+      testWidgets('stats mixed $tag', (t) async {
+        final db = await seededDb(t);
+        await pumpScreen(t, const StatsScreen(),
+            db: db,
+            stats: mixed,
+            size: Size(w, h),
+            textScale: scale,
+            shell: true,
+            shellPath: '/stats');
+        expect(find.byType(BodyMap), findsOneWidget);
+        expect(find.text('PULL'), findsOneWidget);
+        expect(find.byType(HazardBanner), findsOneWidget);
+        expect(t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+            3);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'stats-mixed-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('stats empty $tag', (t) async {
+        final db = await seededDb(t); // no logged sets
+        await pumpScreen(t, const StatsScreen(),
+            db: db,
+            size: Size(w, h),
+            textScale: scale,
+            shell: true,
+            shellPath: '/stats');
+        expect(find.textContaining('Finish a session'), findsOneWidget);
+        expect(find.byType(HazardBanner), findsNothing);
+        expect(find.textContaining('NaN'), findsNothing);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'stats-empty-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('home with imbalance alert $tag', (t) async {
+        final db = await seededDb(t);
+        await pumpScreen(t, const HomeScreen(),
+            db: db, stats: mixed, size: Size(w, h), textScale: scale);
+        expect(find.text('Flex and Pull are lagging'),
+            findsOneWidget);
+        expect(find.text('Repeat last'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'home-alert-$tag');
+        await done(t, db);
+      });
+    }
+
+    for (final (w, h, scale) in kShortScreenMatrix) {
+      final tag = '${w.toInt()}x${h.toInt()}x$scale';
+      testWidgets('stats sheet $tag', (t) async {
+        final db = await seededDb(t);
+        await pumpScreen(t, const StatsScreen(),
+            db: db, stats: mixed, size: Size(w, h), textScale: scale);
+        await t.tap(find.text('PULL'));
+        await t.pumpAndSettle();
+        await settle(t);
+        expect(find.text('What trains PULL'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'stats-sheet-$tag');
         await done(t, db);
       });
     }

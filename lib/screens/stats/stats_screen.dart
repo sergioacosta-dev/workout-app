@@ -196,8 +196,20 @@ class _StatsBody extends ConsumerWidget {
             child: Text.rich(
               TextSpan(
                 children: [
+                  // ShareTechMono has no U+26A0, so an icon carries it.
+                  const WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Padding(
+                      padding: EdgeInsets.only(right: 6),
+                      child: Icon(
+                        Icons.warning_amber,
+                        size: 18,
+                        color: AppPalette.warn,
+                      ),
+                    ),
+                  ),
                   const TextSpan(
-                    text: '⚠ IMBALANCE  ',
+                    text: 'IMBALANCE  ',
                     style: TextStyle(color: AppPalette.warn),
                   ),
                   TextSpan(text: imbalanceText(s)),
@@ -263,14 +275,25 @@ class _StatRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 40),
           child: Row(
             children: [
-              SizedBox(width: 48, child: Text(statLabel(kind), style: style)),
+              // Labels are all four mono chars, so they share one width.
+              Text(statLabel(kind), style: style),
+              const SizedBox(width: 8),
               Expanded(
                 child: _Bar(value: value / 100, height: 8, color: color),
               ),
               const SizedBox(width: 8),
-              Text(
-                '$v',
-                style: style?.copyWith(color: weak ? AppPalette.warn : null),
+              // Invisible "100" fixes the number column so bars line up.
+              Stack(
+                alignment: Alignment.centerRight,
+                children: [
+                  Opacity(opacity: 0, child: Text('100', style: style)),
+                  Text(
+                    '$v',
+                    style: style?.copyWith(
+                      color: weak ? AppPalette.warn : null,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

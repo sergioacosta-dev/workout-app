@@ -107,6 +107,7 @@ Future<void> pumpScreen(
   String? shot,
   bool shell = false,
   StatsSnapshot? stats,
+  String shellPath = '/screen',
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
@@ -114,11 +115,11 @@ Future<void> pumpScreen(
   // shell: true wraps the screen in the real ScaffoldWithNav bottom bar.
   final router = shell
       ? GoRouter(
-          initialLocation: '/screen',
+          initialLocation: shellPath,
           routes: [
             ShellRoute(
               builder: (_, _, child) => ScaffoldWithNav(child: child),
-              routes: [GoRoute(path: '/screen', builder: (_, _) => screen)],
+              routes: [GoRoute(path: shellPath, builder: (_, _) => screen)],
             ),
           ],
         )
