@@ -10,6 +10,7 @@ import '../../domain/owned_equipment.dart';
 import '../../domain/rep_range.dart';
 import '../../domain/weight_units.dart';
 import '../../providers/activity_providers.dart';
+import '../../providers/assessment_providers.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/stats_provider.dart';
 import '../../theme/app_theme.dart';
@@ -201,7 +202,14 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
         ref.invalidate(statsProvider);
         ref.invalidate(lastWorkoutProvider);
         leaving = true; // stay disabled while the route changes
-        if (mounted) context.go('/summary/$_sessionId');
+        if (mounted) {
+          final level = _routine?.style == 'assessment'
+              ? assessmentLevelOfRoutineName(_routine!.name)
+              : null;
+          context.go(level == null
+              ? '/summary/$_sessionId'
+              : '/assessment/rate/$_sessionId?level=$level');
+        }
         return;
       }
       if (mounted) _advance(_currentSet >= _currentRE.sets);

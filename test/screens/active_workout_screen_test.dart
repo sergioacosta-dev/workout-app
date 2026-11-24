@@ -26,14 +26,15 @@ Future<int> _exId(String name) async =>
     (await db.exerciseDao.getAllExercises()).firstWhere((e) => e.name == name).id;
 
 /// Fresh seeded DB plus a routine built from [rows]; returns the routine id.
-Future<int> _setUpDb(WidgetTester t, List<_Row> rows) async {
+Future<int> _setUpDb(WidgetTester t, List<_Row> rows,
+    {String name = 'Leg Day', String style = 'weightlifting'}) async {
   return (await t.runAsync(() async {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await seedExercises(db);
     final id = await db.routineDao.createRoutine(
-      name: 'Leg Day',
+      name: name,
       description: '',
-      style: 'weightlifting',
+      style: style,
       goal: 'Build muscle',
       level: 'Beginner',
       equipment: 'None',
@@ -84,6 +85,11 @@ Future<void> _pumpScreen(WidgetTester t, int routineId,
     initialLocation: pushed ? '/' : '/w',
     routes: [
       GoRoute(path: '/', builder: (_, _) => const Text('home')),
+      GoRoute(
+        path: '/assessment/rate/:sessionId',
+        builder: (_, s) => Text(
+            'rate ${s.pathParameters['sessionId']} level ${s.uri.queryParameters['level']}'),
+      ),
       GoRoute(
         path: '/summary/:sessionId',
         builder: (_, s) => Text('summary ${s.pathParameters['sessionId']}'),
@@ -483,6 +489,28 @@ void main() {
       final rid = await _setUpDb(t, [(_plank, 1, null, 30)]);
       await _pumpScreen(t, rid);
       expect(find.textContaining('Target'), findsNothing);
+      await _tearDown(t);
+    });
+  });
+
+  group('assessment routines', () {
+    testWidgets('finishing an assessment workout goes to the rating screen',
+        (t) async {
+      final rid = await _setUpDb(t, [(_squat, 1, 10, null)],
+          name: 'Starting level - Level 2', style: 'assessment');
+      await _pumpScreen(t, rid);
+      await _tapText(t, 'Finish workout');
+      final sessions = await _sessions(t);
+      expect(find.text('rate ${sessions.single.id} level 2'), findsOneWidget);
+      await _tearDown(t);
+    });
+
+    testWidgets('a normal workout still goes to the summary', (t) async {
+      final rid = await _setUpDb(t, [(_squat, 1, 10, null)]);
+      await _pumpScreen(t, rid);
+      await _tapText(t, 'Finish workout');
+      final sessions = await _sessions(t);
+      expect(find.text('summary ${sessions.single.id}'), findsOneWidget);
       await _tearDown(t);
     });
   });

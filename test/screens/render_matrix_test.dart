@@ -23,6 +23,7 @@ import 'package:workout_app/providers/stats_provider.dart';
 import 'package:workout_app/screens/home/home_screen.dart';
 import 'package:workout_app/screens/onboarding/onboarding_screen.dart';
 import 'package:workout_app/domain/owned_equipment.dart';
+import 'package:workout_app/screens/assessment/assessment_rating_screen.dart';
 import 'package:workout_app/domain/weight_units.dart';
 import 'package:workout_app/widgets/equipment_picker.dart';
 import 'package:workout_app/screens/tools/tools_screen.dart';
@@ -848,6 +849,92 @@ void main() {
         expect(find.text('4.5 kg'), findsOneWidget);
         expect(t.takeException(), isNull);
         await shoot(t, 'picker-long-$tag');
+        await done(t, db);
+      });
+    }
+  });
+
+  group('Assessment', () {
+    final sizes = [
+      for (final (w, scale) in kScreenMatrix) (w, 800.0, scale),
+      ...kShortScreenMatrix,
+    ];
+    for (final (w, h, scale) in sizes) {
+      final tag = '${w.toInt()}x${h.toInt()}x$scale';
+
+      for (final (label, attempt, text) in [
+        ('fresh', null, 'Find your starting level'),
+        ('offer', (1, 1), 'Try level 2'),
+        ('easier', (3, 5), 'Try an easier level'),
+      ]) {
+        testWidgets('home card $label $tag', (t) async {
+          final db = await seededDb(t);
+          if (attempt != null) {
+            await t.runAsync(() => db.assessmentDao
+                .insertAttempt(level: attempt.$1, rating: attempt.$2, settled: false));
+          }
+          await pumpScreen(t, const HomeScreen(),
+              db: db, size: Size(w, h), textScale: scale);
+          expect(find.text(text), findsOneWidget);
+          expect(t.takeException(), isNull);
+          await shoot(t, 'assessment-card-$label-$tag');
+          await done(t, db);
+        });
+      }
+
+      testWidgets('rating screen $tag', (t) async {
+        final db = await seededDb(t);
+        await pumpScreen(t, const AssessmentRatingScreen(sessionId: 1, level: 2),
+            db: db, size: Size(w, h), textScale: scale);
+        expect(find.text('Barely finished'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'assessment-rate-$tag');
+        await done(t, db);
+      });
+
+      for (final (label, button, expected) in [
+        ('settled', 'Just right', 'Your level: 2'),
+        ('next', 'Too easy', 'Next: Level 3'),
+        ('easier', 'Barely finished', 'Next: an easier workout'),
+      ]) {
+        testWidgets('rating result $label $tag', (t) async {
+          final db = await seededDb(t);
+          await pumpScreen(t, const AssessmentRatingScreen(sessionId: 1, level: 2),
+              db: db, size: Size(w, h), textScale: scale);
+          await t.ensureVisible(find.text(button));
+          await t.tap(find.text(button));
+          await settle(t);
+          expect(find.text(expected), findsOneWidget);
+          expect(t.takeException(), isNull);
+          await shoot(t, 'assessment-result-$label-$tag');
+          await done(t, db);
+        });
+      }
+
+      testWidgets('stats retake button $tag', (t) async {
+        final db = await seededDb(t);
+        const seeded = StatsSnapshot(
+          stats: {
+            StatKind.push: 35,
+            StatKind.pull: 35,
+            StatKind.legs: 35,
+            StatKind.core: 35,
+            StatKind.stam: 35,
+            StatKind.flex: 35,
+          },
+          weak: [],
+          level: 1,
+          xp: 0.2,
+          sessionCount: 1,
+          hasHistory: false,
+          assessedLevel: 3,
+        );
+        await pumpScreen(t, const StatsScreen(),
+            db: db, size: Size(w, h), textScale: scale, stats: seeded);
+        await t.ensureVisible(find.byKey(const ValueKey('retake-level')));
+        expect(find.text('Retake starting level'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'assessment-retake-$tag');
         await done(t, db);
       });
     }

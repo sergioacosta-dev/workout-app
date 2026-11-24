@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/stat_mapping.dart';
 import '../../providers/database_provider.dart';
+import '../../providers/assessment_providers.dart';
 import '../../providers/stats_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/body_map.dart';
@@ -227,6 +228,14 @@ class _StatsBody extends ConsumerWidget {
           onPressed: () => context.push('/generate'),
           child: const Text('Start session'),
         ),
+        if (s.assessedLevel != null) ...[
+          const SizedBox(height: 12),
+          OutlinedButton(
+            key: const ValueKey('retake-level'),
+            onPressed: () => startAssessment(ref, context, s.assessedLevel!),
+            child: const Text('Retake starting level'),
+          ),
+        ],
         const SizedBox(height: 12),
         Text(
           '${s.sessionCount} ${s.sessionCount == 1 ? 'session' : 'sessions'}'

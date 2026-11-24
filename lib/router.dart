@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'providers/user_profile_provider.dart';
+import 'screens/assessment/assessment_rating_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/tools/tools_screen.dart';
@@ -57,6 +58,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/workout/:routineId',
         builder: (_, state) => ActiveWorkoutScreen(
           routineId: int.parse(state.pathParameters['routineId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/assessment/rate/:sessionId',
+        builder: (_, state) => AssessmentRatingScreen(
+          sessionId: int.parse(state.pathParameters['sessionId']!),
+          level: int.tryParse(state.uri.queryParameters['level'] ?? '') ?? 1,
         ),
       ),
       GoRoute(

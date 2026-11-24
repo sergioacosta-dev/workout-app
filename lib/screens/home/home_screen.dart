@@ -10,6 +10,7 @@ import '../stats/stats_screen.dart' show weakNames;
 import '../../theme/app_theme.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/routine_card.dart';
+import '../../widgets/starting_level_card.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -67,6 +68,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               orElse: () => const SizedBox(height: 40),
             ),
             const SizedBox(height: 16),
+            const StartingLevelCard(),
             // Loading or error: no alert.
             if (ref.watch(statsProvider).value case final s?
                 when s.hasHistory && s.weak.isNotEmpty) ...[
