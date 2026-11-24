@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
 import 'package:workout_app/providers/database_provider.dart';
+import 'package:workout_app/domain/owned_equipment.dart';
+import 'package:workout_app/domain/weight_units.dart';
 import 'package:workout_app/screens/workout/active_workout_screen.dart';
 import 'package:workout_app/theme/app_theme.dart';
 import 'package:workout_app/widgets/rep_stepper.dart';
@@ -64,10 +66,20 @@ Future<void> _settle(WidgetTester t) async {
 /// [pushed]: start at '/' and push the screen, as the app does, so a
 /// system back press has a route to pop to.
 Future<void> _pumpScreen(WidgetTester t, int routineId,
-    {bool pushed = false}) async {
+    {bool pushed = false, String? equipment}) async {
   t.view.physicalSize = const Size(320, 700);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
+  if (equipment != null) {
+    await t.runAsync(() => db.userProfileDao.saveProfile(
+          goal: 'Build muscle',
+          why: '',
+          level: 'Beginner',
+          equipment: equipment,
+          stylePref: 'mixed',
+          timePref: '30 min',
+        ));
+  }
   final router = GoRouter(
     initialLocation: pushed ? '/' : '/w',
     routes: [
@@ -127,7 +139,7 @@ void main() {
     await _pumpScreen(t, rid);
 
     expect(find.text('Last time'), findsOneWidget);
-    expect(find.text('2 x 7 reps · 40 kg'), findsOneWidget);
+    expect(find.text('2 x 7 reps · 88 lb'), findsOneWidget);
     expect(
         find.descendant(of: find.byType(RepStepper), matching: find.text('7')),
         findsOneWidget);
@@ -357,5 +369,103 @@ void main() {
     expect(find.text('Done set 1'), findsOneWidget);
     expect(find.text('home'), findsNothing);
     await _tearDown(t);
+  });
+
+  group('dumbbell prompt', () {
+    final owner = OwnedEquipment(dumbbellsKg: {4.54: 2, 11.34: 1, 15.88: 1});
+    const pair = 'Dumbbell Bench Press'; // requiredQty 2
+    const single = 'Dumbbell Row'; // requiredQty 1
+
+    String weightField(WidgetTester t) => t
+        .widget<TextField>(find.widgetWithText(TextField, 'Weight (lb, optional)'))
+        .controller!
+        .text;
+
+    testWidgets('a pair move names the lightest pair and prefills the field',
+        (t) async {
+      final rid = await _setUpDb(t, [(pair, 1, 10, null)]);
+      await _pumpScreen(t, rid, equipment: owner.encode());
+      expect(find.text('USE THE 10 lb PAIR'), findsOneWidget);
+      expect(weightField(t), '10');
+      await _tearDown(t);
+    });
+
+    testWidgets('a one-sided move starts with the lightest, then steps up',
+        (t) async {
+      final rid = await _setUpDb(t, [(single, 1, 8, null)]);
+      await _pumpScreen(t, rid, equipment: owner.encode());
+      expect(find.text('USE THE 10 lb'), findsOneWidget);
+      await _tearDown(t);
+
+      final rid2 = await _setUpDb(t, [(single, 2, 8, null)]);
+      await t.runAsync(() async {
+        final sid = await db.sessionDao.startSession(rid2);
+        final id = await _exId(single);
+        for (var i = 1; i <= 2; i++) {
+          await db.sessionDao.logSet(
+              sessionId: sid,
+              exerciseId: id,
+              setNumber: i,
+              reps: 10,
+              weightKg: 4.54);
+        }
+        await db.sessionDao.completeSession(sid);
+      });
+      await _pumpScreen(t, rid2, equipment: owner.encode());
+      expect(find.text('USE THE 25 lb'), findsOneWidget);
+      expect(weightField(t), '25');
+      await _tearDown(t);
+    });
+
+    testWidgets('typing 25 lb logs about 11.34 kg', (t) async {
+      final rid = await _setUpDb(t, [(single, 1, 8, null)]);
+      await _pumpScreen(t, rid, equipment: owner.encode());
+      await t.enterText(
+          find.widgetWithText(TextField, 'Weight (lb, optional)'), '25');
+      await _tapText(t, 'Finish workout');
+      final sets = (await t.runAsync(() => db.select(db.sessionSetsTable).get()))!;
+      expect(sets.single.weightKg, closeTo(11.34, 0.01));
+      await _tearDown(t);
+    });
+
+    testWidgets('legacy dumbbells say choose a weight and leave the field empty',
+        (t) async {
+      final rid = await _setUpDb(t, [(single, 1, 8, null)]);
+      await _pumpScreen(t, rid, equipment: '{"Dumbbells":2}');
+      expect(find.text('Choose a weight'), findsOneWidget);
+      expect(weightField(t), '');
+      await _tearDown(t);
+    });
+
+    testWidgets('two-handed move with only singles says choose a weight',
+        (t) async {
+      final rid = await _setUpDb(t, [(pair, 1, 10, null)]);
+      await _pumpScreen(t, rid,
+          equipment: OwnedEquipment(dumbbellsKg: {11.34: 1}).encode());
+      expect(find.text('Choose a weight'), findsOneWidget);
+      await _tearDown(t);
+    });
+
+    testWidgets('hold and barbell exercises show no dumbbell prompt', (t) async {
+      final rid = await _setUpDb(t, [(_squat, 1, 10, null), (_plank, 1, null, 30)]);
+      await _pumpScreen(t, rid, equipment: owner.encode());
+      expect(find.byKey(const ValueKey('dumbbell-prompt')), findsNothing);
+      await _tearDown(t);
+    });
+
+    testWidgets('kg unit relabels and prefills without changing logged kg',
+        (t) async {
+      final rid = await _setUpDb(t, [(pair, 1, 10, null)]);
+      final kgOwner = owner.copyWith(unit: WeightUnit.kg);
+      await _pumpScreen(t, rid, equipment: kgOwner.encode());
+      expect(find.text('USE THE 4.5 kg PAIR'), findsOneWidget);
+      final field = find.widgetWithText(TextField, 'Weight (kg, optional)');
+      expect(t.widget<TextField>(field).controller!.text, '4.5');
+      await t.enterText(field, '4.54');
+      await _tapText(t, 'Finish workout');
+      final sets = (await t.runAsync(() => db.select(db.sessionSetsTable).get()))!;
+      expect(sets.single.weightKg, closeTo(4.54, 0.001));
+      await _tearDown(t);
+    });
   });
 }

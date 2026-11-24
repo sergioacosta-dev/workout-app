@@ -5,11 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/daos/session_dao.dart';
 import '../../data/database.dart';
+import '../../domain/dumbbell_suggestion.dart';
+import '../../domain/owned_equipment.dart';
+import '../../domain/weight_units.dart';
 import '../../providers/activity_providers.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/stats_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/cyber_panel.dart';
+import '../../widgets/dumbbell_prompt.dart';
 import '../../widgets/rep_stepper.dart';
 import '../../widgets/rest_view.dart';
 import '../../widgets/segment_bar.dart';
@@ -30,6 +34,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
   List<RoutineExercisesTableData> _routineExercises = [];
   List<ExercisesTableData> _exercises = [];
   final Map<int, LastPerformance?> _lastTime = {};
+  final Map<int, DumbbellSuggestion?> _suggestions = {};
+  OwnedEquipment _owned = const OwnedEquipment();
   RoutinesTableData? _routine;
   int _sessionId = -1;
   int _exerciseIndex = 0;
@@ -77,10 +83,14 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
         _lastTime[ex.id] ??= await db.sessionDao
             .lastPerformance(ex.id, excludeSessionId: _sessionId);
       }
+      await _loadDumbbellSuggestions(db);
       if (!mounted) return;
       setState(() {
         _loading = false;
-        if (_exercises.isNotEmpty) _resetRepsForExercise();
+        if (_exercises.isNotEmpty) {
+          _resetRepsForExercise();
+          _prefillWeight();
+        }
       });
     } catch (e, st) {
       debugPrint('ActiveWorkoutScreen._init failed: $e\n$st');
@@ -91,6 +101,45 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
         });
       }
     }
+  }
+
+  /// Owned dumbbells come from the profile; a missing or unreadable profile
+  /// just means no suggestions ("Choose a weight").
+  Future<void> _loadDumbbellSuggestions(AppDatabase db) async {
+    try {
+      final profile = await db.userProfileDao.getProfile();
+      if (profile != null) _owned = OwnedEquipment.decode(profile.equipment);
+    } catch (e, st) {
+      debugPrint('ActiveWorkoutScreen: profile unavailable: $e\n$st');
+    }
+    for (final ex in _exercises) {
+      if (!_usesDumbbells(ex) || _suggestions.containsKey(ex.id)) continue;
+      final last = await db.sessionDao
+          .lastExerciseSets(ex.id, excludeSessionId: _sessionId);
+      final sets = last?.sets ?? const [];
+      _suggestions[ex.id] = suggestDumbbell(
+        ownedKg: _owned.dumbbellsKg,
+        requiredQty: ex.requiredQty,
+        lastWeightKg: sets.isEmpty ? null : sets.last.weightKg,
+        lastReachedTop:
+            reachedTop([for (final s in sets) s.reps], last?.targetReps),
+      );
+    }
+  }
+
+  static bool _usesDumbbells(ExercisesTableData e) =>
+      e.equipment == 'dumbbells' && !e.isHold;
+
+  WeightUnit get _unit => _owned.unit;
+
+  static String _plainNumber(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+  /// Weight field starts at the suggestion (in the user's unit), else empty.
+  void _prefillWeight() {
+    final s = _suggestions[_currentExercise.id];
+    _weightCtrl.text =
+        s == null ? '' : _plainNumber((fromKg(s.weightKg, _unit) * 2).round() / 2);
   }
 
   RoutineExercisesTableData get _currentRE => _routineExercises[_exerciseIndex];
@@ -110,7 +159,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
     // _saving: a write is in flight. _resting: a stale tap from the frame
     // before the rest view replaced this button.
     if (_saving || _resting) return;
-    final weight = double.tryParse(_weightCtrl.text.trim());
+    final typed = double.tryParse(_weightCtrl.text.trim());
     if (!_currentExercise.isHold) {
       if (_reps <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -118,10 +167,10 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
         );
         return;
       }
-      if (weight != null && (weight < 0 || !weight.isFinite)) {
+      if (typed != null && (typed < 0 || !typed.isFinite)) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(weight.isFinite
+            content: Text(typed.isFinite
                 ? 'Weight cannot be negative'
                 : 'Enter a valid weight'),
           ),
@@ -130,6 +179,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       }
     }
 
+    final weight = typed == null ? null : toKg(typed, _unit);
     setState(() => _saving = true);
     var leaving = false;
     try {
@@ -178,7 +228,10 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
         _currentSet = 1;
         _showInfo = false;
         _weightCtrl.clear();
-        _resetRepsForExercise();
+        if (_exerciseIndex < _exercises.length) {
+          _resetRepsForExercise();
+          _prefillWeight();
+        }
       } else {
         _currentSet++;
       }
@@ -352,7 +405,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                 ],
                 if (last != null) ...[
                   const SizedBox(height: 16),
-                  _LastTimeCard(last: last, isHold: ex.isHold),
+                  _LastTimeCard(last: last, isHold: ex.isHold, unit: _unit),
                 ],
                 const SizedBox(height: 24),
                 if (ex.isHold)
@@ -372,13 +425,21 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                       onChanged: (v) => setState(() => _reps = v),
                     ),
                   ),
+                if (_usesDumbbells(ex)) ...[
+                  const SizedBox(height: 16),
+                  DumbbellPrompt(
+                    text: _suggestions[ex.id] == null
+                        ? 'Choose a weight'
+                        : dumbbellInstruction(_suggestions[ex.id]!, _unit),
+                  ),
+                ],
                 if (!ex.isHold && ex.equipment != 'none') ...[
                   const SizedBox(height: 16),
                   TextField(
                     controller: _weightCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Weight (kg, optional)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: 'Weight (${_unit.name}, optional)',
+                      border: const OutlineInputBorder(),
                     ),
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
@@ -409,13 +470,15 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
 }
 
 class _LastTimeCard extends StatelessWidget {
-  const _LastTimeCard({required this.last, required this.isHold});
+  const _LastTimeCard({
+    required this.last,
+    required this.isHold,
+    required this.unit,
+  });
 
   final LastPerformance last;
   final bool isHold;
-
-  static String _kg(double w) =>
-      w == w.roundToDouble() ? w.toInt().toString() : w.toString();
+  final WeightUnit unit;
 
   String get _summary {
     final base = isHold && last.holdSec != null
@@ -424,7 +487,7 @@ class _LastTimeCard extends StatelessWidget {
             ? '${last.sets} x ${last.reps} reps'
             : '${last.sets} sets';
     final w = last.weightKg;
-    return w == null ? base : '$base · ${_kg(w)} kg';
+    return w == null ? base : '$base · ${formatWeight(w, unit)}';
   }
 
   @override

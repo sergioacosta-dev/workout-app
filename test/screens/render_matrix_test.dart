@@ -496,6 +496,41 @@ void main() {
     for (final (w, h, scale) in sizes) {
       final tag = '${w.toInt()}x${h.toInt()}x$scale';
 
+      for (final (label, equipment, exercise, expected) in [
+        (
+          'pair',
+          '{"Dumbbells":{"4.54":2,"11.34":1,"15.88":1},"_unit":"lb"}',
+          'Dumbbell Bench Press',
+          'USE THE 10 lb PAIR',
+        ),
+        (
+          'single',
+          '{"Dumbbells":{"4.54":2,"11.34":1,"15.88":1},"_unit":"lb"}',
+          'Dumbbell Row',
+          'USE THE 10 lb',
+        ),
+        ('choose', '{"Dumbbells":2}', 'Dumbbell Row', 'Choose a weight'),
+      ]) {
+        testWidgets('dumbbell prompt $label $tag', (t) async {
+          final (db, rid) = await workoutDb(t, [(exercise, 3, 10, null)]);
+          await t.runAsync(() => db.userProfileDao.saveProfile(
+                goal: 'Build muscle',
+                why: '',
+                level: 'Beginner',
+                equipment: equipment,
+                stylePref: 'mixed',
+                timePref: '30 min',
+              ));
+          await pumpScreen(t, ActiveWorkoutScreen(routineId: rid),
+              db: db, size: Size(w, h), textScale: scale);
+          await settle(t);
+          expect(find.text(expected), findsOneWidget);
+          expect(t.takeException(), isNull);
+          await shoot(t, 'workout-dumbbell-$label-$tag');
+          await done(t, db);
+        });
+      }
+
       testWidgets('workout mid-set $tag', (t) async {
         final (db, rid) = await workoutDb(t, [
           (squat, 3, 10, null),
