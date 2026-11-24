@@ -11,7 +11,7 @@ const Map<int, List<String>> kAssessmentMoves = {
   2: ['Knee Push-Up', 'Prone T Raise', 'Bodyweight Squat', 'Plank', 'Shadow Boxing', 'Seated Hamstring Stretch'],
   3: ['Push-Up', 'Reverse Snow Angel', 'Reverse Lunge', 'Plank Shoulder Tap', 'High Knees', 'Figure Four Stretch'],
   4: ['Diamond Push-Up', 'Superman Hold', 'Split Squat', 'Hollow Hold', 'Skater Hop', 'Deep Squat Hold'],
-  5: ['Archer Push-Up', 'Prone Y-T-W Raise', 'Pistol Squat', 'Plank to Push-Up', 'Tuck Jump', 'Pigeon Pose'],
+  5: ['Archer Push-Up', 'Prone Y-T-W Raise', 'Pistol Squat', 'Plank to Push-Up', 'Tuck Jump', 'Frog Stretch'],
 };
 
 // Fixed, comfortable prescriptions: never to failure, never more than 2 sets.
