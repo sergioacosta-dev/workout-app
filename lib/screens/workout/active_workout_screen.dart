@@ -175,10 +175,11 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
         );
         return;
       }
-      if (typed != null && (typed < 0 || !typed.isFinite)) {
+      if (typed != null &&
+          (typed < 0 || !typed.isFinite || toKg(typed, _unit) > kMaxWeightKg)) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(typed.isFinite
+            content: Text(typed.isFinite && typed < 0
                 ? 'Weight cannot be negative'
                 : 'Enter a valid weight'),
           ),

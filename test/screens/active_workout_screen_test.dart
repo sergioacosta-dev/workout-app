@@ -554,4 +554,27 @@ void main() {
       await _tearDown(t);
     });
   });
+
+  group('weight field limit', () {
+    testWidgets('an absurd weight is rejected and nothing is logged', (t) async {
+      final rid = await _setUpDb(t, [(_squat, 1, 10, null)]);
+      await _pumpScreen(t, rid);
+      await t.enterText(find.byType(TextField), '9999');
+      await _tapText(t, 'Finish workout');
+      expect(find.text('Enter a valid weight'), findsOneWidget);
+      final sets = (await t.runAsync(() => db.select(db.sessionSetsTable).get()))!;
+      expect(sets, isEmpty);
+      await _tearDown(t);
+    });
+
+    testWidgets('a heavy but real weight is accepted', (t) async {
+      final rid = await _setUpDb(t, [(_squat, 1, 10, null)]);
+      await _pumpScreen(t, rid);
+      await t.enterText(find.byType(TextField), '500');
+      await _tapText(t, 'Finish workout');
+      final sets = (await t.runAsync(() => db.select(db.sessionSetsTable).get()))!;
+      expect(sets.single.weightKg, closeTo(226.8, 0.1));
+      await _tearDown(t);
+    });
+  });
 }

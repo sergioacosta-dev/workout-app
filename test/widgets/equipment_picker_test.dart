@@ -119,4 +119,67 @@ void main() {
     await settle(t);
     expect(latest.counts['Yoga Mat'], 1);
   });
+
+  testWidgets('the unit toggle is available without Dumbbells ticked', (t) async {
+    await pumpPicker(t, const OwnedEquipment());
+    expect(find.byKey(const ValueKey('unit-kg')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('unit-kg')));
+    await settle(t);
+    expect(latest.unit, WeightUnit.kg);
+  });
+
+  testWidgets('unticking Dumbbells with weights asks first; cancel keeps them',
+      (t) async {
+    await pumpPicker(t, OwnedEquipment(dumbbellsKg: {4.54: 2, 11.34: 1}));
+    await tickDumbbells(t);
+    expect(find.text('Remove all dumbbell weights?'), findsOneWidget);
+    await t.tap(find.text('Keep'));
+    await settle(t);
+    expect(latest.dumbbellsKg, {4.54: 2, 11.34: 1});
+    expect(find.text('Add weight'), findsOneWidget);
+  });
+
+  testWidgets('confirming the untick clears the weights', (t) async {
+    await pumpPicker(t, OwnedEquipment(dumbbellsKg: {4.54: 2, 11.34: 1}));
+    await tickDumbbells(t);
+    await t.tap(find.text('Remove'));
+    await settle(t);
+    expect(latest.dumbbellsKg, isEmpty);
+    expect(latest.counts.containsKey('Dumbbells'), isFalse);
+    expect(find.text('Add weight'), findsNothing);
+  });
+
+  testWidgets('unticking legacy dumbbells needs no confirmation', (t) async {
+    await pumpPicker(t, OwnedEquipment.decode('{"Dumbbells":2}'));
+    await tickDumbbells(t);
+    expect(find.text('Remove all dumbbell weights?'), findsNothing);
+    expect(latest.counts.containsKey('Dumbbells'), isFalse);
+  });
+
+  testWidgets('a weight within tolerance of an owned one is a duplicate',
+      (t) async {
+    await pumpPicker(
+      t,
+      OwnedEquipment(dumbbellsKg: {11.34: 1}, unit: WeightUnit.kg),
+    );
+    await addWeight(t, '11.5');
+    expect(latest.dumbbellsKg, {11.34: 1});
+    expect(find.text('Already added'), findsOneWidget);
+  });
+
+  testWidgets('a genuinely different weight is still accepted', (t) async {
+    await pumpPicker(
+      t,
+      OwnedEquipment(dumbbellsKg: {11.34: 1}, unit: WeightUnit.kg),
+    );
+    await addWeight(t, '12.5');
+    expect(latest.dumbbellsKg.keys, containsAll([11.34, 12.5]));
+  });
+
+  testWidgets('a huge weight is rejected', (t) async {
+    await pumpPicker(t, OwnedEquipment(dumbbellsKg: {4.54: 1}));
+    await addWeight(t, '9999');
+    expect(latest.dumbbellsKg, {4.54: 1});
+    expect(find.text('Enter a valid weight'), findsOneWidget);
+  });
 }

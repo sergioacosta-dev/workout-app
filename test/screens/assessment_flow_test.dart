@@ -222,6 +222,41 @@ void main() {
     await end(t);
   });
 
+
+  testWidgets('tapping the card twice reuses one assessment routine', (t) async {
+    await openDb(t);
+    await pumpApp(t);
+    await t.tap(find.text('Find your starting level'));
+    await settle(t);
+    router.go('/');
+    await settle(t);
+    await t.tap(find.text('Find your starting level'));
+    await settle(t);
+    final routines = (await t.runAsync(() => db.routineDao.getAllRoutines()))!;
+    expect(routines, hasLength(1));
+    expect(
+      (await t.runAsync(() => db.routineDao.getRoutineExercises(routines.single.id)))!,
+      hasLength(6),
+    );
+    await end(t);
+  });
+
+  testWidgets('a retake in progress continues at the offered level', (t) async {
+    await openDb(t);
+    await t.runAsync(() async {
+      await db.assessmentDao.insertAttempt(level: 2, rating: 3, settled: true);
+      // A retake run: level 2 rated too easy, so level 3 is on offer.
+      await db.assessmentDao.insertAttempt(level: 2, rating: 1, settled: false);
+    });
+    await pumpApp(t, initial: '/stats');
+    expect(find.text('Continue starting level'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('retake-level')));
+    await settle(t);
+    final routines = (await t.runAsync(() => db.routineDao.getAllRoutines()))!;
+    expect(routines.single.name, 'Starting level - Level 3');
+    await end(t);
+  });
+
   testWidgets('settling refreshes the stats prior', (t) async {
     await openDb(t);
     await pumpApp(t, initial: '/assessment/rate/1?level=3');

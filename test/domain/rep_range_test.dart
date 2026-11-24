@@ -15,4 +15,17 @@ void main() {
     expect(formatRepRange(10), '8–12');
     expect(formatRepRange(2), '1–4');
   });
+
+  group('prescriptionText', () {
+    test('reps show as a range', () {
+      expect(prescriptionText(3, 10, null), '3 x 8–12 reps');
+    });
+    test('a hold shows seconds', () {
+      expect(prescriptionText(2, null, 30), '2 x 30s');
+    });
+    test('neither reps nor duration shows just the sets', () {
+      expect(prescriptionText(3, null, null), '3 sets');
+      expect(prescriptionText(1, null, null), '1 set');
+    });
+  });
 }

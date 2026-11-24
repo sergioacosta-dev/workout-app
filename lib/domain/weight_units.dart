@@ -4,6 +4,9 @@ enum WeightUnit { lb, kg }
 
 const double kKgPerLb = 0.45359237;
 
+/// Heaviest weight accepted anywhere (owned dumbbells and logged sets).
+const double kMaxWeightKg = 250;
+
 double toKg(double value, WeightUnit unit) =>
     unit == WeightUnit.lb ? value * kKgPerLb : value;
 

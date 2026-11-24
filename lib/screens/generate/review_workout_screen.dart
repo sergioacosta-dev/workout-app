@@ -215,9 +215,8 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
                                     ),
                                   ),
                                   Text(
-                                    g.durationSec != null
-                                        ? '${g.sets} x ${g.durationSec}s'
-                                        : '${g.sets} x ${formatRepRange(g.reps ?? 0)} reps',
+                                    prescriptionText(
+                                        g.sets, g.reps, g.durationSec),
                                     style: text.bodySmall?.copyWith(
                                       fontFamily: AppTheme.mono,
                                       color: scheme.onSurfaceVariant,

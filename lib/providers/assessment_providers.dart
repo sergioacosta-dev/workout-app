@@ -58,10 +58,21 @@ Future<void> startAssessment(
   final db = ref.read(databaseProvider);
   final router = GoRouter.of(context);
   try {
+    final name = 'Starting level - Level $level';
+    // Reuse this level's routine so repeated taps do not pile up hidden ones.
+    for (final r in await db.routineDao.getAllRoutines()) {
+      if (r.source == 'assessment' &&
+          r.name == name &&
+          (await db.routineDao.getRoutineExercises(r.id)).length ==
+              kAssessmentMoves[level]!.length) {
+        router.push('/workout/${r.id}');
+        return;
+      }
+    }
     final pool = await db.exerciseDao.getAllExercises();
     final workout = assessmentWorkout(level, pool);
     final id = await db.routineDao.createRoutine(
-      name: 'Starting level - Level $level',
+      name: name,
       description: 'Bodyweight assessment, level $level of $kAssessmentLevels',
       style: 'assessment',
       goal: 'Assessment',

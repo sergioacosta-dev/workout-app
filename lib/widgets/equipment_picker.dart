@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../domain/dumbbell_suggestion.dart';
 import '../domain/owned_equipment.dart';
 import '../domain/weight_units.dart';
 import '../providers/database_provider.dart';
@@ -8,7 +9,6 @@ import '../theme/app_theme.dart';
 
 const _minQuantity = 1;
 const _maxQuantity = 4;
-const _maxWeightKg = 250.0;
 const _dumbbells = 'Dumbbells';
 
 /// Equipment selector: checkbox per item with an inline 1-4 quantity
@@ -43,8 +43,11 @@ class _EquipmentPickerState extends ConsumerState<EquipmentPicker> {
       ? _owned.hasDumbbellWeights || _owned.counts.containsKey(_dumbbells)
       : _owned.counts.containsKey(name);
 
-  void _toggle(String name, bool selected) {
+  Future<void> _toggle(String name, bool selected) async {
     if (name == _dumbbells) {
+      if (!selected && _owned.hasDumbbellWeights && !await _confirmRemoveWeights()) {
+        return;
+      }
       final counts = Map.of(_owned.counts)..remove(_dumbbells);
       if (selected) counts[_dumbbells] = _minQuantity;
       _update(_owned.copyWith(counts: counts, dumbbellsKg: const {}));
@@ -57,6 +60,27 @@ class _EquipmentPickerState extends ConsumerState<EquipmentPicker> {
       counts.remove(name);
     }
     _update(_owned.copyWith(counts: counts));
+  }
+
+  Future<bool> _confirmRemoveWeights() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Remove all dumbbell weights?'),
+        content: const Text('You will need to add your weights again.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Keep'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    return ok == true && mounted;
   }
 
   void _setQuantity(String name, int quantity) {
@@ -122,11 +146,12 @@ class _EquipmentPickerState extends ConsumerState<EquipmentPicker> {
       return;
     }
     final kg = weightKey(toKg(value, unit));
-    if (kg <= 0 || kg > _maxWeightKg) {
+    if (kg <= 0 || kg > kMaxWeightKg) {
       _toast('Enter a valid weight');
       return;
     }
-    if (_owned.dumbbellsKg.containsKey(kg)) {
+    if (_owned.dumbbellsKg.keys
+        .any((k) => (k - kg).abs() <= kWeightMatchTolerance)) {
       _toast('Already added');
       return;
     }
@@ -181,6 +206,7 @@ class _EquipmentPickerState extends ConsumerState<EquipmentPicker> {
       data: (equipment) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          _unitToggle(),
           for (final item in equipment) ...[
             _buildRow(item.name),
             if (item.name == _dumbbells && _isSelected(_dumbbells))
@@ -196,6 +222,29 @@ class _EquipmentPickerState extends ConsumerState<EquipmentPicker> {
     );
   }
 
+  Widget _unitToggle() => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+    child: Row(
+      children: [
+        const Expanded(child: Text('Weight unit')),
+        SegmentedButton<WeightUnit>(
+          segments: const [
+            ButtonSegment(
+              value: WeightUnit.lb,
+              label: Text('lb', key: ValueKey('unit-lb')),
+            ),
+            ButtonSegment(
+              value: WeightUnit.kg,
+              label: Text('kg', key: ValueKey('unit-kg')),
+            ),
+          ],
+          selected: {_owned.unit},
+          onSelectionChanged: (s) => _update(_owned.copyWith(unit: s.first)),
+        ),
+      ],
+    ),
+  );
+
   Widget _buildWeights() {
     final weights = _owned.dumbbellsKg.keys.toList()..sort();
     final unit = _owned.unit;
@@ -204,20 +253,6 @@ class _EquipmentPickerState extends ConsumerState<EquipmentPicker> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SegmentedButton<WeightUnit>(
-            segments: const [
-              ButtonSegment(
-                value: WeightUnit.lb,
-                label: Text('lb', key: ValueKey('unit-lb')),
-              ),
-              ButtonSegment(
-                value: WeightUnit.kg,
-                label: Text('kg', key: ValueKey('unit-kg')),
-              ),
-            ],
-            selected: {unit},
-            onSelectionChanged: (s) => _update(_owned.copyWith(unit: s.first)),
-          ),
           if (weights.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),

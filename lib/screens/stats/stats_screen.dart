@@ -230,11 +230,18 @@ class _StatsBody extends ConsumerWidget {
         ),
         if (s.assessedLevel != null) ...[
           const SizedBox(height: 12),
-          OutlinedButton(
-            key: const ValueKey('retake-level'),
-            onPressed: () => startAssessment(ref, context, s.assessedLevel!),
-            child: const Text('Retake starting level'),
-          ),
+          Builder(builder: (context) {
+            // A retake already in progress continues where it left off.
+            final state = ref.watch(assessmentStateProvider).value;
+            final level = state is Offer ? state.level : s.assessedLevel!;
+            return OutlinedButton(
+              key: const ValueKey('retake-level'),
+              onPressed: () => startAssessment(ref, context, level),
+              child: Text(state is Offer
+                  ? 'Continue starting level'
+                  : 'Retake starting level'),
+            );
+          }),
         ],
         const SizedBox(height: 12),
         Text(

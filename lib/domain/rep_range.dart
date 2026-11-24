@@ -3,6 +3,14 @@
 ({int min, int max}) repRange(int target) =>
     (min: target - 2 < 1 ? 1 : target - 2, max: target + 2);
 
+/// "3 x 8–12 reps", "2 x 30s" for a timed move, or just "3 sets" when the
+/// move has neither reps nor a duration.
+String prescriptionText(int sets, int? reps, int? durationSec) {
+  if (durationSec != null) return '$sets x ${durationSec}s';
+  if (reps != null) return '$sets x ${formatRepRange(reps)} reps';
+  return sets == 1 ? '1 set' : '$sets sets';
+}
+
 /// "8–12" (en dash).
 String formatRepRange(int target) {
   final r = repRange(target);
