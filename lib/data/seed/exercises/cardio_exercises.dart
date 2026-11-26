@@ -138,7 +138,7 @@ final List<ExercisesTableCompanion> cardioExercises = [
     'full body',
     'medicine ball',
     'hiit',
-    'Lift the ball overhead and slam it to the floor with force. Catch it on the bounce.',
+    'Lift the ball overhead and slam it to the floor. Keep your face back, then pick it up or catch a small bounce.',
     role: 'cardio',
   ),
   presetExercise(

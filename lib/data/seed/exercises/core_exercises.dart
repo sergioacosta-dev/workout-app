@@ -121,7 +121,7 @@ final List<ExercisesTableCompanion> coreExercises = [
     'core',
     'medicine ball',
     'weightlifting',
-    'Sit leaning back with feet lifted and rotate the ball side to side.',
+    'Sit leaning back, lifting your feet only if you can stay steady, and rotate the ball side to side.',
     role: 'core',
   ),
   presetExercise(

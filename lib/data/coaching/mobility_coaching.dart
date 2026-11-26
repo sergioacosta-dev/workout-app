@@ -197,7 +197,7 @@ const mobilityCoaching = <String, Coaching>{
       'Stay upright or fold forward gently and hold.',
     ],
     breathing: 'Breathe slowly and let your hips relax.',
-    cues: ['Protect the front knee', 'Hips level'],
+    cues: ['Front knee comfortable', 'Hips level'],
     mistakes: [
       CoachingMistake(
         mistake: 'The front knee hurts.',

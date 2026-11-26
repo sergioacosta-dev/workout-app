@@ -101,4 +101,16 @@ void main() {
   test('every preset has coaching', () {
     expect(presetNames.difference(kCoaching.keys.toSet()), isEmpty);
   });
+
+  test('safety-relevant preset text agrees with the coaching', () {
+    String text(String name) => [
+      ...cardioExercises,
+      ...mobilityExercises,
+      ...coreExercises,
+    ].firstWhere((e) => e.name.value == name).instructions.value;
+    expect(text('Medicine Ball Slam'), contains('face back'));
+    expect(text('Pigeon Pose'), isNot(contains('parallel to mat edge')));
+    expect(text('Pigeon Pose'), contains('knee hurts'));
+    expect(text('Russian Twist'), contains('only if you can stay steady'));
+  });
 }

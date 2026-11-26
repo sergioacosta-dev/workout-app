@@ -61,7 +61,7 @@ final List<ExercisesTableCompanion> mobilityExercises = [
     'hip flexors,glutes',
     'yoga mat',
     'yoga',
-    'Bring front shin parallel to mat edge. Extend back leg. Fold forward over front leg.',
+    'Bring one knee forward with the shin angled comfortably. Extend the back leg. Stay upright or fold forward gently. Come out if your knee hurts.',
     isHold: true,
     role: 'mobility',
   ),
