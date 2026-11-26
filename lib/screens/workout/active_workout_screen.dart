@@ -134,7 +134,12 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
   }
 
   static bool _usesDumbbells(ExercisesTableData e) =>
-      e.equipment == 'dumbbells' && !e.isHold;
+      e.equipment == 'dumbbells';
+
+  /// Rep moves with equipment take a weight, and so do timed dumbbell moves
+  /// (carries). Other holds don't.
+  static bool _takesWeight(ExercisesTableData e) =>
+      _usesDumbbells(e) || (!e.isHold && e.equipment != 'none');
 
   WeightUnit get _unit => _owned.unit;
 
@@ -167,25 +172,25 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
     // _saving: a write is in flight. _resting: a stale tap from the frame
     // before the rest view replaced this button.
     if (_saving || _resting) return;
-    final typed = double.tryParse(_weightCtrl.text.trim());
-    if (!_currentExercise.isHold) {
-      if (_reps <= 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Reps must be greater than 0')),
-        );
-        return;
-      }
-      if (typed != null &&
-          (typed < 0 || !typed.isFinite || toKg(typed, _unit) > kMaxWeightKg)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(typed.isFinite && typed < 0
-                ? 'Weight cannot be negative'
-                : 'Enter a valid weight'),
-          ),
-        );
-        return;
-      }
+    final takesWeight = _takesWeight(_currentExercise);
+    final typed =
+        takesWeight ? double.tryParse(_weightCtrl.text.trim()) : null;
+    if (!_currentExercise.isHold && _reps <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Reps must be greater than 0')),
+      );
+      return;
+    }
+    if (typed != null &&
+        (typed < 0 || !typed.isFinite || toKg(typed, _unit) > kMaxWeightKg)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(typed.isFinite && typed < 0
+              ? 'Weight cannot be negative'
+              : 'Enter a valid weight'),
+        ),
+      );
+      return;
     }
 
     final weight = typed == null ? null : toKg(typed, _unit);
@@ -199,7 +204,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
         exerciseId: _currentExercise.id,
         setNumber: _currentSet,
         reps: hold ? null : _reps,
-        weightKg: hold ? null : weight,
+        weightKg: weight,
         holdSec: hold ? _currentRE.durationSec : null,
       );
 
@@ -461,7 +466,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                         : dumbbellInstruction(_suggestions[ex.id]!, _unit),
                   ),
                 ],
-                if (!ex.isHold && ex.equipment != 'none') ...[
+                if (_takesWeight(ex)) ...[
                   const SizedBox(height: 16),
                   TextField(
                     controller: _weightCtrl,

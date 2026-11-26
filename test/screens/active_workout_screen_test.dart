@@ -459,6 +459,33 @@ void main() {
       await _tearDown(t);
     });
 
+    testWidgets('a timed dumbbell move names the pair and logs the weight', (
+        t) async {
+      final rid = await _setUpDb(t, [("Farmer's Carry", 1, null, 30)]);
+      await _pumpScreen(t, rid, equipment: owner.encode());
+      expect(find.text('USE THE 10 lb PAIR'), findsOneWidget);
+      expect(weightField(t), '10');
+      await _tapText(t, 'Finish workout');
+      final sets = (await t.runAsync(() => db.select(db.sessionSetsTable).get()))!;
+      expect(sets.single.weightKg, closeTo(4.54, 0.01));
+      expect(sets.single.holdSec, 30);
+      expect(sets.single.reps, isNull);
+      await _tearDown(t);
+    });
+
+    testWidgets('an absurd weight on a timed dumbbell move is rejected', (
+        t) async {
+      final rid = await _setUpDb(t, [("Farmer's Carry", 1, null, 30)]);
+      await _pumpScreen(t, rid, equipment: owner.encode());
+      await t.enterText(
+          find.widgetWithText(TextField, 'Weight (lb, optional)'), '9999');
+      await _tapText(t, 'Finish workout');
+      expect(find.text('Enter a valid weight'), findsOneWidget);
+      final sets = (await t.runAsync(() => db.select(db.sessionSetsTable).get()))!;
+      expect(sets, isEmpty);
+      await _tearDown(t);
+    });
+
     testWidgets('kg unit relabels and prefills without changing logged kg',
         (t) async {
       final rid = await _setUpDb(t, [(pair, 1, 10, null)]);
