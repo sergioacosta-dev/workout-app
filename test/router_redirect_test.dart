@@ -55,7 +55,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     final bar = t.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(bar.destinations, hasLength(4));
+    expect(bar.destinations, hasLength(5));
     expect(bar.selectedIndex, 3);
     expect(find.byType(StatsScreen), findsOneWidget);
     await t.tap(find.text('Home'));
