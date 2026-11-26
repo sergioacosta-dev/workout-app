@@ -80,4 +80,17 @@ void main() {
     expect(kCoaching['Hip Flexor Stretch']!.oneSided, isTrue);
     expect(kCoaching['Barbell Squat']!.startsWithLift, isFalse);
   });
+
+  // The workout screen shows the preset text, so it must not contradict the
+  // coaching.
+  test('workout instructions agree with the coaching', () {
+    String text(String name) => strengthExercises
+        .firstWhere((e) => e.name.value == name)
+        .instructions
+        .value;
+    expect(text('Barbell Squat'), contains('whole foot'));
+    expect(text('Barbell Squat'), isNot(contains('heels')));
+    expect(text('Push-Up'), contains('just above the floor'));
+    expect(text('Push-Up'), isNot(contains('to floor')));
+  });
 }

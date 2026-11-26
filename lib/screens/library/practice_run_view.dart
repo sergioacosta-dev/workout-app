@@ -69,12 +69,15 @@ class _PracticeRunViewState extends ConsumerState<PracticeRunView>
     _clock = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 
+  /// A paused phone may sleep; it is only held awake while the guide runs.
   void _pause() {
     _clock?.cancel();
+    _platform.keepAwake(false);
     setState(() => _paused = true);
   }
 
   void _resume() {
+    _platform.keepAwake(true);
     _startClock();
     setState(() => _paused = false);
   }

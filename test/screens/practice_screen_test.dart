@@ -222,6 +222,17 @@ void main() {
     await end(t);
   });
 
+  testWidgets('pausing lets the screen sleep until Resume', (t) async {
+    await open(t, 'Plank');
+    await tapText(t, 'Start');
+    expect(cues.awake, [true]);
+    await tapText(t, 'Pause');
+    expect(cues.awake, [true, false]);
+    await tapText(t, 'Resume');
+    expect(cues.awake, [true, false, true]);
+    await end(t);
+  });
+
   testWidgets('leaving the app pauses until Resume', (t) async {
     await open(t, 'Plank');
     await tapText(t, 'Start');
@@ -236,6 +247,7 @@ void main() {
     final beeps = cues.beeps;
     await elapse(t, 10);
     expect(cues.beeps, beeps);
+    expect(cues.awake, [true, false]);
     for (final s in [
       AppLifecycleState.hidden,
       AppLifecycleState.inactive,

@@ -7,7 +7,7 @@ final List<ExercisesTableCompanion> strengthExercises = [
     'quads,glutes,hamstrings',
     'barbell',
     'weightlifting',
-    'Stand with barbell on upper back. Squat until thighs are parallel. Drive through heels to stand.',
+    'Stand with barbell on upper back. Squat until thighs are parallel. Drive through your whole foot to stand.',
     role: 'strength',
   ),
   presetExercise(
@@ -75,7 +75,7 @@ final List<ExercisesTableCompanion> strengthExercises = [
     'chest,triceps,shoulders',
     'none',
     'weightlifting',
-    'Lower chest to floor with straight body. Push back up.',
+    'With a straight body, lower your chest to just above the floor. Push back up.',
     role: 'strength',
     progressesTo: 'Diamond Push-Up',
   ),
