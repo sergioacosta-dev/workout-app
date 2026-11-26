@@ -1,0 +1,83 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:workout_app/data/coaching/cardio_coaching.dart';
+import 'package:workout_app/data/coaching/coaching_library.dart';
+import 'package:workout_app/data/coaching/core_coaching.dart';
+import 'package:workout_app/data/coaching/mobility_coaching.dart';
+import 'package:workout_app/data/coaching/strength_bodyweight_coaching.dart';
+import 'package:workout_app/data/coaching/strength_dumbbell_coaching.dart';
+import 'package:workout_app/data/coaching/strength_equipment_coaching.dart';
+import 'package:workout_app/data/coaching/warmup_coaching.dart';
+import 'package:workout_app/data/seed/exercises/cardio_exercises.dart';
+import 'package:workout_app/data/seed/exercises/core_exercises.dart';
+import 'package:workout_app/data/seed/exercises/mobility_exercises.dart';
+import 'package:workout_app/data/seed/exercises/strength_exercises.dart';
+import 'package:workout_app/data/seed/exercises/warmup_exercises.dart';
+
+const _samples = [
+  'Barbell Squat',
+  'Dumbbell Bench Press',
+  'Dumbbell Row',
+  'Push-Up',
+  'Wall Sit',
+  'Crunch',
+  'Plank',
+  'Hip Flexor Stretch',
+  'High Knees',
+  'Arm Circles',
+];
+
+void main() {
+  final presetNames = [
+    ...warmupExercises,
+    ...cardioExercises,
+    ...strengthExercises,
+    ...coreExercises,
+    ...mobilityExercises,
+  ].map((e) => e.name.value).toSet();
+
+  test('every coaching key is a real preset name', () {
+    expect(kCoaching.keys.where((k) => !presetNames.contains(k)), isEmpty);
+  });
+
+  test('every record is complete and within limits', () {
+    for (final e in kCoaching.entries) {
+      final c = e.value;
+      expect(c.setup.length, inInclusiveRange(2, 4), reason: e.key);
+      expect(c.steps.length, inInclusiveRange(3, 5), reason: e.key);
+      expect(c.breathing.trim(), isNotEmpty, reason: e.key);
+      expect(c.cues.length, inInclusiveRange(1, 2), reason: e.key);
+      expect(c.cues.every((q) => q.length <= 40), isTrue, reason: e.key);
+      expect(c.mistakes.length, inInclusiveRange(2, 4), reason: e.key);
+      for (final m in c.mistakes) {
+        expect(m.question, endsWith('?'), reason: e.key);
+        expect(
+          [m.mistake, m.fix].every((s) => s.trim().isNotEmpty),
+          isTrue,
+          reason: e.key,
+        );
+      }
+    }
+  });
+
+  test('map spreads lose no entries to duplicate keys', () {
+    const parts = [
+      strengthDumbbellCoaching,
+      strengthBodyweightCoaching,
+      strengthEquipmentCoaching,
+      coreCoaching,
+      mobilityCoaching,
+      cardioCoaching,
+      warmupCoaching,
+    ];
+    expect(kCoaching.length, parts.fold<int>(0, (n, m) => n + m.length));
+  });
+
+  test('the ten samples are present with their flags', () {
+    expect(kCoaching.keys, containsAll(_samples));
+    expect(kCoaching['Dumbbell Row']!.oneSided, isTrue);
+    expect(kCoaching['Dumbbell Row']!.startsWithLift, isTrue);
+    expect(kCoaching['Crunch']!.startsWithLift, isTrue);
+    expect(kCoaching['Hip Flexor Stretch']!.oneSided, isTrue);
+    expect(kCoaching['Barbell Squat']!.startsWithLift, isFalse);
+  });
+}
