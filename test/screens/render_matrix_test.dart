@@ -33,6 +33,8 @@ import 'package:workout_app/widgets/rep_stepper.dart';
 import 'package:workout_app/widgets/rest_view.dart';
 import 'package:workout_app/widgets/set_dots.dart';
 import 'package:workout_app/screens/library/library_screen.dart';
+import 'package:workout_app/screens/library/practice_screen.dart';
+import 'package:workout_app/data/coaching/coaching_library.dart';
 import 'package:workout_app/screens/library/exercise_detail_screen.dart';
 
 import '../support/screen_harness.dart';
@@ -974,6 +976,44 @@ void main() {
         await pumpScreen(t, ExerciseDetailScreen(exerciseId: id),
             db: db, size: Size(w, h), textScale: scale, shot: 'exercise-$tag');
         expect(find.byKey(const ValueKey('start-practice')), findsOneWidget);
+        await done(t, db);
+      });
+
+      testWidgets('practice stages $tag', (t) async {
+        final db = await seededDb(t);
+        // The sample with the most self-check text.
+        int length(String name) => kCoaching[name]!.mistakes
+            .fold(0, (n, m) => n + m.question.length + m.fix.length);
+        final longest = kCoaching.keys
+            .reduce((a, b) => length(a) >= length(b) ? a : b);
+        final id = (await t.runAsync(() => db.exerciseDao.getAllExercises()))!
+            .firstWhere((e) => e.name == longest)
+            .id;
+        await pumpScreen(t, PracticeScreen(exerciseId: id),
+            db: db,
+            size: Size(w, h),
+            textScale: scale,
+            shot: 'practice-setup-$tag');
+        await t.tap(find.text('Start'));
+        await t.pump(const Duration(seconds: 6));
+        expect(t.takeException(), isNull);
+        await shoot(t, 'practice-run-$tag');
+        await t.tap(find.text('End early'));
+        await t.pump();
+        for (var i = 0; i < kCoaching[longest]!.mistakes.length; i++) {
+          final no = find.byKey(ValueKey('check-$i-no'));
+          await t.scrollUntilVisible(no, 100,
+              scrollable: find.byType(Scrollable).last);
+          // Built is not the same as on screen: bring it above the buttons.
+          await t.ensureVisible(no);
+          await t.pump();
+          await t.tap(no);
+          await t.pump();
+        }
+        expect(t.takeException(), isNull);
+        // Still on the self-check: no tap strayed onto the buttons below.
+        expect(find.text('Practice again'), findsOneWidget);
+        await shoot(t, 'practice-check-$tag');
         await done(t, db);
       });
     }

@@ -9,6 +9,7 @@ import 'screens/tools/tools_screen.dart';
 import 'screens/history/history_screen.dart';
 import 'screens/library/exercise_detail_screen.dart';
 import 'screens/library/library_screen.dart';
+import 'screens/library/practice_screen.dart';
 import 'screens/stats/stats_screen.dart';
 import 'screens/generate/generate_screen.dart';
 import 'screens/generate/review_workout_screen.dart';
@@ -78,6 +79,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/library/:id',
         builder: (_, state) => ExerciseDetailScreen(
+          exerciseId: int.tryParse(state.pathParameters['id']!) ?? -1,
+        ),
+      ),
+      GoRoute(
+        path: '/library/:id/practice',
+        builder: (_, state) => PracticeScreen(
           exerciseId: int.tryParse(state.pathParameters['id']!) ?? -1,
         ),
       ),
