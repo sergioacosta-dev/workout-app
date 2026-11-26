@@ -33,6 +33,7 @@ const strengthDumbbellCoaching = <String, Coaching>{
         fix: 'Keep your feet planted and use a lighter weight.',
       ),
     ],
+    startsWithLift: true,
   ),
   'Dumbbell Row': Coaching(
     setup: [

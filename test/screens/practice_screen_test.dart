@@ -118,6 +118,18 @@ void main() {
     await end(t);
   });
 
+  testWidgets('a press from the chest starts by lifting', (t) async {
+    await open(t, 'Dumbbell Bench Press');
+    expect(
+      find.text('5 slow reps: lift 1 second, hold 1, lower 3.'),
+      findsOneWidget,
+    );
+    await tapText(t, 'Start');
+    await elapse(t, 5);
+    expect(find.text('LIFT'), findsOneWidget);
+    await end(t);
+  });
+
   testWidgets('timer mode can be adjusted within its limits', (t) async {
     await open(t, 'Plank');
     expect(find.text('30 s'), findsOneWidget);
