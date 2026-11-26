@@ -33,6 +33,7 @@ import 'package:workout_app/widgets/rep_stepper.dart';
 import 'package:workout_app/widgets/rest_view.dart';
 import 'package:workout_app/widgets/set_dots.dart';
 import 'package:workout_app/screens/library/library_screen.dart';
+import 'package:workout_app/screens/library/exercise_detail_screen.dart';
 
 import '../support/screen_harness.dart';
 
@@ -962,6 +963,17 @@ void main() {
             shellPath: '/library',
             shot: 'library-$tag');
         expect(find.text('Only what I can do'), findsOneWidget);
+        await done(t, db);
+      });
+
+      testWidgets('exercise page $tag', (t) async {
+        final db = await seededDb(t);
+        final id = (await t.runAsync(() => db.exerciseDao.getAllExercises()))!
+            .firstWhere((e) => e.name == 'Barbell Squat')
+            .id;
+        await pumpScreen(t, ExerciseDetailScreen(exerciseId: id),
+            db: db, size: Size(w, h), textScale: scale, shot: 'exercise-$tag');
+        expect(find.byKey(const ValueKey('start-practice')), findsOneWidget);
         await done(t, db);
       });
     }

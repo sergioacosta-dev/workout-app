@@ -7,6 +7,7 @@ import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/tools/tools_screen.dart';
 import 'screens/history/history_screen.dart';
+import 'screens/library/exercise_detail_screen.dart';
 import 'screens/library/library_screen.dart';
 import 'screens/stats/stats_screen.dart';
 import 'screens/generate/generate_screen.dart';
@@ -72,6 +73,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/summary/:sessionId',
         builder: (_, state) => SessionSummaryScreen(
           sessionId: int.parse(state.pathParameters['sessionId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/library/:id',
+        builder: (_, state) => ExerciseDetailScreen(
+          exerciseId: int.tryParse(state.pathParameters['id']!) ?? -1,
         ),
       ),
       ShellRoute(
