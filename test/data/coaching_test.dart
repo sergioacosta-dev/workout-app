@@ -3,6 +3,8 @@ import 'package:workout_app/data/coaching/cardio_coaching.dart';
 import 'package:workout_app/data/coaching/coaching_library.dart';
 import 'package:workout_app/data/coaching/core_coaching.dart';
 import 'package:workout_app/data/coaching/mobility_coaching.dart';
+import 'package:workout_app/data/coaching/strength_accessory_coaching.dart';
+import 'package:workout_app/data/coaching/stretch_upper_coaching.dart';
 import 'package:workout_app/data/coaching/strength_bodyweight_coaching.dart';
 import 'package:workout_app/data/coaching/strength_dumbbell_coaching.dart';
 import 'package:workout_app/data/coaching/strength_equipment_coaching.dart';
@@ -67,6 +69,8 @@ void main() {
       strengthBodyweightCoaching,
       strengthLowerCoaching,
       strengthSupportCoaching,
+      strengthAccessoryCoaching,
+      stretchUpperCoaching,
       strengthEquipmentCoaching,
       coreCoaching,
       mobilityCoaching,

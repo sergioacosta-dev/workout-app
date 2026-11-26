@@ -466,4 +466,30 @@ const coreCoaching = <String, Coaching>{
     ],
     oneSided: true,
   ),
+  'Back Extension': Coaching(
+    setup: [
+      'Lie face down with your legs straight.',
+      'Rest your hands under your chin or by your sides.',
+    ],
+    steps: [
+      'Lift your chest a few inches while your feet stay down.',
+      'Pause while looking at the floor.',
+      'Lower slowly.',
+    ],
+    breathing: 'Breathe out as you lift. Breathe in as you lower.',
+    cues: ['Small lift', 'Look down'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'You lift as high as you can.',
+        question: 'Did your lower back feel comfortable?',
+        fix: 'Lift only a few inches. Stop if it hurts.',
+      ),
+      CoachingMistake(
+        mistake: 'The neck cranes up.',
+        question: 'Did your eyes stay on the floor?',
+        fix: 'Keep your head in line with your back.',
+      ),
+    ],
+    startsWithLift: true,
+  ),
 };

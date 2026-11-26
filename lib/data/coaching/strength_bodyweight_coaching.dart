@@ -394,4 +394,30 @@ const strengthBodyweightCoaching = <String, Coaching>{
     ],
     timerOnly: true,
   ),
+  'Wall Angel': Coaching(
+    setup: [
+      'Stand with your upper back against a wall, feet a little forward and knees soft.',
+      'Bend your elbows beside your ribs with your arms toward the wall.',
+    ],
+    steps: [
+      'Slide your arms up the wall only as far as is comfortable.',
+      'Pause with your ribs down.',
+      'Slide them slowly back down.',
+    ],
+    breathing: 'Breathe out as you slide up. Breathe in as you slide down.',
+    cues: ['Ribs down', 'Shoulders relaxed'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'The lower back arches away from the wall.',
+        question: 'Did your ribs stay down?',
+        fix: 'Slide less high.',
+      ),
+      CoachingMistake(
+        mistake: 'The arms are forced against the wall.',
+        question: 'Did your shoulders feel comfortable?',
+        fix: 'Let your arms come off the wall a little. Stop if it hurts.',
+      ),
+    ],
+    startsWithLift: true,
+  ),
 };

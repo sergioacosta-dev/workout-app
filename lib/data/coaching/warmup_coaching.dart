@@ -185,4 +185,149 @@ const warmupCoaching = <String, Coaching>{
     ],
     oneSided: true,
   ),
+  'Shoulder Rolls': Coaching(
+    setup: ['Stand or sit tall.', 'Let your arms hang relaxed.'],
+    steps: [
+      'Lift your shoulders toward your ears.',
+      'Roll them back and down in a slow circle.',
+      'Reverse direction halfway through.',
+    ],
+    breathing: 'Breathe normally.',
+    cues: ['Slow circles', 'Arms relaxed'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'The head pokes forward.',
+        question: 'Did your head stay over your shoulders?',
+        fix: 'Draw your chin gently back.',
+      ),
+      CoachingMistake(
+        mistake: 'The circles are rushed.',
+        question: 'Did you move slowly and smoothly?',
+        fix: 'Take a full breath for each circle.',
+      ),
+    ],
+  ),
+  'Torso Rotations': Coaching(
+    setup: [
+      'Stand with your feet about shoulder-width apart, knees soft.',
+      'Clear space around your arms.',
+    ],
+    steps: [
+      'Turn your upper body gently to one side.',
+      'Swing back through the center to the other side.',
+      'Let your arms follow loosely.',
+    ],
+    breathing: 'Breathe in a steady rhythm.',
+    cues: ['Soft knees', 'Easy swing'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'The knees twist hard.',
+        question: 'Did your knees stay comfortable?',
+        fix: 'Let your back foot pivot and turn less far.',
+      ),
+      CoachingMistake(
+        mistake: 'You fling your arms for more range.',
+        question: 'Did the movement stay easy and controlled?',
+        fix: 'Slow down and make it smaller.',
+      ),
+    ],
+  ),
+  'Ankle Circles': Coaching(
+    setup: [
+      'Stand near a wall and hold it for balance.',
+      'Lift one foot just off the floor.',
+    ],
+    steps: [
+      'Draw slow circles with that ankle.',
+      'Make them as large as is comfortable.',
+      'Reverse direction halfway through.',
+    ],
+    breathing: 'Breathe normally.',
+    cues: ['Move the ankle only', 'Slow circles'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'The whole leg moves.',
+        question: 'Did the circle come from your ankle?',
+        fix: 'Keep your knee still.',
+      ),
+      CoachingMistake(
+        mistake: 'You wobble.',
+        question: 'Did you stay balanced?',
+        fix: 'Hold the wall more firmly, or sit down.',
+      ),
+    ],
+    oneSided: true,
+  ),
+  'Wrist Circles': Coaching(
+    setup: [
+      'Sit or stand tall.',
+      'Hold your hands in front of you with elbows bent.',
+    ],
+    steps: [
+      'Circle your wrists slowly.',
+      'Make the circles as large as is comfortable.',
+      'Reverse direction halfway through.',
+    ],
+    breathing: 'Breathe normally.',
+    cues: ['Slow circles', 'Loose hands'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'The arms do the circling.',
+        question: 'Did the movement come from your wrists?',
+        fix: 'Rest your elbows against your sides.',
+      ),
+      CoachingMistake(
+        mistake: 'The wrists click with pain.',
+        question: 'Did your wrists feel comfortable?',
+        fix: 'Make the circles smaller. Stop if it hurts.',
+      ),
+    ],
+  ),
+  'Walking Knee Hugs': Coaching(
+    setup: ['Clear a short walking path.', 'Stand tall.'],
+    steps: [
+      'Lift one knee and hug it gently toward your chest.',
+      'Stand tall for a moment, then step forward.',
+      'Repeat with the other leg.',
+    ],
+    breathing: 'Breathe in as you step. Breathe out as you hug.',
+    cues: ['Stand tall', 'Gentle hug'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'You round over to meet the knee.',
+        question: 'Did your chest stay tall?',
+        fix: 'Bring the knee only as high as you can while upright.',
+      ),
+      CoachingMistake(
+        mistake: 'You lose your balance.',
+        question: 'Did you stay steady?',
+        fix: 'Walk beside a wall, or stay in one spot.',
+      ),
+    ],
+  ),
+  'Scapular Push-Up': Coaching(
+    setup: [
+      'Start in a plank with straight arms and hands under your shoulders.',
+      'Drop to your knees if that is more comfortable.',
+    ],
+    steps: [
+      'Let your chest sink as your shoulder blades come together.',
+      'Push the floor away so they move apart.',
+      'Keep your elbows straight throughout.',
+    ],
+    breathing: 'Breathe in as you sink. Breathe out as you push.',
+    cues: ['Elbows straight', 'Small movement'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'The elbows bend.',
+        question: 'Did your arms stay straight?',
+        fix: 'Make the movement smaller.',
+      ),
+      CoachingMistake(
+        mistake: 'The hips sag.',
+        question: 'Did your body stay in a straight line?',
+        fix: 'Tighten your stomach, or do it from your knees.',
+      ),
+    ],
+  ),
 };

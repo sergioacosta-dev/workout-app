@@ -149,4 +149,12 @@ final List<ExercisesTableCompanion> coreExercises = [
     'Hold one dumbbell at your side. Bend sideways at the waist, then return to upright. Complete all reps, then switch sides.',
     role: 'core',
   ),
+  presetExercise(
+    'Back Extension',
+    'lower back,glutes',
+    'none',
+    'weightlifting',
+    'Lie face down with hands under your chin. Lift your chest a few inches, pause, and lower slowly.',
+    role: 'core',
+  ),
 ];

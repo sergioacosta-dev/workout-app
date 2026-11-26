@@ -9,10 +9,12 @@ const _tokenPattern = {
   'back': MovementPattern.pull,
   'biceps': MovementPattern.pull,
   'lats': MovementPattern.pull,
+  'forearms': MovementPattern.pull,
   'quads': MovementPattern.legs,
   'glutes': MovementPattern.legs,
   'hamstrings': MovementPattern.legs,
   'calves': MovementPattern.legs,
+  'adductors': MovementPattern.legs,
 };
 
 /// Pattern of an exercise, derived from its first (primary) muscle token.

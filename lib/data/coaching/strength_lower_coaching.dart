@@ -380,4 +380,85 @@ const strengthLowerCoaching = <String, Coaching>{
     ],
     oneSided: true,
   ),
+  'Single-Leg Calf Raise': Coaching(
+    setup: [
+      'Stand on one foot with the other tucked behind.',
+      'Rest a hand on a wall for balance.',
+    ],
+    steps: [
+      'Rise onto the ball of your foot.',
+      'Pause at the top.',
+      'Lower your heel slowly.',
+    ],
+    breathing: 'Breathe out as you rise. Breathe in as you lower.',
+    cues: ['Rise straight up', 'Lower slowly'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'The ankle rolls outward.',
+        question: 'Did your weight stay over your big and second toes?',
+        fix: 'Press through the ball of your big toe.',
+      ),
+      CoachingMistake(
+        mistake: 'You push hard off the wall.',
+        question: 'Did you use the wall only for balance?',
+        fix: 'Practice with both feet first.',
+      ),
+    ],
+    oneSided: true,
+    startsWithLift: true,
+  ),
+  'Side-Lying Inner Thigh Raise': Coaching(
+    setup: [
+      'Lie on your side with your bottom leg straight.',
+      'Bend the top leg and plant that foot on the floor in front of you.',
+    ],
+    steps: [
+      'Lift your straight bottom leg a few inches.',
+      'Pause.',
+      'Lower it slowly.',
+    ],
+    breathing: 'Breathe out as you lift. Breathe in as you lower.',
+    cues: ['Leg straight', 'Small lift'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'The body rolls backward.',
+        question: 'Did your hips stay stacked and facing forward?',
+        fix: 'Lift lower and rest your top hand on the floor.',
+      ),
+      CoachingMistake(
+        mistake: 'The leg is swung up.',
+        question: 'Did you lift and lower smoothly?',
+        fix: 'Slow down and lift less high.',
+      ),
+    ],
+    oneSided: true,
+    startsWithLift: true,
+  ),
+  'Side-Lying Leg Raise': Coaching(
+    setup: [
+      'Lie on your side with your legs straight and stacked.',
+      'Rest your head on your arm or a cushion.',
+    ],
+    steps: [
+      'Lift your top leg toward the ceiling, slightly behind your body line.',
+      'Pause without rolling back.',
+      'Lower it slowly.',
+    ],
+    breathing: 'Breathe out as you lift. Breathe in as you lower.',
+    cues: ['Hips stacked', 'Toes forward'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'The hips roll backward.',
+        question: 'Did your hips stay stacked?',
+        fix: 'Lift lower and keep your toes pointing forward.',
+      ),
+      CoachingMistake(
+        mistake: 'The leg drifts forward.',
+        question: 'Did your leg stay in line with or just behind your body?',
+        fix: 'Move your heel slightly back before you lift.',
+      ),
+    ],
+    oneSided: true,
+    startsWithLift: true,
+  ),
 };
