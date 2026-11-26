@@ -32,6 +32,7 @@ import 'package:workout_app/screens/workout/session_summary_screen.dart';
 import 'package:workout_app/widgets/rep_stepper.dart';
 import 'package:workout_app/widgets/rest_view.dart';
 import 'package:workout_app/widgets/set_dots.dart';
+import 'package:workout_app/screens/library/library_screen.dart';
 
 import '../support/screen_harness.dart';
 
@@ -939,6 +940,28 @@ void main() {
         expect(find.text('Retake starting level'), findsOneWidget);
         expect(t.takeException(), isNull);
         await shoot(t, 'assessment-retake-$tag');
+        await done(t, db);
+      });
+    }
+  });
+
+  group('Library', () {
+    final sizes = [
+      for (final (w, scale) in kScreenMatrix) (w, 800.0, scale),
+      ...kShortScreenMatrix,
+    ];
+    for (final (w, h, scale) in sizes) {
+      final tag = '${w.toInt()}x${h.toInt()}x$scale';
+      testWidgets('library tab $tag', (t) async {
+        final db = await seededDb(t);
+        await pumpScreen(t, const LibraryScreen(),
+            db: db,
+            size: Size(w, h),
+            textScale: scale,
+            shell: true,
+            shellPath: '/library',
+            shot: 'library-$tag');
+        expect(find.text('Only what I can do'), findsOneWidget);
         await done(t, db);
       });
     }
