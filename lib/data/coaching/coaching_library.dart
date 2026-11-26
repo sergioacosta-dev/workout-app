@@ -6,6 +6,7 @@ import 'strength_bodyweight_coaching.dart';
 import 'strength_dumbbell_coaching.dart';
 import 'strength_equipment_coaching.dart';
 import 'strength_lower_coaching.dart';
+import 'strength_support_coaching.dart';
 import 'warmup_coaching.dart';
 
 /// Form coaching keyed by exact preset name. Shipped with the app, so no
@@ -14,6 +15,7 @@ const Map<String, Coaching> kCoaching = {
   ...strengthDumbbellCoaching,
   ...strengthBodyweightCoaching,
   ...strengthLowerCoaching,
+  ...strengthSupportCoaching,
   ...strengthEquipmentCoaching,
   ...coreCoaching,
   ...mobilityCoaching,
