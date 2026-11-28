@@ -22,6 +22,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   String _why = 'General health';
   String _level = 'Beginner';
   OwnedEquipment _equipment = const OwnedEquipment();
+  // No longer read (equipment lives in places); saved back unchanged.
+  String _profileEquipment = '';
   String _style = 'Mixed';
   String _time = '30 min';
 
@@ -35,12 +37,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       _level = p.level;
       _style = p.stylePref;
       _time = p.timePref;
-      _equipment = OwnedEquipment.decode(p.equipment);
+      _profileEquipment = p.equipment;
     }
   }
 
-  // The last step (equipment) is not a single-choice question.
-  int get _stepCount => _questions.length + 1;
+  // First run ends with an equipment step (it fills "Home"); editing leaves
+  // equipment to the Places screen.
+  int get _stepCount => _questions.length + (widget.editing ? 0 : 1);
   bool get _isEquipmentStep => _step == _questions.length;
 
   final _questions = const [
@@ -101,14 +104,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _finish() async {
     final db = ref.read(databaseProvider);
-    await db.userProfileDao.saveProfile(
-      goal: _goal,
-      why: _why,
-      level: _level,
-      equipment: _equipment.encode(),
-      stylePref: _style,
-      timePref: _time,
-    );
+    try {
+      // Home first: once a profile exists the app leaves onboarding.
+      if (!widget.editing) await db.placeDao.saveHome(_equipment);
+      await db.userProfileDao.saveProfile(
+        goal: _goal,
+        why: _why,
+        level: _level,
+        equipment: widget.editing ? _profileEquipment : _equipment.encode(),
+        stylePref: _style,
+        timePref: _time,
+      );
+    } catch (e, st) {
+      debugPrint('Onboarding save failed: $e\n$st');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save. Please try again.')),
+      );
+      return;
+    }
     if (!mounted) return;
     widget.editing ? context.pop() : context.go('/');
   }
@@ -121,9 +135,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ? AppBar(
               title: const Text('Edit profile'),
               actions: [
-                if (!_isEquipmentStep)
                   TextButton(
-                    onPressed: () => setState(() => _step = _questions.length),
+                    onPressed: () => context.push('/places'),
                     child: const Text('Equipment'),
                   ),
               ],

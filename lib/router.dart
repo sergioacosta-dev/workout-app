@@ -9,6 +9,8 @@ import 'screens/tools/tools_screen.dart';
 import 'screens/history/history_screen.dart';
 import 'screens/library/exercise_detail_screen.dart';
 import 'screens/library/library_screen.dart';
+import 'screens/places/place_editor_screen.dart';
+import 'screens/places/places_screen.dart';
 import 'screens/library/practice_screen.dart';
 import 'screens/stats/stats_screen.dart';
 import 'screens/generate/generate_screen.dart';
@@ -61,6 +63,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile',
         builder: (_, __) => const OnboardingScreen(editing: true),
+      ),
+      GoRoute(path: '/places', builder: (_, _) => const PlacesScreen()),
+      GoRoute(
+        path: '/places/:id',
+        builder: (_, state) => PlaceEditorScreen(
+          placeId: int.tryParse(state.pathParameters['id']!) ?? -1,
+        ),
       ),
       GoRoute(path: '/generate', builder: (_, __) => const GenerateScreen()),
       GoRoute(
