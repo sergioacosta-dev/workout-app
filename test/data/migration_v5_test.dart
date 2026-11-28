@@ -1,6 +1,7 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart'
+    show MigrationStrategy, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:workout_app/data/database.dart';
@@ -61,6 +62,42 @@ Future<_Upgraded> _upgrade(String? equipment) async {
   return (db: db, custom: custom, assessment: assessment, session: session);
 }
 
+/// Dies right after the upgrade steps, before Drift finishes opening: what
+/// happens if the app is closed at that moment.
+class _ClosedAfterUpgrade extends AppDatabase {
+  _ClosedAfterUpgrade(super.e) : super.forTesting();
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: super.migration.onUpgrade,
+    beforeOpen: (_) async => throw StateError('closed'),
+  );
+}
+
+/// A v4 database file with a profile that owns a yoga mat.
+Future<File> _v4File() async {
+  final dir = Directory.systemTemp.createTempSync('v4_interrupted');
+  addTearDown(() => dir.deleteSync(recursive: true));
+  final file = File('${dir.path}/app.db');
+  final db = AppDatabase.forTesting(NativeDatabase(file));
+  await db.userProfileDao.saveProfile(
+    goal: 'Build muscle',
+    why: 'x',
+    level: 'Beginner',
+    equipment: '{"Yoga Mat":1}',
+    stylePref: 'mixed',
+    timePref: '30 min',
+  );
+  await downgradeToV4(db);
+  await db.close();
+  return file;
+}
+
+Future<void> _expectUpgraded(AppDatabase db) async {
+  final home = (await db.select(db.placesTable).get()).single;
+  expect(OwnedEquipment.decode(home.equipment).counts, {'Yoga Mat': 1});
+}
+
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
@@ -108,5 +145,37 @@ void main() {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
     expect(await db.select(db.placesTable).get(), isEmpty);
+  });
+
+  test('a failed upgrade changes nothing and the next launch succeeds',
+      () async {
+    final file = await _v4File();
+    // Hide the profile table so the last step fails, after the schema changes.
+    var db = AppDatabase.forTesting(
+      NativeDatabase(file, setup: (raw) {
+        raw.execute('ALTER TABLE user_profile RENAME TO profile_hidden');
+      }),
+    );
+    await expectLater(db.select(db.placesTable).get(), throwsA(anything));
+    await db.close();
+
+    db = AppDatabase.forTesting(
+      NativeDatabase(file, setup: (raw) {
+        raw.execute('ALTER TABLE profile_hidden RENAME TO user_profile');
+      }),
+    );
+    addTearDown(db.close);
+    await _expectUpgraded(db);
+  });
+
+  test('closing right after the upgrade steps still opens next time', () async {
+    final file = await _v4File();
+    var db = _ClosedAfterUpgrade(NativeDatabase(file));
+    await expectLater(db.select(db.placesTable).get(), throwsA(anything));
+    await db.close();
+
+    final reopened = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(reopened.close);
+    await _expectUpgraded(reopened);
   });
 }

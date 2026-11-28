@@ -59,43 +59,47 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onUpgrade: (m, from, to) async {
-          if (from < 4) {
-            await m.createTable(assessmentsTable);
-          }
-          if (from < 3) {
-            await m.addColumn(exercisesTable, exercisesTable.role);
-            await m.addColumn(exercisesTable, exercisesTable.tier);
-            await m.addColumn(exercisesTable, exercisesTable.progressesTo);
-          }
-          if (from < 2) {
-            await m.createTable(equipmentTable);
-            await m.addColumn(exercisesTable, exercisesTable.requiredQty);
-            // seedExercises only runs on a fresh DB, so upgraded installs
-            // need the bilateral dumbbell backfill here.
-            for (final name in const [
-              'Dumbbell Bench Press',
-              'Overhead Dumbbell Press',
-              'Dumbbell Curl',
-              'Romanian Deadlift',
-            ]) {
-              await customStatement(
-                'UPDATE exercises SET required_qty = 2 WHERE name = ?',
-                [name],
-              );
-            }
-          }
-          // Last: it links routines, which the older steps may still reshape.
-          if (from < 5) {
-            await m.createTable(placesTable);
-            await m.addColumn(routinesTable, routinesTable.placeId);
-            await _createHomeFromProfile();
-          }
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-      );
+    // All or nothing: Drift neither wraps this in a transaction nor records
+    // the version until later, and re-running addColumn on a half-upgraded
+    // database throws on every launch.
+    onUpgrade: (m, from, to) => transaction(() async {
+      if (from < 4) {
+        await m.createTable(assessmentsTable);
+      }
+      if (from < 3) {
+        await m.addColumn(exercisesTable, exercisesTable.role);
+        await m.addColumn(exercisesTable, exercisesTable.tier);
+        await m.addColumn(exercisesTable, exercisesTable.progressesTo);
+      }
+      if (from < 2) {
+        await m.createTable(equipmentTable);
+        await m.addColumn(exercisesTable, exercisesTable.requiredQty);
+        // seedExercises only runs on a fresh DB, so upgraded installs
+        // need the bilateral dumbbell backfill here.
+        for (final name in const [
+          'Dumbbell Bench Press',
+          'Overhead Dumbbell Press',
+          'Dumbbell Curl',
+          'Romanian Deadlift',
+        ]) {
+          await customStatement(
+            'UPDATE exercises SET required_qty = 2 WHERE name = ?',
+            [name],
+          );
+        }
+      }
+      // Last: it links routines, which the older steps may still reshape.
+      if (from < 5) {
+        await m.createTable(placesTable);
+        await m.addColumn(routinesTable, routinesTable.placeId);
+        await _createHomeFromProfile();
+      }
+      await customStatement('PRAGMA user_version = $to');
+    }),
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 
   /// The single equipment list becomes the place "Home", and every saved
   /// workout (assessments are bodyweight) is linked to it.
