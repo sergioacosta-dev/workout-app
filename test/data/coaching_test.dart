@@ -106,6 +106,26 @@ void main() {
     expect(presetNames.difference(kCoaching.keys.toSet()), isEmpty);
   });
 
+  // Wherever the app asks for a rep count, it must say what one rep is.
+  test('every rep-counted preset says what one rep is', () {
+    final missing = [
+      for (final e in [...strengthExercises, ...coreExercises])
+        if (!(e.isHold.present && e.isHold.value) &&
+            kCoaching[e.name.value]?.repLine == null)
+          e.name.value,
+    ];
+    expect(missing, isEmpty);
+  });
+
+  test('alternating moves count each side as one rep', () {
+    for (final name in ['Plank Shoulder Tap', 'Reverse Lunge', 'Bird Dog']) {
+      expect(kCoaching[name]!.repLine, contains('Each side counts'),
+          reason: name);
+    }
+    expect(kCoaching['Dumbbell Row']!.repLine,
+        endsWith('Do the target on each side, and log the reps for one side.'));
+  });
+
   test('safety-relevant preset text agrees with the coaching', () {
     String text(String name) => [
       ...cardioExercises,

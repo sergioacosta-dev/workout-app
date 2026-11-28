@@ -127,6 +127,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
   }
 
   List<Widget> _coachingSections(Coaching c) => [
+    if (c.repLine != null) _Section('What counts as a rep', [Text(c.repLine!)]),
     _Section('Setup', [for (final line in c.setup) Text('• $line')]),
     _Section('Movement steps', [
       for (var i = 0; i < c.steps.length; i++) Text('${i + 1}. ${c.steps[i]}'),

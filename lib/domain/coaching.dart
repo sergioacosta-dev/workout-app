@@ -23,7 +23,16 @@ class Coaching {
     this.oneSided = false,
     this.startsWithLift = false,
     this.timerOnly = false,
+    this.rep,
   });
+
+  /// What counts as one rep; set on every move the app counts in reps.
+  final String? rep;
+
+  /// The rep definition as shown to the user, or null when there is none.
+  String? get repLine => rep == null
+      ? null
+      : '1 rep = $rep${oneSided ? ' Do the target on each side, and log the reps for one side.' : ''}';
 
   final List<String> setup;
   final List<String> steps;

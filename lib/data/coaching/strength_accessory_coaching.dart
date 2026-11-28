@@ -2,6 +2,7 @@ import '../../domain/coaching.dart';
 
 const strengthAccessoryCoaching = <String, Coaching>{
   'Dumbbell Hammer Curl': Coaching(
+    rep: 'curl up and lower back down.',
     setup: [
       'Stand tall with a dumbbell in each hand, arms straight.',
       'Turn your palms to face each other, elbows by your sides.',
@@ -28,6 +29,7 @@ const strengthAccessoryCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Dumbbell Reverse Fly': Coaching(
+    rep: 'raise your arms and lower them.',
     setup: [
       'Hold a light dumbbell in each hand and soften your knees.',
       'Hinge forward with a flat back and let your arms hang with elbows slightly bent.',
@@ -59,6 +61,7 @@ const strengthAccessoryCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Dumbbell Shrug': Coaching(
+    rep: 'shrug up and lower your shoulders.',
     setup: [
       'Stand tall with a dumbbell in each hand at your sides.',
       'Relax your shoulders and keep your arms straight.',
@@ -85,6 +88,7 @@ const strengthAccessoryCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Dumbbell Floor Fly': Coaching(
+    rep: 'open your arms out and bring them back together.',
     setup: [
       'Lie on the floor with your knees bent and feet flat.',
       'Hold a light dumbbell in each hand above your chest, palms facing, elbows slightly bent.',
@@ -115,6 +119,7 @@ const strengthAccessoryCoaching = <String, Coaching>{
     ],
   ),
   'Dumbbell Triceps Kickback': Coaching(
+    rep: 'straighten your elbow, then bend it back.',
     setup: [
       'Rest one hand on a bench, chair or your thigh and hinge forward with a flat back.',
       'Hold a dumbbell with your upper arm by your side and elbow bent.',
@@ -142,6 +147,7 @@ const strengthAccessoryCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Dumbbell Thruster': Coaching(
+    rep: 'squat, stand, press overhead, and return the weight to the start.',
     setup: [
       'Practice a goblet squat and an overhead press first.',
       'Stand with feet shoulder-width apart, a dumbbell at each shoulder.',
@@ -174,6 +180,7 @@ const strengthAccessoryCoaching = <String, Coaching>{
     ],
   ),
   'Dumbbell Calf Raise': Coaching(
+    rep: 'rise onto your toes and lower your heels.',
     setup: [
       'Stand tall with a dumbbell in each hand, feet hip-width apart.',
       'Stand where you have clear, level floor.',
@@ -200,6 +207,7 @@ const strengthAccessoryCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Dumbbell Sumo Deadlift': Coaching(
+    rep: 'stand up with the weight and lower it back down.',
     setup: [
       'Set one dumbbell upright between your feet, with feet wide and toes turned out.',
       'Hinge and bend your knees to grip the top end with both hands, back flat.',
@@ -257,6 +265,7 @@ const strengthAccessoryCoaching = <String, Coaching>{
     ],
   ),
   'Dumbbell Pullover': Coaching(
+    rep: 'reach the weight back overhead and bring it back.',
     setup: [
       'Lie on the floor with your knees bent and feet flat.',
       'Hold one light dumbbell securely with both hands above your chest, elbows slightly bent.',
@@ -287,6 +296,7 @@ const strengthAccessoryCoaching = <String, Coaching>{
     ],
   ),
   'Dumbbell Wrist Curl': Coaching(
+    rep: 'curl up and lower back down.',
     setup: [
       'Sit and rest your forearm on your thigh, palm up.',
       'Let your hand hang past your knee, holding a light dumbbell, wrist lowered.',

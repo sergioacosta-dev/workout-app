@@ -2,6 +2,7 @@ import '../../domain/coaching.dart';
 
 const strengthEquipmentCoaching = <String, Coaching>{
   'Barbell Squat': Coaching(
+    rep: 'squat down and stand back up.',
     setup: [
       'In a rack, rest the bar on your upper back, not on your neck.',
       'Set the safety bars just below your lowest squat position.',
@@ -36,6 +37,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
     ],
   ),
   'Barbell Deadlift': Coaching(
+    rep: 'stand up with the weight and lower it back down.',
     setup: [
       'Stand with your feet hip-width apart and the bar over the middle of your feet.',
       'Hinge down and grip the bar just outside your legs.',
@@ -70,6 +72,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Barbell Bent-Over Row': Coaching(
+    rep: 'pull the weight in and lower it.',
     setup: [
       'Hold the bar with your hands just wider than your legs.',
       'Soften your knees and hinge forward with a flat back.',
@@ -102,6 +105,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Barbell Overhead Press': Coaching(
+    rep: 'press the weight up and lower it.',
     setup: [
       'Start with the bar in a rack at upper-chest height.',
       'Grip it just wider than your shoulders and hold it at your collarbones.',
@@ -135,6 +139,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Kettlebell Swing': Coaching(
+    rep: 'swing the bell up and back between your legs.',
     setup: [
       'Stand with feet wider than your hips and the bell a little ahead of you.',
       'Hinge with a flat back and grip the handle with both hands.',
@@ -168,6 +173,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
     timerOnly: true,
   ),
   'Kettlebell Deadlift': Coaching(
+    rep: 'stand up with the weight and lower it back down.',
     setup: [
       'Place the bell between your feet, level with your ankles.',
       'Hinge down with a flat back and grip the handle with both hands.',
@@ -194,6 +200,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Kettlebell Press': Coaching(
+    rep: 'press the weight up and lower it.',
     setup: [
       'Hold the bell at your shoulder with the weight resting on the back of your forearm.',
       'Stand with feet hip-width apart and wrist straight.',
@@ -221,6 +228,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Kettlebell Row': Coaching(
+    rep: 'pull the weight in and lower it.',
     setup: [
       'Rest one hand on a bench, chair or your thigh.',
       'Hinge forward with a flat back and let the bell hang below your shoulder.',
@@ -248,6 +256,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Band Row': Coaching(
+    rep: 'pull the handles in and return.',
     setup: [
       'Fix the band to a solid anchor at about stomach height and check it will not slip.',
       'Stand or sit facing it with arms straight and light tension.',
@@ -274,6 +283,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Band Pull-Apart': Coaching(
+    rep: 'pull your hands apart and return.',
     setup: [
       'Check the band for tears.',
       'Hold it in front of your chest with straight arms and light tension.',
@@ -300,6 +310,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Band Chest Press': Coaching(
+    rep: 'press the handles forward and bring them back.',
     setup: [
       'Fix the band behind you to a solid anchor at about chest height and check it will not slip.',
       'Hold the handles beside your chest. Stagger your feet for balance.',
@@ -326,6 +337,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Band Face Pull': Coaching(
+    rep: 'pull the handles in and return.',
     setup: [
       'Fix the band to a solid anchor at about face height and check it will not slip.',
       'Hold it with straight arms and light tension.',
@@ -352,6 +364,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Band Curl': Coaching(
+    rep: 'curl up and lower back down.',
     setup: [
       'Stand securely on the middle of the band with both feet.',
       'Hold the handles with arms straight and palms forward.',
@@ -378,6 +391,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Medicine Ball Squat to Press': Coaching(
+    rep: 'squat, stand, press overhead, and return the weight to the start.',
     setup: [
       'Stand with feet shoulder-width apart and clear space overhead.',
       'Hold the ball at your chest with both hands.',

@@ -152,6 +152,48 @@ void main() {
     await _tearDown(t);
   });
 
+  testWidgets('a timed move that is not a hold shows its time and logs it',
+      (t) async {
+    final rid = await _setUpDb(t, [('High Knees', 2, null, 25)]);
+    await _pumpScreen(t, rid);
+
+    expect(find.text('Go for 25s'), findsOneWidget);
+    expect(find.byType(RepStepper), findsNothing);
+    expect(find.textContaining('1 rep ='), findsNothing);
+    await _tapText(t, 'Done set 1');
+    expect(find.textContaining('Aim for'), findsNothing);
+    final set = (await t.runAsync(() => db.select(db.sessionSetsTable).get()))!
+        .single;
+    expect(set.reps, isNull);
+    expect(set.holdSec, 25);
+    await _tearDown(t);
+  });
+
+  testWidgets('a timed move shows last time in seconds', (t) async {
+    final rid = await _setUpDb(t, [('High Knees', 2, null, 25)]);
+    await t.runAsync(() async {
+      final sid = await db.sessionDao.startSession(rid);
+      await db.sessionDao.logSet(
+          sessionId: sid,
+          exerciseId: await _exId('High Knees'),
+          setNumber: 1,
+          holdSec: 20);
+      await db.sessionDao.completeSession(sid);
+    });
+    await _pumpScreen(t, rid);
+    expect(find.text('20s'), findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('a rep move says what one rep is, per side when one-sided',
+      (t) async {
+    final rid = await _setUpDb(t, [('Split Squat', 1, 10, null)]);
+    await _pumpScreen(t, rid);
+    expect(find.textContaining('1 rep ='), findsOneWidget);
+    expect(find.textContaining('Do the target on each side'), findsOneWidget);
+    await _tearDown(t);
+  });
+
   testWidgets('hides the last-time card with no history', (t) async {
     final rid = await _setUpDb(t, squatThenPlank);
     await _pumpScreen(t, rid);

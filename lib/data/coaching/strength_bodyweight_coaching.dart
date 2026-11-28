@@ -2,6 +2,7 @@ import '../../domain/coaching.dart';
 
 const strengthBodyweightCoaching = <String, Coaching>{
   'Push-Up': Coaching(
+    rep: 'lower and push back up.',
     setup: [
       'Place your hands on the floor a little wider than your shoulders.',
       'Step your feet back so your body is straight from head to heels.',
@@ -66,6 +67,7 @@ const strengthBodyweightCoaching = <String, Coaching>{
     ],
   ),
   'Diamond Push-Up': Coaching(
+    rep: 'lower and push back up.',
     setup: [
       'Place your hands under your chest with thumbs and index fingers close.',
       'Step back so your body is straight from head to heels.',
@@ -97,6 +99,7 @@ const strengthBodyweightCoaching = <String, Coaching>{
     ],
   ),
   'Archer Push-Up': Coaching(
+    rep: 'lower toward one hand and push back to the center. Each side counts as 1 rep.',
     setup: [
       'Set your hands much wider than your shoulders, fingers turned slightly out.',
       'Step back so your body is straight.',
@@ -122,6 +125,7 @@ const strengthBodyweightCoaching = <String, Coaching>{
     ],
   ),
   'Superman': Coaching(
+    rep: 'lift your arms and legs and lower them.',
     setup: [
       'Lie face down with your arms stretched ahead and legs straight.',
       'Rest your forehead just above the floor.',
@@ -148,6 +152,7 @@ const strengthBodyweightCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Wall Push-Up': Coaching(
+    rep: 'lower toward the wall and push back.',
     setup: [
       'Stand about an arm\'s length from a solid wall.',
       'Place your hands on it at chest height, a little wider than your shoulders.',
@@ -178,6 +183,7 @@ const strengthBodyweightCoaching = <String, Coaching>{
     ],
   ),
   'Knee Push-Up': Coaching(
+    rep: 'lower and push back up.',
     setup: [
       'Kneel and place your hands a little wider than your shoulders.',
       'Walk your hands forward until you are straight from knees to head.',
@@ -203,6 +209,7 @@ const strengthBodyweightCoaching = <String, Coaching>{
     ],
   ),
   'Pike Push-Up': Coaching(
+    rep: 'lower your head toward the floor and press back up.',
     setup: [
       'Place your hands and feet on the floor with your hips high in an upside-down V.',
       'Set your hands about shoulder-width apart.',
@@ -233,6 +240,7 @@ const strengthBodyweightCoaching = <String, Coaching>{
     ],
   ),
   'Prone Y Raise': Coaching(
+    rep: 'raise your arms and lower them.',
     setup: [
       'Lie face down with your arms overhead in a Y shape.',
       'Rest your forehead just above the floor.',
@@ -260,6 +268,7 @@ const strengthBodyweightCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Prone T Raise': Coaching(
+    rep: 'raise your arms and lower them.',
     setup: [
       'Lie face down with your arms straight out to the sides in a T.',
       'Rest your forehead just above the floor.',
@@ -286,6 +295,7 @@ const strengthBodyweightCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Reverse Snow Angel': Coaching(
+    rep: 'sweep your arms overhead and back to your sides.',
     setup: [
       'Lie face down with your forehead just above the floor.',
       'Hover your arms by your sides, palms down.',
@@ -313,6 +323,7 @@ const strengthBodyweightCoaching = <String, Coaching>{
     timerOnly: true,
   ),
   'Swimmer': Coaching(
+    rep: 'one lift of an arm and the opposite leg. Each side counts as 1 rep.',
     setup: [
       'Lie face down with your arms stretched ahead and legs straight.',
       'Lift your arms, chest and legs just off the floor.',
@@ -369,6 +380,7 @@ const strengthBodyweightCoaching = <String, Coaching>{
     ],
   ),
   'Prone Y-T-W Raise': Coaching(
+    rep: 'one Y, one T and one W lift together.',
     setup: [
       'Lie face down with your forehead just above the floor.',
       'Reach your arms overhead in a Y.',
@@ -395,6 +407,7 @@ const strengthBodyweightCoaching = <String, Coaching>{
     timerOnly: true,
   ),
   'Wall Angel': Coaching(
+    rep: 'slide your arms up the wall and back down.',
     setup: [
       'Stand with your upper back against a wall, feet a little forward and knees soft.',
       'Bend your elbows beside your ribs with your arms toward the wall.',

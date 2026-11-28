@@ -2,6 +2,7 @@ import '../../domain/coaching.dart';
 
 const strengthDumbbellCoaching = <String, Coaching>{
   'Dumbbell Bench Press': Coaching(
+    rep: 'press the weight up and lower it.',
     setup: [
       'Lie on a flat bench with your feet flat on the floor.',
       'Hold a dumbbell in each hand just outside your chest, wrists straight.',
@@ -36,6 +37,7 @@ const strengthDumbbellCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Dumbbell Row': Coaching(
+    rep: 'pull the weight in and lower it.',
     setup: [
       'Put one hand on a bench, chair or your thigh for support.',
       'Hinge at your hips until your chest faces the floor, back flat.',
@@ -71,6 +73,7 @@ const strengthDumbbellCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Overhead Dumbbell Press': Coaching(
+    rep: 'press the weight up and lower it.',
     setup: [
       'Stand with your feet hip-width apart.',
       'Hold the dumbbells at shoulder height with your wrists straight.',
@@ -103,6 +106,7 @@ const strengthDumbbellCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Dumbbell Curl': Coaching(
+    rep: 'curl up and lower back down.',
     setup: [
       'Stand tall with a dumbbell in each hand, arms straight.',
       'Turn your palms forward and keep your elbows by your sides.',
@@ -134,6 +138,7 @@ const strengthDumbbellCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Romanian Deadlift': Coaching(
+    rep: 'hinge forward and stand back up.',
     setup: [
       'Stand tall with the dumbbells in front of your thighs.',
       'Soften your knees and pull your shoulders back.',
@@ -164,6 +169,7 @@ const strengthDumbbellCoaching = <String, Coaching>{
     ],
   ),
   'Goblet Squat': Coaching(
+    rep: 'squat down and stand back up.',
     setup: [
       'Hold one end of a dumbbell upright against your chest with both hands.',
       'Stand with your feet about shoulder-width apart, toes slightly out.',
@@ -194,6 +200,7 @@ const strengthDumbbellCoaching = <String, Coaching>{
     ],
   ),
   'Dumbbell Lateral Raise': Coaching(
+    rep: 'raise your arms and lower them.',
     setup: [
       'Stand tall with a light dumbbell in each hand by your sides.',
       'Bend your elbows slightly and relax your shoulders.',
@@ -225,6 +232,7 @@ const strengthDumbbellCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Dumbbell Overhead Triceps Extension': Coaching(
+    rep: 'bend your elbows to lower the weight, then straighten them.',
     setup: [
       'Sit or stand tall and hold one dumbbell with both hands.',
       'Press it overhead with your arms straight and ribs down.',
@@ -256,6 +264,7 @@ const strengthDumbbellCoaching = <String, Coaching>{
     ],
   ),
   'Single-Arm Overhead Press': Coaching(
+    rep: 'press the weight up and lower it.',
     setup: [
       'Stand with your feet hip-width apart.',
       'Hold one dumbbell at shoulder height with your wrist straight.',
@@ -283,6 +292,7 @@ const strengthDumbbellCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'One-Arm Dumbbell Curl': Coaching(
+    rep: 'curl up and lower back down.',
     setup: [
       'Stand tall with one dumbbell at your side, arm straight.',
       'Turn your palm forward and keep your elbow by your ribs.',
@@ -310,6 +320,7 @@ const strengthDumbbellCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Single-Arm Floor Press': Coaching(
+    rep: 'press the weight up and lower it.',
     setup: [
       'Lie on your back with your knees bent and feet flat.',
       'Hold one dumbbell with your upper arm resting on the floor and wrist straight.',
@@ -337,6 +348,7 @@ const strengthDumbbellCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Dumbbell Single-Leg Deadlift': Coaching(
+    rep: 'hinge forward and stand back up.',
     setup: [
       'Stand on one leg with that knee slightly bent.',
       'Hold one dumbbell in the opposite hand, and stand near a wall for balance.',
@@ -368,6 +380,7 @@ const strengthDumbbellCoaching = <String, Coaching>{
     oneSided: true,
   ),
   'Goblet Reverse Lunge': Coaching(
+    rep: 'step back, lower, and return to standing. Each side counts as 1 rep.',
     setup: [
       'Hold one dumbbell against your chest with both hands.',
       'Stand tall with your feet hip-width apart and clear space behind you.',

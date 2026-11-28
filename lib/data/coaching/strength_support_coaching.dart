@@ -2,6 +2,7 @@ import '../../domain/coaching.dart';
 
 const strengthSupportCoaching = <String, Coaching>{
   'Tricep Dip': Coaching(
+    rep: 'lower and press back up.',
     setup: [
       'Use a sturdy chair without wheels, braced against a wall.',
       'Grip the front edge, move your hips just off the seat and keep your knees bent.',
@@ -32,6 +33,7 @@ const strengthSupportCoaching = <String, Coaching>{
     ],
   ),
   'Incline Push-Up': Coaching(
+    rep: 'lower and push back up.',
     setup: [
       'Use a bench that will not slide or tip.',
       'Place your hands on its edge and step back into a straight line.',
@@ -57,6 +59,7 @@ const strengthSupportCoaching = <String, Coaching>{
     ],
   ),
   'Bench Step-Up': Coaching(
+    rep: 'step up and back down, leading with one leg. Each side counts as 1 rep.',
     setup: [
       'Use a stable bench that is strong enough to stand on and will not tip.',
       'Place your whole front foot on it.',
@@ -88,6 +91,7 @@ const strengthSupportCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Bench Dip': Coaching(
+    rep: 'lower and press back up.',
     setup: [
       'Use a bench that will not slide or tip.',
       'Grip its edge behind you, move your hips just off it and keep your knees bent.',
@@ -113,6 +117,7 @@ const strengthSupportCoaching = <String, Coaching>{
     ],
   ),
   'Pull-Up': Coaching(
+    rep: 'pull yourself up and lower back down.',
     setup: [
       'Check that the bar is secure.',
       'Grip it a bit wider than your shoulders with palms facing away.',
@@ -146,6 +151,7 @@ const strengthSupportCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Chin-Up': Coaching(
+    rep: 'pull yourself up and lower back down.',
     setup: [
       'Check that the bar is secure.',
       'Grip it about shoulder-width apart with palms facing you.',
@@ -209,6 +215,7 @@ const strengthSupportCoaching = <String, Coaching>{
     ],
   ),
   'Decline Push-Up': Coaching(
+    rep: 'lower and push back up.',
     setup: [
       'Use a sturdy chair without wheels, braced against a wall.',
       'With hands on the floor, place your feet carefully on the seat.',
@@ -234,6 +241,7 @@ const strengthSupportCoaching = <String, Coaching>{
     ],
   ),
   'Doorframe Row': Coaching(
+    rep: 'pull your chest to the frame and lower back.',
     setup: [
       'Check the doorframe and trim are solid and your fingers have a secure grip. Keep the door fixed open and out of the way.',
       'Stand close with your feet near the frame and lean back with straight arms.',
@@ -260,6 +268,7 @@ const strengthSupportCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Inverted Row': Coaching(
+    rep: 'pull yourself up and lower back down.',
     setup: [
       'Use only a heavy, sturdy table that cannot tip or slide with your weight. Test it gently, and skip this move if unsure.',
       'Lie under it and grip the edge, keeping your knees bent to make it easier.',
@@ -286,6 +295,7 @@ const strengthSupportCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Negative Pull-Up': Coaching(
+    rep: 'one slow lowering. Climbing back up does not count.',
     setup: [
       'Check that the bar is secure and put a stable step below it.',
       'Grip the bar and use the step to bring your chin over it.',
@@ -318,6 +328,7 @@ const strengthSupportCoaching = <String, Coaching>{
     timerOnly: true,
   ),
   'Bulgarian Split Squat': Coaching(
+    rep: 'lower your back knee and rise.',
     setup: [
       'Brace a sturdy chair without wheels against a wall.',
       'Stand a long step in front of it and rest the top of your back foot on the seat. Hold a support if needed.',

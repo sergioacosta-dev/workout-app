@@ -31,6 +31,17 @@ String? onboardingRedirect({
   return null;
 }
 
+Widget assessmentRatingRoute(GoRouterState state) {
+  final sessionId = int.parse(state.pathParameters['sessionId']!);
+  return AssessmentRatingScreen(
+    // go_router keys a page by the route pattern, so without this the next
+    // level's rating reuses the previous one's State and is never asked.
+    key: ValueKey(sessionId),
+    sessionId: sessionId,
+    level: int.tryParse(state.uri.queryParameters['level'] ?? '') ?? 1,
+  );
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
   final notifier = _OnboardingNotifier(ref);
   ref.onDispose(notifier.dispose);
@@ -65,10 +76,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/assessment/rate/:sessionId',
-        builder: (_, state) => AssessmentRatingScreen(
-          sessionId: int.parse(state.pathParameters['sessionId']!),
-          level: int.tryParse(state.uri.queryParameters['level'] ?? '') ?? 1,
-        ),
+        builder: (_, state) => assessmentRatingRoute(state),
       ),
       GoRoute(
         path: '/summary/:sessionId',

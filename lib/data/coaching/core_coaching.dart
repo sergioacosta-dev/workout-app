@@ -2,6 +2,7 @@ import '../../domain/coaching.dart';
 
 const coreCoaching = <String, Coaching>{
   'Crunch': Coaching(
+    rep: 'curl up and lower back down.',
     setup: [
       'Lie on your back with your knees bent and feet flat.',
       'Rest your fingertips beside your head or cross your arms on your chest.',
@@ -64,6 +65,7 @@ const coreCoaching = <String, Coaching>{
     ],
   ),
   'Mountain Climber': Coaching(
+    rep: 'one knee drive toward your chest. Each side counts as 1 rep.',
     setup: [
       'Start in a push-up position with your hands under your shoulders.',
       'Make your body straight from head to heels.',
@@ -90,6 +92,7 @@ const coreCoaching = <String, Coaching>{
     timerOnly: true,
   ),
   'Dead Bug': Coaching(
+    rep: 'lower one arm and the opposite leg, then return. Each side counts as 1 rep.',
     setup: [
       'Lie on your back with arms pointing up.',
       'Raise your knees over your hips, bent at about 90 degrees, and flatten your lower back.',
@@ -115,6 +118,7 @@ const coreCoaching = <String, Coaching>{
     ],
   ),
   'Bicycle Crunch': Coaching(
+    rep: 'one shoulder turn toward the opposite knee. Each side counts as 1 rep.',
     setup: [
       'Lie on your back with knees bent and raised.',
       'Rest your fingertips beside your head.',
@@ -146,6 +150,7 @@ const coreCoaching = <String, Coaching>{
     timerOnly: true,
   ),
   'Bird Dog': Coaching(
+    rep: 'reach one arm and the opposite leg out, then return. Each side counts as 1 rep.',
     setup: [
       'Kneel on all fours with hands under shoulders and knees under hips.',
       'Keep your back flat.',
@@ -172,6 +177,7 @@ const coreCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Flutter Kicks': Coaching(
+    rep: 'one leg kicking up. Each side counts as 1 rep.',
     setup: [
       'Lie on your back with your legs straight.',
       'Rest your arms by your sides and press your lower back down.',
@@ -229,6 +235,7 @@ const coreCoaching = <String, Coaching>{
     oneSided: true,
   ),
   'Reverse Crunch': Coaching(
+    rep: 'curl up and lower back down.',
     setup: [
       'Lie on your back with arms by your sides.',
       'Bend your knees and raise them over your hips.',
@@ -285,6 +292,7 @@ const coreCoaching = <String, Coaching>{
     ],
   ),
   'Leg Raise': Coaching(
+    rep: 'raise your legs and lower them.',
     setup: [
       'Lie on your back with legs straight.',
       'Rest your arms by your sides and press your lower back down.',
@@ -311,6 +319,7 @@ const coreCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Plank Shoulder Tap': Coaching(
+    rep: 'one tap on one shoulder. Each side counts as 1 rep.',
     setup: [
       'Start in a high plank with hands under your shoulders.',
       'Set your feet wider than your hips.',
@@ -337,6 +346,7 @@ const coreCoaching = <String, Coaching>{
     timerOnly: true,
   ),
   'Plank to Push-Up': Coaching(
+    rep: 'go up to a high plank and back down to your forearms.',
     setup: [
       'Start in a forearm plank with your feet about hip-width apart.',
       'Make your body straight.',
@@ -363,6 +373,7 @@ const coreCoaching = <String, Coaching>{
     timerOnly: true,
   ),
   'Russian Twist': Coaching(
+    rep: 'one turn to one side. Each side counts as 1 rep.',
     setup: [
       'Sit with knees bent and lean back with a straight back.',
       'Hold the ball at your chest. Lift your feet only if you can stay steady.',
@@ -389,6 +400,7 @@ const coreCoaching = <String, Coaching>{
     timerOnly: true,
   ),
   'Medicine Ball Wood Chop': Coaching(
+    rep: 'bring the ball down across your body and back up.',
     setup: [
       'Stand with feet wider than your hips and clear space around you.',
       'Hold the ball high beside one shoulder.',
@@ -415,6 +427,7 @@ const coreCoaching = <String, Coaching>{
     oneSided: true,
   ),
   'Hanging Knee Raise': Coaching(
+    rep: 'bring your knees up and lower them.',
     setup: [
       'Check that the bar is secure.',
       'Hang with straight arms and shoulders drawn slightly down, using a step to get on.',
@@ -441,6 +454,7 @@ const coreCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Dumbbell Side Bend': Coaching(
+    rep: 'bend to the side and return upright.',
     setup: [
       'Stand tall with one dumbbell at your side.',
       'Rest your other hand on your hip.',
@@ -467,6 +481,7 @@ const coreCoaching = <String, Coaching>{
     oneSided: true,
   ),
   'Back Extension': Coaching(
+    rep: 'lift your chest and lower it.',
     setup: [
       'Lie face down with your legs straight.',
       'Rest your hands under your chin or by your sides.',

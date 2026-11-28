@@ -2,6 +2,7 @@ import '../../domain/coaching.dart';
 
 const strengthLowerCoaching = <String, Coaching>{
   'Bodyweight Squat': Coaching(
+    rep: 'squat down and stand back up.',
     setup: [
       'Stand with your feet about shoulder-width apart, toes slightly out.',
       'Hold your arms in front of you for balance.',
@@ -32,6 +33,7 @@ const strengthLowerCoaching = <String, Coaching>{
     ],
   ),
   'Lunge': Coaching(
+    rep: 'step forward, lower, and push back to standing. Each side counts as 1 rep.',
     setup: [
       'Stand tall with your feet hip-width apart.',
       'Make sure the floor ahead is clear.',
@@ -62,6 +64,7 @@ const strengthLowerCoaching = <String, Coaching>{
     ],
   ),
   'Glute Bridge': Coaching(
+    rep: 'lift your hips and lower them.',
     setup: [
       'Lie on your back with your knees bent and feet flat, hip-width apart.',
       'Rest your arms by your sides.',
@@ -88,6 +91,7 @@ const strengthLowerCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Split Squat': Coaching(
+    rep: 'lower your back knee and rise.',
     setup: [
       'Take a long step so one foot is forward and one is back, hip-width apart.',
       'Lift your back heel. Hold a wall if you need balance.',
@@ -114,6 +118,7 @@ const strengthLowerCoaching = <String, Coaching>{
     oneSided: true,
   ),
   'Pistol Squat': Coaching(
+    rep: 'squat down on one leg and stand back up.',
     setup: [
       'Stand on one leg next to a sturdy support you can hold.',
       'Reach your other leg forward.',
@@ -145,6 +150,7 @@ const strengthLowerCoaching = <String, Coaching>{
     oneSided: true,
   ),
   'Single-Leg Glute Bridge': Coaching(
+    rep: 'lift your hips and lower them.',
     setup: [
       'Lie on your back with one foot flat and the knee bent.',
       'Extend the other leg straight.',
@@ -172,6 +178,7 @@ const strengthLowerCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Reverse Lunge': Coaching(
+    rep: 'step back, lower, and return to standing. Each side counts as 1 rep.',
     setup: [
       'Stand tall with your feet hip-width apart.',
       'Make sure the floor behind you is clear.',
@@ -198,6 +205,7 @@ const strengthLowerCoaching = <String, Coaching>{
     ],
   ),
   'Lateral Lunge': Coaching(
+    rep: 'step to one side, sit back, and return. Each side counts as 1 rep.',
     setup: [
       'Stand tall with your feet together or hip-width apart.',
       'Clear space to both sides.',
@@ -223,6 +231,7 @@ const strengthLowerCoaching = <String, Coaching>{
     ],
   ),
   'Cossack Squat': Coaching(
+    rep: 'shift down to one side and rise. Each side counts as 1 rep.',
     setup: [
       'Take a very wide stance with toes slightly out.',
       'Hold your arms forward for balance, or hold a support.',
@@ -248,6 +257,7 @@ const strengthLowerCoaching = <String, Coaching>{
     ],
   ),
   'Sumo Squat': Coaching(
+    rep: 'squat down and stand back up.',
     setup: [
       'Stand with your feet wider than your shoulders.',
       'Turn your toes out comfortably.',
@@ -273,6 +283,7 @@ const strengthLowerCoaching = <String, Coaching>{
     ],
   ),
   'Calf Raise': Coaching(
+    rep: 'rise onto your toes and lower your heels.',
     setup: [
       'Stand tall with your feet hip-width apart.',
       'Touch a wall or chair for balance.',
@@ -299,6 +310,7 @@ const strengthLowerCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Good Morning': Coaching(
+    rep: 'hinge forward and stand back up.',
     setup: [
       'Stand with your feet hip-width apart and knees slightly bent.',
       'Place your hands behind your head without pulling on it.',
@@ -329,6 +341,7 @@ const strengthLowerCoaching = <String, Coaching>{
     ],
   ),
   'Glute Bridge March': Coaching(
+    rep: 'lift one foot and set it down. Each side counts as 1 rep.',
     setup: [
       'Lie on your back with your knees bent and feet flat.',
       'Lift your hips into a bridge.',
@@ -355,6 +368,7 @@ const strengthLowerCoaching = <String, Coaching>{
     timerOnly: true,
   ),
   'Single-Leg Romanian Deadlift': Coaching(
+    rep: 'hinge forward and stand back up.',
     setup: [
       'Stand on one leg with that knee slightly bent.',
       'Stand near a wall you can touch for balance.',
@@ -381,6 +395,7 @@ const strengthLowerCoaching = <String, Coaching>{
     oneSided: true,
   ),
   'Single-Leg Calf Raise': Coaching(
+    rep: 'rise onto your toes and lower your heels.',
     setup: [
       'Stand on one foot with the other tucked behind.',
       'Rest a hand on a wall for balance.',
@@ -408,6 +423,7 @@ const strengthLowerCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Side-Lying Inner Thigh Raise': Coaching(
+    rep: 'lift your leg and lower it.',
     setup: [
       'Lie on your side with your bottom leg straight.',
       'Bend the top leg and plant that foot on the floor in front of you.',
@@ -435,6 +451,7 @@ const strengthLowerCoaching = <String, Coaching>{
     startsWithLift: true,
   ),
   'Side-Lying Leg Raise': Coaching(
+    rep: 'lift your leg and lower it.',
     setup: [
       'Lie on your side with your legs straight and stacked.',
       'Rest your head on your arm or a cushion.',

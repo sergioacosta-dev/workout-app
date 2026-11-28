@@ -9,7 +9,7 @@ import 'package:workout_app/data/seed/preset_exercises.dart';
 import 'package:workout_app/providers/assessment_providers.dart';
 import 'package:workout_app/providers/database_provider.dart';
 import 'package:workout_app/providers/stats_provider.dart';
-import 'package:workout_app/screens/assessment/assessment_rating_screen.dart';
+import 'package:workout_app/router.dart';
 import 'package:workout_app/screens/home/home_screen.dart';
 import 'package:workout_app/screens/stats/stats_screen.dart';
 import 'package:workout_app/theme/app_theme.dart';
@@ -42,10 +42,7 @@ Future<void> pumpApp(WidgetTester t, {String initial = '/'}) async {
       ),
       GoRoute(
         path: '/assessment/rate/:sessionId',
-        builder: (_, s) => AssessmentRatingScreen(
-          sessionId: int.parse(s.pathParameters['sessionId']!),
-          level: int.parse(s.uri.queryParameters['level']!),
-        ),
+        builder: (_, s) => assessmentRatingRoute(s),
       ),
     ],
   );
@@ -287,6 +284,26 @@ void main() {
     await t.binding.handlePopRoute();
     await settle(t);
     expect(router.routerDelegate.currentConfiguration.last.matchedLocation, '/');
+    await end(t);
+  });
+
+  testWidgets('finishing the next level asks for a fresh rating', (t) async {
+    await openDb(t);
+    await pumpApp(t, initial: '/assessment/rate/1?level=1');
+    await t.tap(find.text('Too easy'));
+    await settle(t);
+    // The level 2 workout is pushed over the level 1 rating screen, then
+    // finishing it goes to the same route pattern again.
+    await t.tap(find.text('Start Level 2'));
+    await settle(t);
+    router.go('/assessment/rate/2?level=2');
+    await settle(t);
+    expect(find.text('How did that feel?'), findsOneWidget);
+    await t.tap(find.text('Too easy'));
+    await settle(t);
+    final run = (await t.runAsync(() => db.assessmentDao.currentRun()))!;
+    expect(run.map((a) => a.level), [1, 2]);
+    expect(find.text('Start Level 3'), findsOneWidget);
     await end(t);
   });
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../data/coaching/coaching_library.dart';
 import '../../data/daos/session_dao.dart';
 import '../../data/database.dart';
 import '../../domain/dumbbell_suggestion.dart';
@@ -155,6 +156,10 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
 
   RoutineExercisesTableData get _currentRE => _routineExercises[_exerciseIndex];
   ExercisesTableData get _currentExercise => _exercises[_exerciseIndex];
+  /// Done for a duration, not counted: holds, plus any row planned in seconds.
+  bool get _isTimed =>
+      _currentExercise.isHold ||
+      (_currentRE.reps == null && _currentRE.durationSec != null);
   bool get _isFinalSet =>
       _currentSet >= _currentRE.sets &&
       _exerciseIndex >= _routineExercises.length - 1;
@@ -175,7 +180,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
     final takesWeight = _takesWeight(_currentExercise);
     final typed =
         takesWeight ? double.tryParse(_weightCtrl.text.trim()) : null;
-    if (!_currentExercise.isHold && _reps <= 0) {
+    if (!_isTimed && _reps <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Reps must be greater than 0')),
       );
@@ -198,14 +203,14 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
     var leaving = false;
     try {
       final db = ref.read(databaseProvider);
-      final hold = _currentExercise.isHold;
+      final timed = _isTimed;
       await db.sessionDao.logSet(
         sessionId: _sessionId,
         exerciseId: _currentExercise.id,
         setNumber: _currentSet,
-        reps: hold ? null : _reps,
+        reps: timed ? null : _reps,
         weightKg: weight,
-        holdSec: hold ? _currentRE.durationSec : null,
+        holdSec: timed ? _currentRE.durationSec : null,
       );
 
       if (_isFinalSet) {
@@ -361,7 +366,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                           totalSec: _restSec,
                           nextTitle:
                               '${_currentExercise.name} · set $_currentSet',
-                          nextHint: _currentExercise.isHold
+                          nextHint: _isTimed
                               ? null
                               : 'Aim for $_reps+ reps',
                           onDone: () {
@@ -429,12 +434,12 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                   _LastTimeCard(last: last, isHold: ex.isHold, unit: _unit),
                 ],
                 const SizedBox(height: 24),
-                if (ex.isHold)
+                if (_isTimed)
                   Center(
                     child: Text(
                       re.durationSec == null
                           ? 'Hold'
-                          : 'Hold for ${re.durationSec}s',
+                          : '${ex.isHold ? 'Hold' : 'Go'} for ${re.durationSec}s',
                       style: text.headlineLarge,
                     ),
                   )
@@ -446,7 +451,17 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                       onChanged: (v) => setState(() => _reps = v),
                     ),
                   ),
-                if (!ex.isHold && re.reps != null) ...[
+                if (!_isTimed && kCoaching[ex.name]?.repLine != null) ...[
+                  const SizedBox(height: 8),
+                  Center(
+                    child: Text(
+                      kCoaching[ex.name]!.repLine!,
+                      textAlign: TextAlign.center,
+                      style: text.bodyMedium?.copyWith(color: muted),
+                    ),
+                  ),
+                ],
+                if (!_isTimed && re.reps != null) ...[
                   const SizedBox(height: 8),
                   Center(
                     child: Text(
@@ -514,8 +529,8 @@ class _LastTimeCard extends StatelessWidget {
   final WeightUnit unit;
 
   String get _summary {
-    final base = isHold && last.holdSec != null
-        ? '${last.holdSec}s hold'
+    final base = last.holdSec != null && (isHold || last.reps == null)
+        ? '${last.holdSec}s${isHold ? ' hold' : ''}'
         : last.reps != null
             ? '${last.sets} x ${last.reps} reps'
             : '${last.sets} sets';
