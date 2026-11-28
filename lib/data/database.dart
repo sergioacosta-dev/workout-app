@@ -17,6 +17,7 @@ import 'tables/assessments_table.dart';
 import 'daos/user_profile_dao.dart';
 import 'daos/exercise_dao.dart';
 import 'daos/equipment_dao.dart';
+import 'daos/place_dao.dart';
 import 'daos/routine_dao.dart';
 import 'daos/session_dao.dart';
 import 'daos/stretch_dao.dart';
@@ -42,6 +43,7 @@ part 'database.g.dart';
     UserProfileDao,
     ExerciseDao,
     EquipmentDao,
+    PlaceDao,
     RoutineDao,
     SessionDao,
     StretchDao,

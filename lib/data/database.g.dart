@@ -4794,6 +4794,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final ExerciseDao exerciseDao = ExerciseDao(this as AppDatabase);
   late final EquipmentDao equipmentDao = EquipmentDao(this as AppDatabase);
+  late final PlaceDao placeDao = PlaceDao(this as AppDatabase);
   late final RoutineDao routineDao = RoutineDao(this as AppDatabase);
   late final SessionDao sessionDao = SessionDao(this as AppDatabase);
   late final StretchDao stretchDao = StretchDao(this as AppDatabase);
