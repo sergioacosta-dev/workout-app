@@ -26,6 +26,8 @@ import 'package:workout_app/domain/owned_equipment.dart';
 import 'package:workout_app/screens/assessment/assessment_rating_screen.dart';
 import 'package:workout_app/domain/weight_units.dart';
 import 'package:workout_app/widgets/equipment_picker.dart';
+import 'package:workout_app/screens/places/place_editor_screen.dart';
+import 'package:workout_app/screens/places/places_screen.dart';
 import 'package:workout_app/screens/tools/tools_screen.dart';
 import 'package:workout_app/screens/workout/active_workout_screen.dart';
 import 'package:workout_app/screens/workout/session_summary_screen.dart';
@@ -1017,6 +1019,77 @@ void main() {
         // Still on the self-check: no tap strayed onto the buttons below.
         expect(find.text('Practice again'), findsOneWidget);
         await shoot(t, 'practice-check-$tag');
+        await done(t, db);
+      });
+    }
+  });
+
+  group('Places', () {
+    final sizes = [
+      for (final (w, scale) in kScreenMatrix) (w, 800.0, scale),
+      ...kShortScreenMatrix,
+    ];
+    // 30 characters with wide letters: the longest name allowed.
+    const longName = 'WWWWWWWW Downtown Fitness Club';
+
+    Future<(AppDatabase, int)> placesDb(WidgetTester t) async {
+      final db = await seededDb(t);
+      final id = (await t.runAsync(() async {
+        await db.placeDao.createPlace('Home');
+        await db.placeDao.createPlace('Gym');
+        await db.placeDao.createPlace('Park');
+        final id = await db.placeDao.createPlace(longName);
+        await db.placeDao.updateEquipment(
+          id,
+          const OwnedEquipment(
+            counts: {'Barbell': 1, 'Pull-up Bar': 1, 'Yoga Mat': 1},
+          ),
+        );
+        await db.placeDao.markUsed(id);
+        return id;
+      }))!;
+      return (db, id);
+    }
+
+    for (final (w, h, scale) in sizes) {
+      final tag = '${w.toInt()}x${h.toInt()}x$scale';
+
+      testWidgets('places list $tag', (t) async {
+        final (db, _) = await placesDb(t);
+        await pumpScreen(t, const PlacesScreen(),
+            db: db, size: Size(w, h), textScale: scale);
+        expect(find.text(longName), findsOneWidget);
+        await shoot(t, 'places-$tag');
+        await t.scrollUntilVisible(find.text('Add place'), 200);
+        expect(t.takeException(), isNull);
+        await done(t, db);
+      });
+
+      testWidgets('place editor $tag', (t) async {
+        final (db, id) = await placesDb(t);
+        await pumpScreen(t, PlaceEditorScreen(placeId: id),
+            db: db, size: Size(w, h), textScale: scale);
+        expect(find.byType(EquipmentPicker), findsOneWidget);
+        expect(find.byTooltip('Rename'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'place-editor-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('generate with four places $tag', (t) async {
+        final (db, _) = await placesDb(t);
+        await pumpScreen(t, const GenerateScreen(),
+            db: db, size: Size(w, h), textScale: scale);
+        expect(find.widgetWithText(ChoiceChip, longName), findsOneWidget);
+        expect(find.text('Manage places'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'generate-places-$tag');
+        await t.scrollUntilVisible(
+          find.widgetWithText(FilledButton, 'Generate'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(t.takeException(), isNull);
         await done(t, db);
       });
     }
