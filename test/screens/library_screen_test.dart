@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:workout_app/domain/owned_equipment.dart';
 import 'package:workout_app/providers/database_provider.dart';
 import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:workout_app/router.dart';
@@ -35,6 +36,7 @@ void main() {
     await t.pump();
     expect(find.text('Barbell Squat'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
+    await t.pump(Duration.zero); // drift stream cleanup timer
     await t.runAsync(db.close);
   });
 
@@ -63,6 +65,7 @@ void main() {
       isEmpty,
     );
     await t.pumpWidget(const SizedBox());
+    await t.pump(Duration.zero); // drift stream cleanup timer
     await t.runAsync(db.close);
   });
 
@@ -104,6 +107,34 @@ void main() {
       4,
     );
     await t.pumpWidget(const SizedBox());
+    await t.pump(Duration.zero); // drift stream cleanup timer
+    await t.runAsync(db.close);
+  });
+
+  testWidgets('the filter follows the current place and names it', (t) async {
+    final db = await seededDb(t);
+    late int gym;
+    await t.runAsync(() async {
+      await db.placeDao.createPlace('Home');
+      gym = await db.placeDao.createPlace('Gym');
+      await db.placeDao.updateEquipment(
+        gym,
+        const OwnedEquipment(counts: {'Barbell': 1}),
+      );
+    });
+    await pumpScreen(t, const LibraryScreen(), db: db);
+    expect(find.text('Showing: Home'), findsOneWidget);
+    await search(t, 'barbell squat');
+    expect(find.text('Barbell Squat'), findsNothing);
+    await t.runAsync(() => db.placeDao.markUsed(gym));
+    await settle(t);
+    expect(find.text('Showing: Gym'), findsOneWidget);
+    expect(find.text('Barbell Squat'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('library-only-mine')));
+    await t.pump();
+    expect(find.textContaining('Showing:'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(Duration.zero);
     await t.runAsync(db.close);
   });
 }

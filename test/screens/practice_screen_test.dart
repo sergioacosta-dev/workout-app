@@ -7,7 +7,6 @@ import 'package:workout_app/data/coaching/coaching_library.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/domain/owned_equipment.dart';
 import 'package:workout_app/providers/database_provider.dart';
-import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:workout_app/screens/library/practice_screen.dart';
 import 'package:workout_app/services/practice_cues.dart';
 import 'package:workout_app/theme/app_theme.dart';
@@ -53,14 +52,13 @@ Future<void> open(WidgetTester t, String name) async {
       ),
     ],
   );
-  final profile = testProfile.copyWith(
-    equipment: OwnedEquipment(dumbbellsKg: {4.54: 2}).encode(),
+  await t.runAsync(
+    () => db.placeDao.saveHome(OwnedEquipment(dumbbellsKg: {4.54: 2})),
   );
   await t.pumpWidget(
     ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
-        userProfileProvider.overrideWith((ref) => Stream.value(profile)),
         practiceCuesProvider.overrideWithValue(cues),
       ],
       child: MaterialApp.router(theme: AppTheme.dark(), routerConfig: router),
@@ -72,6 +70,7 @@ Future<void> open(WidgetTester t, String name) async {
 
 Future<void> end(WidgetTester t) async {
   await t.pumpWidget(const SizedBox());
+  await t.pump(Duration.zero); // drift stream cleanup timer
   await t.runAsync(db.close);
 }
 
@@ -307,6 +306,27 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('base'), findsOneWidget);
     expect(await snapshot(), before);
+    await end(t);
+  });
+
+  testWidgets('weight advice comes from the current place and names it',
+      (t) async {
+    await open(t, 'Dumbbell Row');
+    expect(find.text('Showing: Home'), findsOneWidget);
+    // One write per runAsync: the watching screen needs a pump in between.
+    final gym = (await t.runAsync(() => db.placeDao.createPlace('Gym')))!;
+    await settle(t);
+    await t.runAsync(
+      () => db.placeDao.updateEquipment(
+        gym,
+        OwnedEquipment(dumbbellsKg: {11.34: 1}),
+      ),
+    );
+    await settle(t);
+    await t.runAsync(() => db.placeDao.markUsed(gym));
+    await settle(t);
+    expect(find.text('Use your 25 lb dumbbell, or no weight.'), findsOneWidget);
+    expect(find.text('Showing: Gym'), findsOneWidget);
     await end(t);
   });
 }

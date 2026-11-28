@@ -72,14 +72,8 @@ Future<void> _pumpScreen(WidgetTester t, int routineId,
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   if (equipment != null) {
-    await t.runAsync(() => db.userProfileDao.saveProfile(
-          goal: 'Build muscle',
-          why: '',
-          level: 'Beginner',
-          equipment: equipment,
-          stylePref: 'mixed',
-          timePref: '30 min',
-        ));
+    await t.runAsync(
+        () => db.placeDao.saveHome(OwnedEquipment.decode(equipment)));
   }
   final router = GoRouter(
     initialLocation: pushed ? '/' : '/w',
@@ -643,6 +637,55 @@ void main() {
       await _tapText(t, 'Finish workout');
       final sets = (await t.runAsync(() => db.select(db.sessionSetsTable).get()))!;
       expect(sets.single.weightKg, closeTo(226.8, 0.1));
+      await _tearDown(t);
+    });
+  });
+
+  group('places', () {
+    const row = 'Dumbbell Row';
+
+    /// Home owns 10 lb, Gym owns 25 lb; Home is the last used place. The
+    /// routine is linked to Gym.
+    Future<(int, int)> setUpGymRoutine(WidgetTester t) async {
+      await _setUpDb(t, [(row, 1, 8, null)]);
+      return (await t.runAsync(() async {
+        await db.placeDao.saveHome(OwnedEquipment(dumbbellsKg: {4.54: 1}));
+        final gym = await db.placeDao.createPlace('Gym');
+        await db.placeDao.updateEquipment(
+            gym, OwnedEquipment(dumbbellsKg: {11.34: 1}));
+        final home = (await db.placeDao.getPlaces()).first.id;
+        await db.placeDao.markUsed(home);
+        final rid = await db.routineDao.createRoutine(
+          name: 'Gym day',
+          description: '',
+          style: 'mixed',
+          goal: '',
+          level: 'beginner',
+          equipment: '',
+          estimatedMinutes: 10,
+          placeId: gym,
+        );
+        await db.routineDao.addExerciseToRoutine(
+            routineId: rid, exerciseId: await _exId(row), sortOrder: 0,
+            sets: 1, reps: 8);
+        return (rid, gym);
+      }))!;
+    }
+
+    testWidgets('a saved Gym workout uses Gym dumbbells after picking Home',
+        (t) async {
+      final (rid, _) = await setUpGymRoutine(t);
+      await _pumpScreen(t, rid);
+      expect(find.text('USE THE 25 lb'), findsOneWidget);
+      await _tearDown(t);
+    });
+
+    testWidgets('a workout whose place was deleted uses the current place',
+        (t) async {
+      final (rid, gym) = await setUpGymRoutine(t);
+      await t.runAsync(() => db.placeDao.deletePlace(gym));
+      await _pumpScreen(t, rid);
+      expect(find.text('USE THE 10 lb'), findsOneWidget);
       await _tearDown(t);
     });
   });

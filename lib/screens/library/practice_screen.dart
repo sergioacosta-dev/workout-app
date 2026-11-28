@@ -8,7 +8,7 @@ import '../../domain/coaching.dart';
 import '../../domain/owned_equipment.dart';
 import '../../domain/practice_plan.dart';
 import '../../providers/library_providers.dart';
-import '../../providers/user_profile_provider.dart';
+import '../../providers/place_providers.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/cyber_panel.dart';
 import 'practice_run_view.dart';
@@ -107,11 +107,11 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     Coaching entry,
     PracticeMode mode,
   ) {
-    final profile = ref.watch(userProfileProvider).value;
+    final place = ref.watch(currentPlaceProvider).value;
     final advice = weightAdvice(
       equipment: exercise.equipment,
       requiredQty: exercise.requiredQty,
-      owned: OwnedEquipment.decode(profile?.equipment ?? ''),
+      owned: OwnedEquipment.decode(place?.equipment ?? ''),
     );
     final text = Theme.of(context).textTheme;
     return Column(
@@ -136,6 +136,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
               if (advice != null) ...[
                 const SizedBox(height: 12),
                 Text(advice, style: text.titleMedium),
+                if (place != null)
+                  Text('Showing: ${place.name}', style: text.bodySmall),
               ],
               const SizedBox(height: 12),
               if (mode == PracticeMode.paced)

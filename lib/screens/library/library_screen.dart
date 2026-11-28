@@ -6,7 +6,7 @@ import '../../data/database.dart';
 import '../../domain/library_filter.dart';
 import '../../domain/owned_equipment.dart';
 import '../../providers/library_providers.dart';
-import '../../providers/user_profile_provider.dart';
+import '../../providers/place_providers.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/difficulty_badge.dart';
@@ -43,19 +43,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final exercises = ref.watch(libraryExercisesProvider);
-    final profile = ref.watch(userProfileProvider);
+    final place = ref.watch(currentPlaceProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Library')),
       body: exercises.when(
-        data: (all) => profile.isLoading
+        data: (all) => place.isLoading
             ? const Center(child: CircularProgressIndicator())
-            : _list(
-                all,
-                OwnedEquipment.decode(
-                  profile.value?.equipment ?? '',
-                ).eligibilityCounts,
-              ),
+            : _list(all, place.value),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => Center(
           child: Column(
@@ -73,7 +68,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
-  Widget _list(List<ExercisesTableData> all, Map<String, int> owned) {
+  Widget _list(List<ExercisesTableData> all, PlacesTableData? place) {
+    final owned = OwnedEquipment.decode(
+      place?.equipment ?? '',
+    ).eligibilityCounts;
     final shown = filterExercises(
       all,
       query: _search.text,
@@ -87,7 +85,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-          sliver: SliverToBoxAdapter(child: _filters(all)),
+          sliver: SliverToBoxAdapter(child: _filters(all, place?.name)),
         ),
         if (shown.isEmpty)
           SliverToBoxAdapter(
@@ -117,7 +115,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
-  Widget _filters(List<ExercisesTableData> all) => Column(
+  Widget _filters(List<ExercisesTableData> all, String? placeName) => Column(
     children: [
       TextField(
         key: const ValueKey('library-search'),
@@ -156,6 +154,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         key: const ValueKey('library-only-mine'),
         contentPadding: EdgeInsets.zero,
         title: const Text('Only what I can do'),
+        subtitle: _onlyMine && placeName != null
+            ? Text('Showing: $placeName')
+            : null,
         value: _onlyMine,
         onChanged: (v) => setState(() => _onlyMine = v),
       ),

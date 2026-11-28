@@ -533,14 +533,8 @@ void main() {
       ]) {
         testWidgets('dumbbell prompt $label $tag', (t) async {
           final (db, rid) = await workoutDb(t, [(exercise, 3, 10, null)]);
-          await t.runAsync(() => db.userProfileDao.saveProfile(
-                goal: 'Build muscle',
-                why: '',
-                level: 'Beginner',
-                equipment: equipment,
-                stylePref: 'mixed',
-                timePref: '30 min',
-              ));
+          await t.runAsync(() =>
+              db.placeDao.saveHome(OwnedEquipment.decode(equipment)));
           await pumpScreen(t, ActiveWorkoutScreen(routineId: rid),
               db: db, size: Size(w, h), textScale: scale);
           await settle(t);

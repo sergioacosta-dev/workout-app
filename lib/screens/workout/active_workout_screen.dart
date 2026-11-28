@@ -109,14 +109,15 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
     }
   }
 
-  /// Owned dumbbells come from the profile; a missing or unreadable profile
-  /// just means no suggestions ("Choose a weight").
+  /// Owned dumbbells come from the workout's place (or the current one if it
+  /// has none); a missing or unreadable place just means no suggestions
+  /// ("Choose a weight").
   Future<void> _loadDumbbellSuggestions(AppDatabase db) async {
     try {
-      final profile = await db.userProfileDao.getProfile();
-      if (profile != null) _owned = OwnedEquipment.decode(profile.equipment);
+      final place = await db.placeDao.placeFor(_routine?.placeId);
+      if (place != null) _owned = OwnedEquipment.decode(place.equipment);
     } catch (e, st) {
-      debugPrint('ActiveWorkoutScreen: profile unavailable: $e\n$st');
+      debugPrint('ActiveWorkoutScreen: place unavailable: $e\n$st');
     }
     for (final ex in _exercises) {
       if (!_usesDumbbells(ex) || _suggestions.containsKey(ex.id)) continue;
