@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
 
+import '../support/old_schema.dart';
+
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
@@ -47,6 +49,7 @@ void main() {
     );
     await db.sessionDao.completeSession(sessionId);
     final exerciseCount = (await db.exerciseDao.getAllExercises()).length;
+    await downgradeToV4(db);
     await db.customStatement('DROP TABLE assessments');
     await db.customStatement('PRAGMA user_version = 3');
     await db.close();

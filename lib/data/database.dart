@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../domain/owned_equipment.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
@@ -6,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'tables/user_profile_table.dart';
 import 'tables/exercises_table.dart';
 import 'tables/equipment_table.dart';
+import 'tables/places_table.dart';
 import 'tables/routines_table.dart';
 import 'tables/routine_exercises_table.dart';
 import 'tables/workout_sessions_table.dart';
@@ -27,6 +29,7 @@ part 'database.g.dart';
     UserProfileTable,
     ExercisesTable,
     EquipmentTable,
+    PlacesTable,
     RoutinesTable,
     RoutineExercisesTable,
     WorkoutSessionsTable,
@@ -50,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,11 +83,36 @@ class AppDatabase extends _$AppDatabase {
               );
             }
           }
+          // Last: it links routines, which the older steps may still reshape.
+          if (from < 5) {
+            await m.createTable(placesTable);
+            await m.addColumn(routinesTable, routinesTable.placeId);
+            await _createHomeFromProfile();
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+
+  /// The single equipment list becomes the place "Home", and every saved
+  /// workout (assessments are bodyweight) is linked to it.
+  Future<void> _createHomeFromProfile() async {
+    final profile = await customSelect(
+      'SELECT equipment FROM user_profile LIMIT 1',
+    ).getSingleOrNull();
+    final raw = profile?.read<String>('equipment') ?? '';
+    final home = await into(placesTable).insert(
+      PlacesTableCompanion.insert(
+        name: 'Home',
+        equipment: OwnedEquipment.decode(raw).encode(),
+      ),
+    );
+    await customStatement(
+      "UPDATE routines SET place_id = ? WHERE source <> 'assessment'",
+      [home],
+    );
+  }
 }
 
 LazyDatabase _openConnection() {

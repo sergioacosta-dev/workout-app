@@ -1500,6 +1500,305 @@ class EquipmentTableCompanion extends UpdateCompanion<EquipmentTableData> {
   }
 }
 
+class $PlacesTableTable extends PlacesTable
+    with TableInfo<$PlacesTableTable, PlacesTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlacesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _equipmentMeta = const VerificationMeta(
+    'equipment',
+  );
+  @override
+  late final GeneratedColumn<String> equipment = GeneratedColumn<String>(
+    'equipment',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastUsedMeta = const VerificationMeta(
+    'lastUsed',
+  );
+  @override
+  late final GeneratedColumn<int> lastUsed = GeneratedColumn<int>(
+    'last_used',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, equipment, lastUsed];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'places';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlacesTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('equipment')) {
+      context.handle(
+        _equipmentMeta,
+        equipment.isAcceptableOrUnknown(data['equipment']!, _equipmentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_equipmentMeta);
+    }
+    if (data.containsKey('last_used')) {
+      context.handle(
+        _lastUsedMeta,
+        lastUsed.isAcceptableOrUnknown(data['last_used']!, _lastUsedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PlacesTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlacesTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      equipment: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}equipment'],
+      )!,
+      lastUsed: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_used'],
+      )!,
+    );
+  }
+
+  @override
+  $PlacesTableTable createAlias(String alias) {
+    return $PlacesTableTable(attachedDatabase, alias);
+  }
+}
+
+class PlacesTableData extends DataClass implements Insertable<PlacesTableData> {
+  final int id;
+  final String name;
+  final String equipment;
+
+  /// Highest is the last used place. A counter, not a time: Drift stores
+  /// times in whole seconds, which would tie.
+  final int lastUsed;
+  const PlacesTableData({
+    required this.id,
+    required this.name,
+    required this.equipment,
+    required this.lastUsed,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['equipment'] = Variable<String>(equipment);
+    map['last_used'] = Variable<int>(lastUsed);
+    return map;
+  }
+
+  PlacesTableCompanion toCompanion(bool nullToAbsent) {
+    return PlacesTableCompanion(
+      id: Value(id),
+      name: Value(name),
+      equipment: Value(equipment),
+      lastUsed: Value(lastUsed),
+    );
+  }
+
+  factory PlacesTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlacesTableData(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      equipment: serializer.fromJson<String>(json['equipment']),
+      lastUsed: serializer.fromJson<int>(json['lastUsed']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'equipment': serializer.toJson<String>(equipment),
+      'lastUsed': serializer.toJson<int>(lastUsed),
+    };
+  }
+
+  PlacesTableData copyWith({
+    int? id,
+    String? name,
+    String? equipment,
+    int? lastUsed,
+  }) => PlacesTableData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    equipment: equipment ?? this.equipment,
+    lastUsed: lastUsed ?? this.lastUsed,
+  );
+  PlacesTableData copyWithCompanion(PlacesTableCompanion data) {
+    return PlacesTableData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      equipment: data.equipment.present ? data.equipment.value : this.equipment,
+      lastUsed: data.lastUsed.present ? data.lastUsed.value : this.lastUsed,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlacesTableData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('equipment: $equipment, ')
+          ..write('lastUsed: $lastUsed')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, equipment, lastUsed);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlacesTableData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.equipment == this.equipment &&
+          other.lastUsed == this.lastUsed);
+}
+
+class PlacesTableCompanion extends UpdateCompanion<PlacesTableData> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> equipment;
+  final Value<int> lastUsed;
+  const PlacesTableCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.equipment = const Value.absent(),
+    this.lastUsed = const Value.absent(),
+  });
+  PlacesTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String equipment,
+    this.lastUsed = const Value.absent(),
+  }) : name = Value(name),
+       equipment = Value(equipment);
+  static Insertable<PlacesTableData> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? equipment,
+    Expression<int>? lastUsed,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (equipment != null) 'equipment': equipment,
+      if (lastUsed != null) 'last_used': lastUsed,
+    });
+  }
+
+  PlacesTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? equipment,
+    Value<int>? lastUsed,
+  }) {
+    return PlacesTableCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      equipment: equipment ?? this.equipment,
+      lastUsed: lastUsed ?? this.lastUsed,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (equipment.present) {
+      map['equipment'] = Variable<String>(equipment.value);
+    }
+    if (lastUsed.present) {
+      map['last_used'] = Variable<int>(lastUsed.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlacesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('equipment: $equipment, ')
+          ..write('lastUsed: $lastUsed')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $RoutinesTableTable extends RoutinesTable
     with TableInfo<$RoutinesTableTable, RoutinesTableData> {
   @override
@@ -1597,6 +1896,20 @@ class $RoutinesTableTable extends RoutinesTable
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _placeIdMeta = const VerificationMeta(
+    'placeId',
+  );
+  @override
+  late final GeneratedColumn<int> placeId = GeneratedColumn<int>(
+    'place_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES places (id) ON DELETE SET NULL',
+    ),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1620,6 +1933,7 @@ class $RoutinesTableTable extends RoutinesTable
     level,
     equipment,
     estimatedMinutes,
+    placeId,
     createdAt,
   ];
   @override
@@ -1707,6 +2021,12 @@ class $RoutinesTableTable extends RoutinesTable
     } else if (isInserting) {
       context.missing(_estimatedMinutesMeta);
     }
+    if (data.containsKey('place_id')) {
+      context.handle(
+        _placeIdMeta,
+        placeId.isAcceptableOrUnknown(data['place_id']!, _placeIdMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -1758,6 +2078,10 @@ class $RoutinesTableTable extends RoutinesTable
         DriftSqlType.int,
         data['${effectivePrefix}estimated_minutes'],
       )!,
+      placeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}place_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -1782,6 +2106,7 @@ class RoutinesTableData extends DataClass
   final String level;
   final String equipment;
   final int estimatedMinutes;
+  final int? placeId;
   final DateTime createdAt;
   const RoutinesTableData({
     required this.id,
@@ -1793,6 +2118,7 @@ class RoutinesTableData extends DataClass
     required this.level,
     required this.equipment,
     required this.estimatedMinutes,
+    this.placeId,
     required this.createdAt,
   });
   @override
@@ -1807,6 +2133,9 @@ class RoutinesTableData extends DataClass
     map['level'] = Variable<String>(level);
     map['equipment'] = Variable<String>(equipment);
     map['estimated_minutes'] = Variable<int>(estimatedMinutes);
+    if (!nullToAbsent || placeId != null) {
+      map['place_id'] = Variable<int>(placeId);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -1822,6 +2151,9 @@ class RoutinesTableData extends DataClass
       level: Value(level),
       equipment: Value(equipment),
       estimatedMinutes: Value(estimatedMinutes),
+      placeId: placeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(placeId),
       createdAt: Value(createdAt),
     );
   }
@@ -1841,6 +2173,7 @@ class RoutinesTableData extends DataClass
       level: serializer.fromJson<String>(json['level']),
       equipment: serializer.fromJson<String>(json['equipment']),
       estimatedMinutes: serializer.fromJson<int>(json['estimatedMinutes']),
+      placeId: serializer.fromJson<int?>(json['placeId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -1857,6 +2190,7 @@ class RoutinesTableData extends DataClass
       'level': serializer.toJson<String>(level),
       'equipment': serializer.toJson<String>(equipment),
       'estimatedMinutes': serializer.toJson<int>(estimatedMinutes),
+      'placeId': serializer.toJson<int?>(placeId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -1871,6 +2205,7 @@ class RoutinesTableData extends DataClass
     String? level,
     String? equipment,
     int? estimatedMinutes,
+    Value<int?> placeId = const Value.absent(),
     DateTime? createdAt,
   }) => RoutinesTableData(
     id: id ?? this.id,
@@ -1882,6 +2217,7 @@ class RoutinesTableData extends DataClass
     level: level ?? this.level,
     equipment: equipment ?? this.equipment,
     estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
+    placeId: placeId.present ? placeId.value : this.placeId,
     createdAt: createdAt ?? this.createdAt,
   );
   RoutinesTableData copyWithCompanion(RoutinesTableCompanion data) {
@@ -1899,6 +2235,7 @@ class RoutinesTableData extends DataClass
       estimatedMinutes: data.estimatedMinutes.present
           ? data.estimatedMinutes.value
           : this.estimatedMinutes,
+      placeId: data.placeId.present ? data.placeId.value : this.placeId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1915,6 +2252,7 @@ class RoutinesTableData extends DataClass
           ..write('level: $level, ')
           ..write('equipment: $equipment, ')
           ..write('estimatedMinutes: $estimatedMinutes, ')
+          ..write('placeId: $placeId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1931,6 +2269,7 @@ class RoutinesTableData extends DataClass
     level,
     equipment,
     estimatedMinutes,
+    placeId,
     createdAt,
   );
   @override
@@ -1946,6 +2285,7 @@ class RoutinesTableData extends DataClass
           other.level == this.level &&
           other.equipment == this.equipment &&
           other.estimatedMinutes == this.estimatedMinutes &&
+          other.placeId == this.placeId &&
           other.createdAt == this.createdAt);
 }
 
@@ -1959,6 +2299,7 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
   final Value<String> level;
   final Value<String> equipment;
   final Value<int> estimatedMinutes;
+  final Value<int?> placeId;
   final Value<DateTime> createdAt;
   const RoutinesTableCompanion({
     this.id = const Value.absent(),
@@ -1970,6 +2311,7 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
     this.level = const Value.absent(),
     this.equipment = const Value.absent(),
     this.estimatedMinutes = const Value.absent(),
+    this.placeId = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   RoutinesTableCompanion.insert({
@@ -1982,6 +2324,7 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
     required String level,
     required String equipment,
     required int estimatedMinutes,
+    this.placeId = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : name = Value(name),
        description = Value(description),
@@ -2001,6 +2344,7 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
     Expression<String>? level,
     Expression<String>? equipment,
     Expression<int>? estimatedMinutes,
+    Expression<int>? placeId,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -2013,6 +2357,7 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
       if (level != null) 'level': level,
       if (equipment != null) 'equipment': equipment,
       if (estimatedMinutes != null) 'estimated_minutes': estimatedMinutes,
+      if (placeId != null) 'place_id': placeId,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -2027,6 +2372,7 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
     Value<String>? level,
     Value<String>? equipment,
     Value<int>? estimatedMinutes,
+    Value<int?>? placeId,
     Value<DateTime>? createdAt,
   }) {
     return RoutinesTableCompanion(
@@ -2039,6 +2385,7 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
       level: level ?? this.level,
       equipment: equipment ?? this.equipment,
       estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
+      placeId: placeId ?? this.placeId,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -2073,6 +2420,9 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
     if (estimatedMinutes.present) {
       map['estimated_minutes'] = Variable<int>(estimatedMinutes.value);
     }
+    if (placeId.present) {
+      map['place_id'] = Variable<int>(placeId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -2091,6 +2441,7 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
           ..write('level: $level, ')
           ..write('equipment: $equipment, ')
           ..write('estimatedMinutes: $estimatedMinutes, ')
+          ..write('placeId: $placeId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -4422,6 +4773,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $ExercisesTableTable exercisesTable = $ExercisesTableTable(this);
   late final $EquipmentTableTable equipmentTable = $EquipmentTableTable(this);
+  late final $PlacesTableTable placesTable = $PlacesTableTable(this);
   late final $RoutinesTableTable routinesTable = $RoutinesTableTable(this);
   late final $RoutineExercisesTableTable routineExercisesTable =
       $RoutineExercisesTableTable(this);
@@ -4454,6 +4806,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     userProfileTable,
     exercisesTable,
     equipmentTable,
+    placesTable,
     routinesTable,
     routineExercisesTable,
     workoutSessionsTable,
@@ -4462,6 +4815,16 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     stretchSequenceItemsTable,
     assessmentsTable,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'places',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('routines', kind: UpdateKind.update)],
+    ),
+  ]);
 }
 
 typedef $$UserProfileTableTableCreateCompanionBuilder =
@@ -5486,6 +5849,285 @@ typedef $$EquipmentTableTableProcessedTableManager =
       EquipmentTableData,
       PrefetchHooks Function()
     >;
+typedef $$PlacesTableTableCreateCompanionBuilder =
+    PlacesTableCompanion Function({
+      Value<int> id,
+      required String name,
+      required String equipment,
+      Value<int> lastUsed,
+    });
+typedef $$PlacesTableTableUpdateCompanionBuilder =
+    PlacesTableCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> equipment,
+      Value<int> lastUsed,
+    });
+
+final class $$PlacesTableTableReferences
+    extends BaseReferences<_$AppDatabase, $PlacesTableTable, PlacesTableData> {
+  $$PlacesTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$RoutinesTableTable, List<RoutinesTableData>>
+  _routinesTableRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.routinesTable,
+    aliasName: 'places__id__routines__place_id',
+  );
+
+  $$RoutinesTableTableProcessedTableManager get routinesTableRefs {
+    final manager = $$RoutinesTableTableTableManager(
+      $_db,
+      $_db.routinesTable,
+    ).filter((f) => f.placeId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_routinesTableRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$PlacesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $PlacesTableTable> {
+  $$PlacesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get equipment => $composableBuilder(
+    column: $table.equipment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastUsed => $composableBuilder(
+    column: $table.lastUsed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> routinesTableRefs(
+    Expression<bool> Function($$RoutinesTableTableFilterComposer f) f,
+  ) {
+    final $$RoutinesTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.routinesTable,
+      getReferencedColumn: (t) => t.placeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RoutinesTableTableFilterComposer(
+            $db: $db,
+            $table: $db.routinesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PlacesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlacesTableTable> {
+  $$PlacesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get equipment => $composableBuilder(
+    column: $table.equipment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastUsed => $composableBuilder(
+    column: $table.lastUsed,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlacesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlacesTableTable> {
+  $$PlacesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get equipment =>
+      $composableBuilder(column: $table.equipment, builder: (column) => column);
+
+  GeneratedColumn<int> get lastUsed =>
+      $composableBuilder(column: $table.lastUsed, builder: (column) => column);
+
+  Expression<T> routinesTableRefs<T extends Object>(
+    Expression<T> Function($$RoutinesTableTableAnnotationComposer a) f,
+  ) {
+    final $$RoutinesTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.routinesTable,
+      getReferencedColumn: (t) => t.placeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RoutinesTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.routinesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PlacesTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlacesTableTable,
+          PlacesTableData,
+          $$PlacesTableTableFilterComposer,
+          $$PlacesTableTableOrderingComposer,
+          $$PlacesTableTableAnnotationComposer,
+          $$PlacesTableTableCreateCompanionBuilder,
+          $$PlacesTableTableUpdateCompanionBuilder,
+          (PlacesTableData, $$PlacesTableTableReferences),
+          PlacesTableData,
+          PrefetchHooks Function({bool routinesTableRefs})
+        > {
+  $$PlacesTableTableTableManager(_$AppDatabase db, $PlacesTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlacesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlacesTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlacesTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> equipment = const Value.absent(),
+                Value<int> lastUsed = const Value.absent(),
+              }) => PlacesTableCompanion(
+                id: id,
+                name: name,
+                equipment: equipment,
+                lastUsed: lastUsed,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String equipment,
+                Value<int> lastUsed = const Value.absent(),
+              }) => PlacesTableCompanion.insert(
+                id: id,
+                name: name,
+                equipment: equipment,
+                lastUsed: lastUsed,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlacesTableTable, PlacesTableData>(table),
+                  $$PlacesTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({routinesTableRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (routinesTableRefs) db.routinesTable,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (routinesTableRefs)
+                    await $_getPrefetchedDataByColumns<
+                      PlacesTableData,
+                      $PlacesTableTable,
+                      RoutinesTableData,
+                      $RoutinesTableTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$PlacesTableTableReferences
+                          ._routinesTableRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$PlacesTableTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).routinesTableRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'place_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PlacesTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlacesTableTable,
+      PlacesTableData,
+      $$PlacesTableTableFilterComposer,
+      $$PlacesTableTableOrderingComposer,
+      $$PlacesTableTableAnnotationComposer,
+      $$PlacesTableTableCreateCompanionBuilder,
+      $$PlacesTableTableUpdateCompanionBuilder,
+      (PlacesTableData, $$PlacesTableTableReferences),
+      PlacesTableData,
+      PrefetchHooks Function({bool routinesTableRefs})
+    >;
 typedef $$RoutinesTableTableCreateCompanionBuilder =
     RoutinesTableCompanion Function({
       Value<int> id,
@@ -5497,6 +6139,7 @@ typedef $$RoutinesTableTableCreateCompanionBuilder =
       required String level,
       required String equipment,
       required int estimatedMinutes,
+      Value<int?> placeId,
       Value<DateTime> createdAt,
     });
 typedef $$RoutinesTableTableUpdateCompanionBuilder =
@@ -5510,6 +6153,7 @@ typedef $$RoutinesTableTableUpdateCompanionBuilder =
       Value<String> level,
       Value<String> equipment,
       Value<int> estimatedMinutes,
+      Value<int?> placeId,
       Value<DateTime> createdAt,
     });
 
@@ -5521,6 +6165,23 @@ final class $$RoutinesTableTableReferences
     super.$_table,
     super.$_typedResult,
   );
+
+  static $PlacesTableTable _placeIdTable(_$AppDatabase db) =>
+      db.placesTable.createAlias('routines__place_id__places__id');
+
+  $$PlacesTableTableProcessedTableManager? get placeId {
+    final $_column = $_itemColumn<int>('place_id');
+    if ($_column == null) return null;
+    final manager = $$PlacesTableTableTableManager(
+      $_db,
+      $_db.placesTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_placeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<
     $RoutineExercisesTableTable,
@@ -5632,6 +6293,29 @@ class $$RoutinesTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  $$PlacesTableTableFilterComposer get placeId {
+    final $$PlacesTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.placeId,
+      referencedTable: $db.placesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlacesTableTableFilterComposer(
+            $db: $db,
+            $table: $db.placesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<bool> routineExercisesTableRefs(
     Expression<bool> Function($$RoutineExercisesTableTableFilterComposer f) f,
   ) {
@@ -5742,6 +6426,29 @@ class $$RoutinesTableTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$PlacesTableTableOrderingComposer get placeId {
+    final $$PlacesTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.placeId,
+      referencedTable: $db.placesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlacesTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.placesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$RoutinesTableTableAnnotationComposer
@@ -5786,6 +6493,29 @@ class $$RoutinesTableTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$PlacesTableTableAnnotationComposer get placeId {
+    final $$PlacesTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.placeId,
+      referencedTable: $db.placesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlacesTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.placesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> routineExercisesTableRefs<T extends Object>(
     Expression<T> Function($$RoutineExercisesTableTableAnnotationComposer a) f,
@@ -5854,6 +6584,7 @@ class $$RoutinesTableTableTableManager
           (RoutinesTableData, $$RoutinesTableTableReferences),
           RoutinesTableData,
           PrefetchHooks Function({
+            bool placeId,
             bool routineExercisesTableRefs,
             bool workoutSessionsTableRefs,
           })
@@ -5880,6 +6611,7 @@ class $$RoutinesTableTableTableManager
                 Value<String> level = const Value.absent(),
                 Value<String> equipment = const Value.absent(),
                 Value<int> estimatedMinutes = const Value.absent(),
+                Value<int?> placeId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => RoutinesTableCompanion(
                 id: id,
@@ -5891,6 +6623,7 @@ class $$RoutinesTableTableTableManager
                 level: level,
                 equipment: equipment,
                 estimatedMinutes: estimatedMinutes,
+                placeId: placeId,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -5904,6 +6637,7 @@ class $$RoutinesTableTableTableManager
                 required String level,
                 required String equipment,
                 required int estimatedMinutes,
+                Value<int?> placeId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => RoutinesTableCompanion.insert(
                 id: id,
@@ -5915,6 +6649,7 @@ class $$RoutinesTableTableTableManager
                 level: level,
                 equipment: equipment,
                 estimatedMinutes: estimatedMinutes,
+                placeId: placeId,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -5927,6 +6662,7 @@ class $$RoutinesTableTableTableManager
               .toList(),
           prefetchHooksCallback:
               ({
+                placeId = false,
                 routineExercisesTableRefs = false,
                 workoutSessionsTableRefs = false,
               }) {
@@ -5936,7 +6672,40 @@ class $$RoutinesTableTableTableManager
                     if (routineExercisesTableRefs) db.routineExercisesTable,
                     if (workoutSessionsTableRefs) db.workoutSessionsTable,
                   ],
-                  addJoins: null,
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (placeId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.placeId,
+                                    referencedTable:
+                                        $$RoutinesTableTableReferences
+                                            ._placeIdTable(db),
+                                    referencedColumn:
+                                        $$RoutinesTableTableReferences
+                                            ._placeIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (routineExercisesTableRefs)
@@ -6000,6 +6769,7 @@ typedef $$RoutinesTableTableProcessedTableManager =
       (RoutinesTableData, $$RoutinesTableTableReferences),
       RoutinesTableData,
       PrefetchHooks Function({
+        bool placeId,
         bool routineExercisesTableRefs,
         bool workoutSessionsTableRefs,
       })
@@ -8242,6 +9012,8 @@ class $AppDatabaseManager {
       $$ExercisesTableTableTableManager(_db, _db.exercisesTable);
   $$EquipmentTableTableTableManager get equipmentTable =>
       $$EquipmentTableTableTableManager(_db, _db.equipmentTable);
+  $$PlacesTableTableTableManager get placesTable =>
+      $$PlacesTableTableTableManager(_db, _db.placesTable);
   $$RoutinesTableTableTableManager get routinesTable =>
       $$RoutinesTableTableTableManager(_db, _db.routinesTable);
   $$RoutineExercisesTableTableTableManager get routineExercisesTable =>

@@ -202,4 +202,32 @@ void main() {
     await db.routineDao.deleteRoutine(source.id);
     expect(await db.routineDao.getRoutineById(newId), isNotNull);
   });
+
+  Future<int> routineAt(int placeId) => db.routineDao.createRoutine(
+    name: 'At a place',
+    description: '',
+    style: 'mixed',
+    goal: '',
+    level: 'beginner',
+    equipment: '',
+    estimatedMinutes: 10,
+    placeId: placeId,
+  );
+
+  Future<int> insertPlace() => db.into(db.placesTable).insert(
+    PlacesTableCompanion.insert(name: 'Gym', equipment: '{}'),
+  );
+
+  test('duplicating a routine keeps its place', () async {
+    final place = await insertPlace();
+    final copy = await db.routineDao.duplicateRoutine(await routineAt(place));
+    expect((await db.routineDao.getRoutineById(copy))!.placeId, place);
+  });
+
+  test('deleting a place unlinks its routines without deleting them', () async {
+    final place = await insertPlace();
+    final id = await routineAt(place);
+    await (db.delete(db.placesTable)..where((p) => p.id.equals(place))).go();
+    expect((await db.routineDao.getRoutineById(id))!.placeId, isNull);
+  });
 }

@@ -4,6 +4,7 @@ part of 'routine_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$RoutineDaoMixin on DatabaseAccessor<AppDatabase> {
+  $PlacesTableTable get placesTable => attachedDatabase.placesTable;
   $RoutinesTableTable get routinesTable => attachedDatabase.routinesTable;
   $ExercisesTableTable get exercisesTable => attachedDatabase.exercisesTable;
   $RoutineExercisesTableTable get routineExercisesTable =>
@@ -18,6 +19,8 @@ mixin _$RoutineDaoMixin on DatabaseAccessor<AppDatabase> {
 class RoutineDaoManager {
   final _$RoutineDaoMixin _db;
   RoutineDaoManager(this._db);
+  $$PlacesTableTableTableManager get placesTable =>
+      $$PlacesTableTableTableManager(_db.attachedDatabase, _db.placesTable);
   $$RoutinesTableTableTableManager get routinesTable =>
       $$RoutinesTableTableTableManager(_db.attachedDatabase, _db.routinesTable);
   $$ExercisesTableTableTableManager get exercisesTable =>

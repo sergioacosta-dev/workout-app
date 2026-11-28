@@ -4,6 +4,7 @@ part of 'session_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$SessionDaoMixin on DatabaseAccessor<AppDatabase> {
+  $PlacesTableTable get placesTable => attachedDatabase.placesTable;
   $RoutinesTableTable get routinesTable => attachedDatabase.routinesTable;
   $WorkoutSessionsTableTable get workoutSessionsTable =>
       attachedDatabase.workoutSessionsTable;
@@ -16,6 +17,8 @@ mixin _$SessionDaoMixin on DatabaseAccessor<AppDatabase> {
 class SessionDaoManager {
   final _$SessionDaoMixin _db;
   SessionDaoManager(this._db);
+  $$PlacesTableTableTableManager get placesTable =>
+      $$PlacesTableTableTableManager(_db.attachedDatabase, _db.placesTable);
   $$RoutinesTableTableTableManager get routinesTable =>
       $$RoutinesTableTableTableManager(_db.attachedDatabase, _db.routinesTable);
   $$WorkoutSessionsTableTableTableManager get workoutSessionsTable =>

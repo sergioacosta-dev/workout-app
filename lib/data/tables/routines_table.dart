@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'places_table.dart';
 
 class RoutinesTable extends Table {
   @override
@@ -13,5 +14,10 @@ class RoutinesTable extends Table {
   TextColumn get level => text()();
   TextColumn get equipment => text()();
   IntColumn get estimatedMinutes => integer()();
+  IntColumn get placeId => integer().nullable().references(
+    PlacesTable,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
