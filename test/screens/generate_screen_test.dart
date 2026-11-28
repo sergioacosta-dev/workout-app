@@ -15,6 +15,9 @@ import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:workout_app/screens/generate/generate_screen.dart';
 import 'package:workout_app/screens/generate/review_workout_screen.dart';
 import 'package:workout_app/theme/app_theme.dart';
+import 'package:workout_app/domain/owned_equipment.dart';
+
+import '../support/screen_harness.dart' show settle;
 
 late AppDatabase db;
 
@@ -38,6 +41,7 @@ Future<void> _setUp(WidgetTester t) async {
 
 Future<void> _tearDown(WidgetTester t) async {
   await t.pumpWidget(const SizedBox());
+  await t.pump(Duration.zero);
   await t.runAsync(db.close);
 }
 
@@ -46,7 +50,7 @@ Future<void> _pumpApp(WidgetTester t, Widget home,
     UserProfileTableData? profile,
     StatsSnapshot? stats,
     String? reviewMarker}) async {
-  t.view.physicalSize = const Size(320, 700);
+  t.view.physicalSize = const Size(320, 1000);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   final router = GoRouter(routes: [
@@ -69,8 +73,7 @@ Future<void> _pumpApp(WidgetTester t, Widget home,
       ),
     ),
   ));
-  await t.pump();
-  await t.pump(const Duration(milliseconds: 100));
+  await settle(t); // places come from a real drift stream
 }
 
 Future<void> _pumpGenerate(WidgetTester t,
@@ -198,4 +201,131 @@ void main() {
       await _tearDown(t);
     });
   }
+
+  group('places', () {
+    late int home, gym;
+
+    Future<void> setUpPlaces(WidgetTester t) async {
+      await _setUp(t);
+      await t.runAsync(() async {
+        home = await db.placeDao.createPlace('Home');
+        gym = await db.placeDao.createPlace('Gym');
+        await db.placeDao.updateEquipment(
+          gym,
+          const OwnedEquipment(counts: {'Jump Rope': 1}),
+        );
+      });
+    }
+
+    Future<void> tap(WidgetTester t, Finder f) async {
+      await t.ensureVisible(f);
+      await t.pumpAndSettle();
+      await t.tap(f);
+      await settle(t);
+      await t.pumpAndSettle();
+    }
+
+    Finder chip(String name) => find.widgetWithText(ChoiceChip, name);
+    // Chips scrolled far out of view are unloaded by the list.
+    Future<void> pick(WidgetTester t, String name) async {
+      await t.drag(find.byType(ListView).first, const Offset(0, 3000));
+      await t.pumpAndSettle();
+      await tap(t, chip(name));
+    }
+    Future<PlacesTableData> place(WidgetTester t, int id) async =>
+        (await t.runAsync(() => db.placeDao.placeFor(id)))!;
+
+    testWidgets('the last used place is preselected', (t) async {
+      await setUpPlaces(t);
+      await t.runAsync(() => db.placeDao.markUsed(gym));
+      await _pumpGenerate(t);
+      expect(_selected(t, 'Gym'), isTrue);
+      expect(_selected(t, 'Home'), isFalse);
+      expect(find.text('Jump Rope'), findsOneWidget);
+      expect(find.text('Manage places'), findsOneWidget);
+      await _tearDown(t);
+    });
+
+    testWidgets('picking a place changes equipment, makes it current and keeps '
+        'edited blocks', (t) async {
+      await setUpPlaces(t);
+      await _pumpGenerate(t);
+      expect(find.text('Bodyweight only'), findsOneWidget);
+      await tap(t, find.text('Edit blocks'));
+      await tap(t, find.byTooltip('More').first);
+      expect(find.text('8 exercises'), findsOneWidget);
+      await pick(t, 'Gym');
+      expect(_selected(t, 'Gym'), isTrue);
+      // Collapse the blocks so the equipment summary is on screen.
+      await tap(t, find.text('Edit blocks'));
+      expect(find.text('Jump Rope'), findsOneWidget);
+      expect(find.text('8 exercises'), findsOneWidget);
+      final current = await t.runAsync(() => db.placeDao.placeFor(null));
+      expect(current!.id, gym);
+      await _tearDown(t);
+    });
+
+    testWidgets('a one-session tick is not saved and resets on switching',
+        (t) async {
+      await setUpPlaces(t);
+      await _pumpGenerate(t);
+      await tap(t, find.text('Equipment (this session only)'));
+      final mat = find.widgetWithText(CheckboxListTile, 'Yoga Mat');
+      await tap(t, mat);
+      expect(t.widget<CheckboxListTile>(mat).value, isTrue);
+      expect(
+        OwnedEquipment.decode((await place(t, home)).equipment).counts,
+        isEmpty,
+      );
+      await pick(t, 'Gym');
+      await pick(t, 'Home');
+      await t.ensureVisible(mat);
+      expect(t.widget<CheckboxListTile>(mat).value, isFalse);
+      await _tearDown(t);
+    });
+
+    testWidgets('equipment edited elsewhere shows up and keeps edited blocks',
+        (t) async {
+      await setUpPlaces(t);
+      await _pumpGenerate(t);
+      await tap(t, find.text('Edit blocks'));
+      await tap(t, find.byTooltip('More').first);
+      await t.runAsync(
+        () => db.placeDao.updateEquipment(
+          home,
+          const OwnedEquipment(counts: {'Yoga Mat': 1}),
+        ),
+      );
+      await settle(t);
+      expect(find.text('Yoga Mat'), findsOneWidget);
+      expect(find.text('8 exercises'), findsOneWidget);
+      await _tearDown(t);
+    });
+
+    testWidgets('saving from review stores the picked place', (t) async {
+      await setUpPlaces(t);
+      final ex =
+          (await t.runAsync(() => db.exerciseDao.getAllExercises()))!.first;
+      final draft = GenerateDraft(
+        exercises: [
+          GeneratedExercise(
+              exercise: ex,
+              role: SessionRole.strength,
+              sets: 3,
+              reps: 10,
+              restSec: 60),
+        ],
+        formula: const SessionFormula([FormulaBlock(SessionRole.strength, 1)]),
+        level: FitnessLevel.beginner,
+        availableEquipment: const {},
+        placeId: gym,
+      );
+      await _pumpApp(t, ReviewWorkoutScreen(draft: draft));
+      await tap(t, find.text('Save for later'));
+      await tap(t, find.widgetWithText(FilledButton, 'Save'));
+      final routines = await t.runAsync(db.routineDao.getAllRoutines);
+      expect(routines!.single.placeId, gym);
+      await _tearDown(t);
+    });
+  });
 }

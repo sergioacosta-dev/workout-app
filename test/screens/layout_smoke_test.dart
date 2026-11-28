@@ -67,6 +67,7 @@ void main() {
         }
         expect(t.takeException(), isNull);
         await t.pumpWidget(const SizedBox());
+        await t.pump(Duration.zero); // drift stream cleanup timer
         await t.runAsync(db.close);
       });
     }

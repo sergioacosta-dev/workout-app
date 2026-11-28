@@ -133,6 +133,7 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
       equipment: widget.draft.availableEquipment.keys.join(','),
       estimatedMinutes: _estimatedMinutes(),
       source: 'custom',
+      placeId: widget.draft.placeId,
     );
     for (var i = 0; i < _exercises.length; i++) {
       final g = _exercises[i];

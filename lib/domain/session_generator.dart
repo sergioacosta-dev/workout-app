@@ -40,6 +40,7 @@ class GenerateDraft {
     required this.formula,
     required this.level,
     required this.availableEquipment,
+    this.placeId,
   });
 
   final List<GeneratedExercise> exercises;
@@ -47,11 +48,15 @@ class GenerateDraft {
   final FitnessLevel level;
   final Map<String, int> availableEquipment;
 
+  /// The place it was made for; saved with the workout.
+  final int? placeId;
+
   GenerateDraft copyWith({List<GeneratedExercise>? exercises}) => GenerateDraft(
     exercises: exercises ?? this.exercises,
     formula: formula,
     level: level,
     availableEquipment: availableEquipment,
+    placeId: placeId,
   );
 }
 

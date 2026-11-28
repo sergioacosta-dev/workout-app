@@ -43,6 +43,8 @@ const _longName = 'Seated hamstring stretch with towel!!'; // 40 chars
 
 Future<void> done(WidgetTester t, AppDatabase db) async {
   await t.pumpWidget(const SizedBox());
+  // Lets cancelled drift streams run their zero-duration cleanup timer.
+  await t.pump(Duration.zero);
   await t.runAsync(db.close);
 }
 
@@ -166,12 +168,19 @@ void main() {
         final db = await seededDb(t);
         await pumpScreen(t, const GenerateScreen(),
             db: db, size: Size(w, h), textScale: scale);
-        await t.tap(find.text('Equipment (this session only)'));
+        // Below the fold on short screens: scroll it to the middle first.
+        final section = find.text('Equipment (this session only)');
+        await t.scrollUntilVisible(section, 100,
+            scrollable: find.byType(Scrollable).first);
+        await Scrollable.ensureVisible(t.element(section), alignment: 0.5);
+        await t.pumpAndSettle();
+        await t.tap(section);
         await t.pumpAndSettle();
         await settle(t);
         // Barbell: a plain quantity-stepper item (Dumbbells has its own UI).
         final first = find.widgetWithText(CheckboxListTile, 'Barbell');
-        await t.ensureVisible(first);
+        await Scrollable.ensureVisible(t.element(first), alignment: 0.5);
+        await t.pumpAndSettle();
         await t.tap(first);
         await t.pumpAndSettle();
         expect(find.byIcon(Icons.add_circle_outline), findsOneWidget);

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../data/daos/place_dao.dart';
 import '../../data/database.dart';
 import '../../domain/owned_equipment.dart';
 import '../../domain/session_formula.dart';
 import '../../domain/session_generator.dart';
 import '../../domain/stat_engine.dart';
 import '../../providers/database_provider.dart';
+import '../../providers/place_providers.dart';
 import '../../providers/stats_provider.dart';
 import '../../providers/user_profile_provider.dart';
 import '../../theme/app_theme.dart';
@@ -35,12 +37,19 @@ class GenerateScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(userProfileProvider);
+    final places = ref.watch(placesProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('New workout')),
       body: profile.when(
         data: (p) => p == null
             ? const Center(child: Text('Set up your profile first.'))
-            : _FormulaEditor(profile: p),
+            : places.when(
+                data: (all) => _FormulaEditor(profile: p, places: all),
+                loading: () =>
+                    const Center(child: CircularProgressIndicator()),
+                error: (e, _) =>
+                    Center(child: Text('Could not load places: $e')),
+              ),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Could not load profile: $e')),
       ),
@@ -49,9 +58,10 @@ class GenerateScreen extends ConsumerWidget {
 }
 
 class _FormulaEditor extends ConsumerStatefulWidget {
-  const _FormulaEditor({required this.profile});
+  const _FormulaEditor({required this.profile, required this.places});
 
   final UserProfileTableData profile;
+  final List<PlacesTableData> places;
 
   @override
   ConsumerState<_FormulaEditor> createState() => _FormulaEditorState();
@@ -62,10 +72,35 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
       ? widget.profile.timePref
       : _fallbackDuration;
   late List<FormulaBlock> _blocks = _suggested();
-  late OwnedEquipment _equipment =
-      OwnedEquipment.decode(widget.profile.equipment);
+  PlacesTableData? get _place => currentOf(widget.places);
+
+  /// This session's equipment: the place's, plus unsaved tweaks.
+  late OwnedEquipment _equipment = _equipmentOf(_place);
+  static OwnedEquipment _equipmentOf(PlacesTableData? place) =>
+      OwnedEquipment.decode(place?.equipment ?? '');
   Map<String, int> get _available => _equipment.eligibilityCounts;
   late final FitnessLevel _level = levelFromProfile(widget.profile.level);
+
+  @override
+  void didUpdateWidget(_FormulaEditor old) {
+    super.didUpdateWidget(old);
+    final before = currentOf(old.places);
+    if (before?.id != _place?.id || before?.equipment != _place?.equipment) {
+      _equipment = _equipmentOf(_place);
+    }
+  }
+
+  Future<void> _pickPlace(int id) async {
+    try {
+      await ref.read(databaseProvider).placeDao.markUsed(id);
+    } catch (e, st) {
+      debugPrint('Could not switch place: $e\n$st');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not switch place.')),
+      );
+    }
+  }
 
   List<FormulaBlock> _suggested() => List.of(
     defaultFormula(
@@ -150,6 +185,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
         formula: formula,
         level: _level,
         availableEquipment: _available,
+        placeId: _place?.id,
       ),
     );
   }
@@ -174,6 +210,19 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
     ),
   );
 
+  Widget _chip(
+    String label, {
+    required bool selected,
+    required VoidCallback onSelected,
+  }) => ChoiceChip(
+    label: Text(label, overflow: TextOverflow.ellipsis),
+    selected: selected,
+    selectedColor: AppPalette.accent.withValues(alpha: 0.2),
+    side: BorderSide(color: selected ? AppPalette.accent : AppPalette.line),
+    shape: const RoundedRectangleBorder(),
+    onSelected: (_) => onSelected(),
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -186,6 +235,42 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text('Where?', style: theme.textTheme.titleLarge),
+                    TextButton(
+                      onPressed: () => context.push('/places'),
+                      child: const Text('Manage places'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final place in widget.places)
+                    _chip(
+                      place.name,
+                      selected: place.id == _place?.id,
+                      onSelected: () => _pickPlace(place.id),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        CyberPanel(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text('How long?', style: theme.textTheme.titleLarge),
               const SizedBox(height: 12),
               Wrap(
@@ -193,15 +278,10 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
                 runSpacing: 8,
                 children: [
                   for (final d in _durations)
-                    ChoiceChip(
-                      label: Text(d),
+                    _chip(
+                      d,
                       selected: _time == d,
-                      selectedColor: AppPalette.accent.withValues(alpha: 0.2),
-                      side: BorderSide(
-                        color: _time == d ? AppPalette.accent : AppPalette.line,
-                      ),
-                      shape: const RoundedRectangleBorder(),
-                      onSelected: (_) => setState(() {
+                      onSelected: () => setState(() {
                         _time = d;
                         _blocks = _suggested();
                       }),
@@ -290,6 +370,9 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
           ),
           children: [
             EquipmentPicker(
+              // The picker reads `initial` once: a new place or an edit of
+              // it needs a new picker. Session tweaks do not change the key.
+              key: ValueKey('${_place?.id}:${_place?.equipment}'),
               initial: _equipment,
               onChanged: (next) => setState(() => _equipment = next),
             ),
