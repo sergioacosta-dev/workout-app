@@ -15,11 +15,6 @@ class ExerciseDao extends DatabaseAccessor<AppDatabase>
   Future<List<ExercisesTableData>> getByStyle(String style) =>
       (select(exercisesTable)..where((e) => e.style.equals(style))).get();
 
-  Future<List<ExercisesTableData>> getByEquipment(String equipment) =>
-      (select(exercisesTable)
-            ..where((e) => e.equipment.equals(equipment)))
-          .get();
-
   Future<List<ExercisesTableData>> search(String query) {
     final safe = query.replaceAll('%', '').replaceAll('_', '');
     return (select(exercisesTable)

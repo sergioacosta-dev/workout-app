@@ -689,4 +689,24 @@ void main() {
       await _tearDown(t);
     });
   });
+
+  testWidgets('a saved workout still opens and logs when its place lacks the '
+      'gear', (t) async {
+    // Barbell Squat in a routine, with a place that owns nothing.
+    final rid = await _setUpDb(t, [(_squat, 1, 10, null)]);
+    await t.runAsync(() async {
+      final squat = (await db.exerciseDao.getAllExercises())
+          .firstWhere((e) => e.name == _squat);
+      await db.exerciseDao
+          .updateExercise(squat.copyWith(equipment: 'barbell+squat rack'));
+    });
+    await _pumpScreen(t, rid, equipment: '{}');
+    expect(find.widgetWithText(TextField, 'Weight (lb, optional)'),
+        findsOneWidget);
+    await _tapText(t, 'Finish workout');
+    final sets =
+        (await t.runAsync(() => db.select(db.sessionSetsTable).get()))!;
+    expect(sets.single.reps, 10);
+    await _tearDown(t);
+  });
 }

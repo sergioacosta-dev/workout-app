@@ -25,11 +25,6 @@ void main() {
     expect(yoga.every((e) => e.style == 'yoga'), isTrue);
   });
 
-  test('filters by equipment', () async {
-    final bodyweight = await db.exerciseDao.getByEquipment('none');
-    expect(bodyweight, isNotEmpty);
-  });
-
   test('yoga exercises are hold-based', () async {
     final yoga = await db.exerciseDao.getByStyle('yoga');
     expect(yoga.every((e) => e.isHold), isTrue);

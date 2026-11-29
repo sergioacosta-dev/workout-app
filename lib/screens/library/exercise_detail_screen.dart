@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/equipment_needs.dart';
 import '../../data/coaching/coaching_library.dart';
 import '../../data/database.dart';
 import '../../domain/coaching.dart';
@@ -110,11 +111,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           DifficultyBadge(level: exercise.tier),
-          Text(
-            exercise.equipment == 'none'
-                ? 'No equipment'
-                : 'Needs: ${exercise.equipment}',
-          ),
+          Text(equipmentLabel(exercise.equipment)),
         ],
       ),
       const SizedBox(height: 12),

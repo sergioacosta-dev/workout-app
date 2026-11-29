@@ -1,3 +1,4 @@
+import 'equipment_needs.dart';
 import 'owned_equipment.dart';
 import 'weight_units.dart';
 
@@ -109,7 +110,7 @@ String? weightAdvice({
   required int requiredQty,
   required OwnedEquipment owned,
 }) {
-  switch (equipment.toLowerCase()) {
+  switch (primaryEquipment(equipment)) {
     case 'dumbbells':
       final usable = [
         for (final e in owned.dumbbellsKg.entries)
@@ -119,7 +120,7 @@ String? weightAdvice({
       final noun = requiredQty > 1 ? 'dumbbells' : 'dumbbell';
       return 'Use your ${formatWeight(usable.first, owned.unit)} $noun, '
           'or no weight.';
-    case 'barbell':
+    case 'barbell' || 'ez curl bar' || 'trap bar':
       return 'Use the lightest load, or an empty bar.';
     case 'kettlebell':
       return 'Use your lightest kettlebell.';
@@ -127,6 +128,24 @@ String? weightAdvice({
       return 'Use your lightest medicine ball.';
     case 'resistance bands':
       return 'Use your lightest band.';
+    case 'cable machine' ||
+        'smith machine' ||
+        'leg press' ||
+        'hack squat machine' ||
+        'leg extension machine' ||
+        'leg curl machine' ||
+        'hip abductor machine' ||
+        'hip adductor machine' ||
+        'calf raise machine' ||
+        'lat pulldown machine' ||
+        'seated row machine' ||
+        'chest press machine' ||
+        'shoulder press machine' ||
+        'pec deck':
+      return 'Start with the lightest setting.';
+    case 'assisted pull-up machine':
+      // Here the lightest setting would be the hardest.
+      return 'Start with plenty of assistance.';
     default:
       return null;
   }

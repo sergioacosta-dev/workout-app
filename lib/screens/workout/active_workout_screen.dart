@@ -7,6 +7,7 @@ import '../../data/coaching/coaching_library.dart';
 import '../../data/daos/session_dao.dart';
 import '../../data/database.dart';
 import '../../domain/dumbbell_suggestion.dart';
+import '../../domain/equipment_needs.dart';
 import '../../domain/owned_equipment.dart';
 import '../../domain/rep_range.dart';
 import '../../domain/weight_units.dart';
@@ -136,12 +137,10 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
   }
 
   static bool _usesDumbbells(ExercisesTableData e) =>
-      e.equipment == 'dumbbells';
+      primaryEquipment(e.equipment) == 'dumbbells';
 
-  /// Rep moves with equipment take a weight, and so do timed dumbbell moves
-  /// (carries). Other holds don't.
   static bool _takesWeight(ExercisesTableData e) =>
-      _usesDumbbells(e) || (!e.isHold && e.equipment != 'none');
+      takesWeight(equipment: e.equipment, isHold: e.isHold);
 
   WeightUnit get _unit => _owned.unit;
 
