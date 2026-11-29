@@ -1,6 +1,11 @@
 import '../../domain/coaching.dart';
 import 'cardio_coaching.dart';
 import 'core_coaching.dart';
+import 'gym_dumbbell_coaching.dart';
+import 'gym_barbell_coaching.dart';
+import 'gym_cable_coaching.dart';
+import 'gym_machine_coaching.dart';
+import 'gym_gear_coaching.dart';
 import 'gym_other_coaching.dart';
 import 'gym_strength_coaching.dart';
 import 'mobility_coaching.dart';
@@ -29,4 +34,9 @@ const Map<String, Coaching> kCoaching = {
   ...warmupCoaching,
   ...gymStrengthCoaching,
   ...gymOtherCoaching,
+  ...gymDumbbellCoaching,
+  ...gymBarbellCoaching,
+  ...gymCableCoaching,
+  ...gymMachineCoaching,
+  ...gymGearCoaching,
 };

@@ -114,7 +114,8 @@ const gymStrengthCoaching = <String, Coaching>{
       CoachingMistake(
         mistake: 'The bar is pulled behind the neck.',
         question: 'Did the bar stay in front of your face and chest?',
-        fix: 'Always pull to your upper chest. Behind the neck strains shoulders.',
+        fix:
+            'Always pull to your upper chest. Behind the neck strains shoulders.',
       ),
       CoachingMistake(
         mistake: 'The body swings back to move the weight.',

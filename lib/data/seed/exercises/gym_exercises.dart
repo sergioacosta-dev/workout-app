@@ -1,9 +1,14 @@
 import '../../database.dart';
 import '../exercise_seed_helper.dart';
+import 'gym_barbell_exercises.dart';
+import 'gym_cable_exercises.dart';
+import 'gym_dumbbell_exercises.dart';
+import 'gym_gear_exercises.dart';
+import 'gym_machine_exercises.dart';
 
 // Gym-equipment presets, spread into the role lists next to this file.
 
-final List<ExercisesTableCompanion> gymStrengthExercises = [
+final List<ExercisesTableCompanion> _strengthSamples = [
   presetExercise(
     'Barbell Bench Press',
     'chest,triceps',
@@ -63,7 +68,7 @@ final List<ExercisesTableCompanion> gymStrengthExercises = [
   ),
 ];
 
-final List<ExercisesTableCompanion> gymCardioExercises = [
+final List<ExercisesTableCompanion> _cardioSamples = [
   presetExercise(
     'Treadmill Walk or Jog',
     'legs,cardio',
@@ -74,7 +79,7 @@ final List<ExercisesTableCompanion> gymCardioExercises = [
   ),
 ];
 
-final List<ExercisesTableCompanion> gymCoreExercises = [
+final List<ExercisesTableCompanion> _coreSamples = [
   presetExercise(
     'Kneeling Ab Wheel Rollout',
     'core',
@@ -85,7 +90,7 @@ final List<ExercisesTableCompanion> gymCoreExercises = [
   ),
 ];
 
-final List<ExercisesTableCompanion> gymMobilityExercises = [
+final List<ExercisesTableCompanion> _mobilitySamples = [
   presetExercise(
     'Foam Roll Quads',
     'quads',
@@ -95,4 +100,35 @@ final List<ExercisesTableCompanion> gymMobilityExercises = [
     role: 'mobility',
     isHold: true,
   ),
+];
+
+final _gear = [
+  ...gymDumbbellExercises,
+  ...gymBarbellExercises,
+  ...gymCableExercises,
+  ...gymMachineExercises,
+  ...gymGearExercises,
+];
+
+Iterable<ExercisesTableCompanion> _gearOf(String role) =>
+    _gear.where((e) => e.role.value == role);
+
+final List<ExercisesTableCompanion> gymStrengthExercises = [
+  ..._strengthSamples,
+  ..._gearOf('strength'),
+];
+
+final List<ExercisesTableCompanion> gymCardioExercises = [
+  ..._cardioSamples,
+  ..._gearOf('cardio'),
+];
+
+final List<ExercisesTableCompanion> gymCoreExercises = [
+  ..._coreSamples,
+  ..._gearOf('core'),
+];
+
+final List<ExercisesTableCompanion> gymMobilityExercises = [
+  ..._mobilitySamples,
+  ..._gearOf('mobility'),
 ];

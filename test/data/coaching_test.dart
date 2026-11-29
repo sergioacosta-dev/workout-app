@@ -2,6 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:workout_app/data/coaching/cardio_coaching.dart';
 import 'package:workout_app/data/coaching/coaching_library.dart';
 import 'package:workout_app/data/coaching/core_coaching.dart';
+import 'package:workout_app/data/coaching/gym_dumbbell_coaching.dart';
+import 'package:workout_app/data/coaching/gym_barbell_coaching.dart';
+import 'package:workout_app/data/coaching/gym_cable_coaching.dart';
+import 'package:workout_app/data/coaching/gym_machine_coaching.dart';
+import 'package:workout_app/data/coaching/gym_gear_coaching.dart';
 import 'package:workout_app/data/coaching/gym_other_coaching.dart';
 import 'package:workout_app/data/coaching/gym_strength_coaching.dart';
 import 'package:workout_app/data/coaching/mobility_coaching.dart';
@@ -80,6 +85,11 @@ void main() {
       warmupCoaching,
       gymStrengthCoaching,
       gymOtherCoaching,
+      gymDumbbellCoaching,
+      gymBarbellCoaching,
+      gymCableCoaching,
+      gymMachineCoaching,
+      gymGearCoaching,
     ];
     expect(kCoaching.length, parts.fold<int>(0, (n, m) => n + m.length));
   });

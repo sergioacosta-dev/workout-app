@@ -72,7 +72,7 @@ void main() {
         reason: entry.key,
       );
     }
-    expect(byName, hasLength(172));
+    expect(byName, hasLength(239));
   });
 
   test('the gaps now have tagged exercises', () {
