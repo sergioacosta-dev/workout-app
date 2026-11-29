@@ -113,11 +113,39 @@ void main() {
     expect(find.text('Add weight'), findsOneWidget);
   });
 
-  testWidgets('other equipment keeps its quantity stepper', (t) async {
+  testWidgets('other equipment is a plain tick with no quantity buttons',
+      (t) async {
     await pumpPicker(t, const OwnedEquipment());
-    await t.tap(find.widgetWithText(CheckboxListTile, 'Yoga Mat'));
+    final mat = find.widgetWithText(CheckboxListTile, 'Yoga Mat');
+    await t.ensureVisible(mat);
+    await settle(t);
+    await t.tap(mat);
     await settle(t);
     expect(latest.counts['Yoga Mat'], 1);
+    expect(find.byIcon(Icons.add_circle_outline), findsNothing);
+  });
+
+  testWidgets('groups are headed and Full gym ticks the gym', (t) async {
+    await pumpPicker(t, const OwnedEquipment());
+    for (final heading in [
+      'Free weights',
+      'Racks and benches',
+      'Cables and machines',
+      'Cardio',
+      'Other gear',
+    ]) {
+      expect(find.text(heading), findsOneWidget, reason: heading);
+    }
+    expect(find.text('Add equipment'), findsNothing);
+    await t.tap(find.text('Full gym'));
+    await settle(t);
+    expect(latest.counts['Treadmill'], 1);
+    expect(latest.counts.containsKey('Chair'), isFalse);
+    bool? ticked(String name) => t
+        .widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, name))
+        .value;
+    expect(ticked('Treadmill'), isTrue);
+    expect(ticked('Chair'), isFalse);
   });
 
   testWidgets('the unit toggle is available without Dumbbells ticked', (t) async {

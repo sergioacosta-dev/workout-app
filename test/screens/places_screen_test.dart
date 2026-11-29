@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:workout_app/data/database.dart';
+import 'package:workout_app/domain/equipment_catalog.dart';
 import 'package:workout_app/domain/owned_equipment.dart';
 import 'package:workout_app/providers/database_provider.dart';
 import 'package:workout_app/providers/user_profile_provider.dart';
@@ -191,6 +192,19 @@ void main() {
     expect(find.text('What equipment do you have?'), findsNothing);
     await _tap(t, find.text('Equipment'));
     expect(find.byType(PlacesScreen), findsOneWidget);
+    await _end(t);
+  });
+
+  testWidgets('a long equipment list is cut to two lines', (t) async {
+    await _open(t);
+    await t.runAsync(() async {
+      final home = (await db.placeDao.getPlaces()).single.id;
+      await db.placeDao
+          .updateEquipment(home, withFullGym(const OwnedEquipment()));
+    });
+    await _pump(t);
+    final summary = t.widget<Text>(find.textContaining('Barbell,'));
+    expect(summary.maxLines, 2);
     await _end(t);
   });
 }

@@ -367,6 +367,8 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
           title: const Text('Equipment (this session only)'),
           subtitle: Text(
             _available.isEmpty ? 'Bodyweight only' : _available.keys.join(', '),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
           children: [
             EquipmentPicker(

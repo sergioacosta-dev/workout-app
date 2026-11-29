@@ -15,6 +15,7 @@ import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:workout_app/screens/generate/generate_screen.dart';
 import 'package:workout_app/screens/generate/review_workout_screen.dart';
 import 'package:workout_app/theme/app_theme.dart';
+import 'package:workout_app/domain/equipment_catalog.dart';
 import 'package:workout_app/domain/owned_equipment.dart';
 
 import '../support/screen_harness.dart' show settle;
@@ -228,7 +229,7 @@ void main() {
     Finder chip(String name) => find.widgetWithText(ChoiceChip, name);
     // Chips scrolled far out of view are unloaded by the list.
     Future<void> pick(WidgetTester t, String name) async {
-      await t.drag(find.byType(ListView).first, const Offset(0, 3000));
+      await t.drag(find.byType(ListView).first, const Offset(0, 10000));
       await t.pumpAndSettle();
       await tap(t, chip(name));
     }
@@ -325,6 +326,34 @@ void main() {
       await tap(t, find.widgetWithText(FilledButton, 'Save'));
       final routines = await t.runAsync(db.routineDao.getAllRoutines);
       expect(routines!.single.placeId, gym);
+      await _tearDown(t);
+    });
+  
+    testWidgets('a Full gym workout saves only the gear it uses', (t) async {
+      await setUpPlaces(t);
+      final bench = (await t.runAsync(() => db.exerciseDao.getAllExercises()))!
+          .firstWhere((e) => e.name == 'Dumbbell Bench Press')
+          .copyWith(equipment: 'dumbbells+bench');
+      final draft = GenerateDraft(
+        exercises: [
+          GeneratedExercise(
+              exercise: bench,
+              role: SessionRole.strength,
+              sets: 3,
+              reps: 10,
+              restSec: 60),
+        ],
+        formula: const SessionFormula([FormulaBlock(SessionRole.strength, 1)]),
+        level: FitnessLevel.beginner,
+        availableEquipment:
+            withFullGym(const OwnedEquipment()).eligibilityCounts,
+        placeId: gym,
+      );
+      await _pumpApp(t, ReviewWorkoutScreen(draft: draft));
+      await tap(t, find.text('Save for later'));
+      await tap(t, find.widgetWithText(FilledButton, 'Save'));
+      final routines = await t.runAsync(db.routineDao.getAllRoutines);
+      expect(routines!.single.equipment, 'Dumbbells, Bench');
       await _tearDown(t);
     });
   });

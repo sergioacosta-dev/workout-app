@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/equipment_catalog.dart';
 import '../../domain/owned_equipment.dart';
 import '../database.dart';
 import '../tables/places_table.dart';
@@ -115,6 +116,19 @@ class PlaceDao extends DatabaseAccessor<AppDatabase> with _$PlaceDaoMixin {
       orElse: () => places.first,
     );
     await updateEquipment(home.id, owned);
+  });
+
+  /// Runs on every launch: turns typed equipment names into built-in items
+  /// and removes the rest. Writes only places that change.
+  Future<void> cleanEquipmentNames() => transaction(() async {
+    for (final p in await getPlaces()) {
+      final next = cleanedEquipment(
+        OwnedEquipment.decode(p.equipment),
+      ).encode();
+      if (next != p.equipment) {
+        await _write(p.id, PlacesTableCompanion(equipment: Value(next)));
+      }
+    }
   });
 
   Future<void> _write(int id, PlacesTableCompanion values) =>

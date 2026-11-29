@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../domain/equipment_catalog.dart';
 import '../../domain/rep_range.dart';
 import '../../domain/session_generator.dart';
 import '../../domain/stat_engine.dart';
@@ -130,7 +131,9 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
       style: 'mixed',
       goal: '',
       level: widget.draft.level.name,
-      equipment: widget.draft.availableEquipment.keys.join(','),
+      equipment: equipmentSummary(
+        _exercises.map((g) => g.exercise.equipment),
+      ),
       estimatedMinutes: _estimatedMinutes(),
       source: 'custom',
       placeId: widget.draft.placeId,

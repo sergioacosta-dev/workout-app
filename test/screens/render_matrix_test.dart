@@ -22,6 +22,7 @@ import 'package:workout_app/domain/stat_mapping.dart';
 import 'package:workout_app/providers/stats_provider.dart';
 import 'package:workout_app/screens/home/home_screen.dart';
 import 'package:workout_app/screens/onboarding/onboarding_screen.dart';
+import 'package:workout_app/domain/equipment_catalog.dart';
 import 'package:workout_app/domain/owned_equipment.dart';
 import 'package:workout_app/screens/assessment/assessment_rating_screen.dart';
 import 'package:workout_app/domain/weight_units.dart';
@@ -120,7 +121,7 @@ void main() {
         await t.tap(find.text('Equipment (this session only)'));
         await t.pumpAndSettle();
         await settle(t);
-        expect(find.text('Add equipment'), findsOneWidget);
+        expect(find.text('Full gym'), findsOneWidget);
         expect(t.takeException(), isNull);
         await shoot(t, 'generate-equipment-$tag');
         await done(t, db);
@@ -165,7 +166,7 @@ void main() {
 
   group('Equipment picker and tap feedback', () {
     for (final (w, h, scale) in [(360.0, 800.0, 1.3), (360.0, 640.0, 1.3)]) {
-      testWidgets('equipment selected + long custom name ${w}x${h}x$scale',
+      testWidgets('equipment selected + Full gym ${w}x${h}x$scale',
           (t) async {
         final db = await seededDb(t);
         await pumpScreen(t, const GenerateScreen(),
@@ -185,22 +186,13 @@ void main() {
         await t.pumpAndSettle();
         await t.tap(first);
         await t.pumpAndSettle();
-        expect(find.byIcon(Icons.add_circle_outline), findsOneWidget);
         expect(t.takeException(), isNull);
-        // Custom item with a very long name, selected on add.
-        final add = find.text('Add equipment');
-        await Scrollable.ensureVisible(t.element(add), alignment: 0.5);
+        final full = find.text('Full gym');
+        await Scrollable.ensureVisible(t.element(full), alignment: 0.5);
         await t.pumpAndSettle();
-        await t.tap(add);
-        await t.pumpAndSettle();
-        await t.enterText(find.byType(TextField), 'Adjustable weight bench ' * 3);
-        await t.tap(find.widgetWithText(FilledButton, 'Add'));
-        await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)),
-        );
+        await t.tap(full);
         await t.pumpAndSettle();
         await settle(t);
-        expect(find.byIcon(Icons.add_circle_outline), findsNWidgets(2));
         expect(t.takeException(), isNull);
         await shoot(t, 'generate-equipment-selected-${w.toInt()}x${h.toInt()}x$scale');
         await done(t, db);
@@ -838,30 +830,22 @@ void main() {
         await done(t, db);
       });
 
-      testWidgets('picker long custom name $tag', (t) async {
+      testWidgets('picker full gym $tag', (t) async {
         final db = await seededDb(t);
-        await t.runAsync(
-          () => db.equipmentDao.addCustomEquipment(
-            'Adjustable weight bench with leg developer attachment',
-          ),
-        );
         await pumpScreen(
           t,
-          host(OwnedEquipment(
-            counts: {
-              'Adjustable weight bench with leg developer attachment': 1,
-            },
+          host(withFullGym(OwnedEquipment(
             dumbbellsKg: {4.54: 2},
             unit: WeightUnit.kg,
-          )),
+          ))),
           db: db,
           size: Size(w, h),
           textScale: scale,
         );
-        expect(find.textContaining('Adjustable weight bench'), findsOneWidget);
+        expect(find.text('Assisted Pull-up Machine'), findsOneWidget);
         expect(find.text('4.5 kg'), findsOneWidget);
         expect(t.takeException(), isNull);
-        await shoot(t, 'picker-long-$tag');
+        await shoot(t, 'picker-full-$tag');
         await done(t, db);
       });
     }

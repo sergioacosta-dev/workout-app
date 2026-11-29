@@ -133,6 +133,8 @@ class PlacesScreen extends ConsumerWidget {
                                 ),
                                 Text(
                                   _summary(place),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
                               ],
