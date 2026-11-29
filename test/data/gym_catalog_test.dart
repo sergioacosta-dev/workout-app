@@ -204,7 +204,14 @@ void main() {
 
   test('a full gym fills every beginner workout with one machine at most', () {
     final available = everything();
-    for (final goal in ['Build muscle', 'Lose weight', 'Stay active']) {
+    for (final goal in [
+      'Build muscle',
+      'Lose weight',
+      'Improve endurance',
+      'Stay active',
+      'Reduce stress',
+      'Improve flexibility',
+    ]) {
       for (final time in ['15 min', '30 min', '45 min', '60 min+']) {
         for (var seed = 0; seed < 20; seed++) {
           final fill = fillFormula(
