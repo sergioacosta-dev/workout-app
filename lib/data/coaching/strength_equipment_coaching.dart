@@ -4,8 +4,9 @@ const strengthEquipmentCoaching = <String, Coaching>{
   'Barbell Squat': Coaching(
     rep: 'squat down and stand back up.',
     setup: [
-      'In a rack, rest the bar on your upper back, not on your neck.',
-      'Set the safety bars just below your lowest squat position.',
+      'In a rack, set the hooks at upper-chest height and the safety bars just below your lowest squat position.',
+      'Rest the bar on your upper back, not on your neck.',
+      'Stand up to lift it off the hooks, step back, and check you are between the safety bars.',
       'Stand with your feet about shoulder-width apart, toes slightly out.',
     ],
     steps: [
@@ -13,6 +14,7 @@ const strengthEquipmentCoaching = <String, Coaching>{
       'Bend your hips and knees to sit down between your heels.',
       'Go as low as you can with a flat back, aiming for thighs parallel.',
       'Drive through your whole foot to stand up.',
+      'After the last rep, walk forward until the bar rests in the hooks.',
     ],
     breathing:
         'Breathe in and brace before lowering. Breathe out as you stand.',

@@ -32,7 +32,7 @@ const _added = <String, (String, int, String, String, String)>{
   'Kettlebell Goblet Squat': ('kettlebell', 1, _str, _b, ''),
   'Trap Bar Shrug': ('trap bar', 1, _str, _b, 'L'),
   'Barbell Curl': ('barbell', 1, _str, _b, 'L'),
-  'Barbell Romanian Deadlift': ('barbell', 1, _str, _b, ''),
+  'Barbell Romanian Deadlift': ('barbell+squat rack', 1, _str, _b, ''),
   'Barbell Hip Thrust': ('barbell+bench', 1, _str, _i, 'L'),
   'Barbell Front Squat': ('barbell+squat rack', 1, _str, _i, ''),
   'Barbell Good Morning': ('barbell+squat rack', 1, _str, _i, ''),
@@ -236,5 +236,23 @@ void main() {
         }
       }
     }
+  });
+
+  // A beginner follows this with real weights: say how the bar gets into
+  // position and how it gets put away.
+  test('rack and lying moves say how to start and finish safely', () {
+    String setup(String name) => kCoaching[name]!.setup.join(' ');
+    String last(String name) => kCoaching[name]!.steps.last;
+    for (final name in ['Barbell Squat', 'Barbell Romanian Deadlift']) {
+      expect(setup(name), contains('hooks'), reason: name);
+      expect(setup(name), contains('step back'), reason: name);
+      expect(last(name), contains('After the last rep'), reason: name);
+      expect(last(name), contains('hooks'), reason: name);
+    }
+    expect(setup('Barbell Romanian Deadlift'), isNot(contains('Pick the bar')));
+    const lying = 'EZ Bar Lying Triceps Extension';
+    expect(setup(lying), contains('lie back'));
+    expect(last(lying), contains('After the last rep'));
+    expect(last(lying), contains('sit up'));
   });
 }

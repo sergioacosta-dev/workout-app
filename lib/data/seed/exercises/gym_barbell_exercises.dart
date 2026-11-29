@@ -13,9 +13,9 @@ final List<ExercisesTableCompanion> gymBarbellExercises = [
   presetExercise(
     'Barbell Romanian Deadlift',
     'hamstrings,glutes',
-    'barbell',
+    'barbell+squat rack',
     'weightlifting',
-    'Standing tall with the bar, push your hips back and slide it down your thighs with a flat back, then drive your hips forward.',
+    'Lift the bar from rack hooks at mid-thigh height. Push your hips back and slide it down your thighs with a flat back, then drive your hips forward.',
     role: 'strength',
   ),
   presetExercise(

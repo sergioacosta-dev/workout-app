@@ -32,14 +32,15 @@ const gymDumbbellCoaching = <String, Coaching>{
   'EZ Bar Lying Triceps Extension': Coaching(
     rep: 'lower the bar behind your head and straighten your arms.',
     setup: [
-      'Lie on the bench with your feet flat on the floor.',
-      'Hold the inner angled grips with your arms straight above your shoulders.',
       'Start light. The bar passes close to your head.',
+      'Sit on the end of the bench holding the inner angled grips, with the bar on your thighs.',
+      'Bring the bar to your chest, lie back with your feet flat, and press it up until your arms are straight.',
     ],
     steps: [
       'Tilt your straight arms back a little.',
       'Bend only your elbows and lower the bar just behind the top of your head.',
       'Straighten your arms to the start.',
+      'After the last rep, lower the bar to your chest and sit up, resting it on your thighs.',
     ],
     breathing: 'Breathe in as you lower. Breathe out as you straighten.',
     cues: ['Upper arms stay still', 'Control the bar'],

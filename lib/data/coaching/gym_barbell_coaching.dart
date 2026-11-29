@@ -33,14 +33,15 @@ const gymBarbellCoaching = <String, Coaching>{
   'Barbell Romanian Deadlift': Coaching(
     rep: 'hinge down and stand back up.',
     setup: [
-      'Pick the bar up with a flat back by bending your hips and knees.',
-      'Stand tall with your feet hip-width apart and knees slightly bent.',
-      'Start light.',
+      'In a rack, set the hooks at about mid-thigh height. Start light.',
+      'Hold the bar just outside your legs and stand up to lift it off the hooks.',
+      'Take a small step back, feet hip-width apart, knees slightly bent.',
     ],
     steps: [
       'Push your hips back and let the bar slide down your thighs.',
       'Stop when you feel a stretch behind your legs, or before your back rounds.',
       'Drive your hips forward to stand tall.',
+      'After the last rep, step forward and lower the bar into the hooks.',
     ],
     breathing: 'Breathe in as you lower. Breathe out as you stand.',
     cues: ['Flat back', 'Bar close to legs'],
