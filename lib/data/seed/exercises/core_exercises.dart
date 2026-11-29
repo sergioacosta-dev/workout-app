@@ -1,5 +1,6 @@
 import '../../database.dart';
 import '../exercise_seed_helper.dart';
+import 'gym_exercises.dart';
 
 final List<ExercisesTableCompanion> coreExercises = [
   presetExercise(
@@ -157,4 +158,5 @@ final List<ExercisesTableCompanion> coreExercises = [
     'Lie face down with hands under your chin. Lift your chest a few inches, pause, and lower slowly.',
     role: 'core',
   ),
+  ...gymCoreExercises,
 ];

@@ -1,5 +1,6 @@
 import '../../database.dart';
 import '../exercise_seed_helper.dart';
+import 'gym_exercises.dart';
 
 final List<ExercisesTableCompanion> mobilityExercises = [
   presetExercise(
@@ -292,4 +293,5 @@ final List<ExercisesTableCompanion> mobilityExercises = [
     role: 'mobility',
     isHold: true,
   ),
+  ...gymMobilityExercises,
 ];

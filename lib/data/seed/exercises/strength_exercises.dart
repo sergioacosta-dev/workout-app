@@ -1,11 +1,12 @@
 import '../../database.dart';
 import '../exercise_seed_helper.dart';
+import 'gym_exercises.dart';
 
 final List<ExercisesTableCompanion> strengthExercises = [
   presetExercise(
     'Barbell Squat',
     'quads,glutes,hamstrings',
-    'barbell',
+    'barbell+squat rack',
     'weightlifting',
     'Stand with barbell on upper back. Squat until thighs are parallel. Drive through your whole foot to stand.',
     role: 'strength',
@@ -13,7 +14,7 @@ final List<ExercisesTableCompanion> strengthExercises = [
   presetExercise(
     'Dumbbell Bench Press',
     'chest,triceps,shoulders',
-    'dumbbells',
+    'dumbbells+bench',
     'weightlifting',
     'Lie on bench. Press dumbbells up until arms are extended. Lower with control.',
     requiredQty: 2,
@@ -215,7 +216,7 @@ final List<ExercisesTableCompanion> strengthExercises = [
   presetExercise(
     'Barbell Overhead Press',
     'shoulders,triceps',
-    'barbell',
+    'barbell+squat rack',
     'weightlifting',
     'Press the bar from shoulders to overhead. Brace your core and avoid leaning back.',
     role: 'strength',
@@ -713,4 +714,5 @@ final List<ExercisesTableCompanion> strengthExercises = [
     'Stand with your back against a wall. Slide your arms up and down the wall as far as is comfortable.',
     role: 'strength',
   ),
+  ...gymStrengthExercises,
 ];

@@ -1078,4 +1078,53 @@ void main() {
       });
     }
   });
+
+  group('Gym equipment', () {
+    final sizes = [
+      for (final (w, scale) in kScreenMatrix) (w, 800.0, scale),
+      ...kShortScreenMatrix,
+    ];
+    for (final (w, h, scale) in sizes) {
+      final tag = '${w.toInt()}x${h.toInt()}x$scale';
+
+      testWidgets('exercise needing three items $tag', (t) async {
+        final db = await seededDb(t);
+        final id = (await t.runAsync(() => db.exerciseDao.getAllExercises()))!
+            .firstWhere((e) => e.name == 'Barbell Bench Press')
+            .id;
+        await pumpScreen(t, ExerciseDetailScreen(exerciseId: id),
+            db: db, size: Size(w, h), textScale: scale);
+        expect(find.text('Needs: barbell, bench, squat rack'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'detail-three-needs-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('home card with a long gear list $tag', (t) async {
+        final db = await seededDb(t);
+        await t.runAsync(() => db.routineDao.createRoutine(
+              name: 'Gym day',
+              description: '',
+              style: 'mixed',
+              goal: '',
+              level: 'beginner',
+              equipment: equipmentSummary([
+                'barbell+bench+squat rack',
+                'dumbbells+incline bench',
+                'cable machine',
+                'lat pulldown machine',
+              ]),
+              estimatedMinutes: 30,
+            ));
+        await pumpScreen(t, const HomeScreen(),
+            db: db, size: Size(w, h), textScale: scale);
+        await t.scrollUntilVisible(find.text('Gym day'), 200);
+        await settle(t);
+        expect(find.textContaining('Dumbbells, Barbell'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'home-gym-card-$tag');
+        await done(t, db);
+      });
+    }
+  });
 }

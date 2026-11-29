@@ -1,5 +1,6 @@
 import '../../database.dart';
 import '../exercise_seed_helper.dart';
+import 'gym_exercises.dart';
 
 final List<ExercisesTableCompanion> cardioExercises = [
   presetExercise(
@@ -149,4 +150,5 @@ final List<ExercisesTableCompanion> cardioExercises = [
     'March on the spot, lifting your knees to hip height and swinging your arms. Low impact: keep one foot on the floor at all times.',
     role: 'cardio',
   ),
+  ...gymCardioExercises,
 ];

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
 import 'package:workout_app/domain/equipment_eligibility.dart';
+import 'package:workout_app/domain/equipment_needs.dart';
 import 'package:workout_app/domain/movement_pattern.dart';
 import 'package:workout_app/domain/session_formula.dart';
 import 'package:workout_app/domain/session_generator.dart';
@@ -176,7 +177,7 @@ void main() {
   test('each preset equipment item has at least 3 exercises', () {
     for (final name in _presetEquipment) {
       expect(
-        all.where((e) => e.equipment == name).length,
+        all.where((e) => equipmentNeeds(e.equipment).contains(name)).length,
         greaterThanOrEqualTo(_singleUseEquipment.contains(name) ? 1 : 3),
         reason: name,
       );

@@ -119,7 +119,7 @@ void main() {
       gym = await db.placeDao.createPlace('Gym');
       await db.placeDao.updateEquipment(
         gym,
-        const OwnedEquipment(counts: {'Barbell': 1}),
+        const OwnedEquipment(counts: {'Barbell': 1, 'Squat Rack': 1}),
       );
     });
     await pumpScreen(t, const LibraryScreen(), db: db);
