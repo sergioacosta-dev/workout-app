@@ -1,3 +1,20 @@
+import '../data/database.dart';
+
+/// Cardio machines: one steady effort rather than short intervals.
+const kCardioMachines = {
+  'treadmill',
+  'exercise bike',
+  'elliptical',
+  'rowing machine',
+  'stair climber',
+};
+
+/// A machine session lasts this long per cardio slot it replaces.
+const kMachineSecondsPerSlot = 240;
+
+bool isCardioMachine(ExercisesTableData e) =>
+    e.role == 'cardio' && kCardioMachines.contains(primaryEquipment(e.equipment));
+
 /// An exercise's equipment text lists everything it needs, joined by "+".
 /// The first item is the one that gets loaded; "none" means nothing.
 List<String> equipmentNeeds(String raw) => [
@@ -16,12 +33,8 @@ String equipmentLabel(String raw) {
 /// Gear with nothing to type a weight for. Assisted pull-ups are here because
 /// there more weight means easier.
 const _noWeightBox = {
+  ...kCardioMachines,
   'jump rope',
-  'treadmill',
-  'exercise bike',
-  'elliptical',
-  'rowing machine',
-  'stair climber',
   'battle ropes',
   'assisted pull-up machine',
   'foam roller',

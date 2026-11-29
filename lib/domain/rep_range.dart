@@ -6,10 +6,15 @@
 /// "3 x 8–12 reps", "2 x 30s" for a timed move, or just "3 sets" when the
 /// move has neither reps nor a duration.
 String prescriptionText(int sets, int? reps, int? durationSec) {
-  if (durationSec != null) return '$sets x ${durationSec}s';
+  if (durationSec != null) return '$sets x ${formatDuration(durationSec)}';
   if (reps != null) return '$sets x ${formatRepRange(reps)} reps';
   return sets == 1 ? '1 set' : '$sets sets';
 }
+
+/// Whole minutes from two minutes up ("12 min"), otherwise seconds ("60s").
+String formatDuration(int seconds) => seconds >= 120 && seconds % 60 == 0
+    ? '${seconds ~/ 60} min'
+    : '${seconds}s';
 
 /// "8–12" (en dash).
 String formatRepRange(int target) {

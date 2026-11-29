@@ -1,3 +1,4 @@
+import 'equipment_needs.dart';
 import 'dart:math';
 
 import 'package:workout_app/data/database.dart';
@@ -156,18 +157,35 @@ SessionFill fillFormula({
   final chosenIds = <int>{};
   final exercises = <GeneratedExercise>[];
   final unfilled = <SessionRole>[];
+  // A cardio machine may only take the first cardio slot, and then it stands
+  // in for all of them.
+  final cardioSlots = formula.blocks
+      .where((b) => b.role == SessionRole.cardio)
+      .fold(0, (sum, b) => sum + b.count);
+  var machineAllowed = true;
+  var machineChosen = false;
 
   for (final block in formula.blocks) {
     final usedMuscles = <String>{};
     final usedPatterns = <MovementPattern>{};
     final isStrength = block.role == SessionRole.strength;
+    final isCardio = block.role == SessionRole.cardio;
     for (var slot = 0; slot < block.count; slot++) {
+      if (isCardio && machineChosen) continue;
+      final allowMachine = isCardio && machineAllowed;
+      if (isCardio) machineAllowed = false;
       final candidates = _candidates(
         pool: pool,
         availableEquipment: availableEquipment,
         role: block.role,
         level: level,
-      ).where((e) => !chosenIds.contains(e.id)).toList();
+      )
+          .where(
+            (e) =>
+                !chosenIds.contains(e.id) &&
+                (allowMachine || !isCardioMachine(e)),
+          )
+          .toList();
       if (candidates.isEmpty) {
         unfilled.add(block.role);
         continue;
@@ -195,13 +213,31 @@ SessionFill fillFormula({
       chosenIds.add(pick.id);
       usedMuscles.add(_primaryMuscle(pick));
       usedPatterns.add(patternOf(pick));
-      exercises.add(prescribe(pick, block.role, level, jitter: rng));
+      if (isCardioMachine(pick)) {
+        machineChosen = true;
+        exercises.add(_steady(pick, kMachineSecondsPerSlot * cardioSlots));
+      } else {
+        exercises.add(prescribe(pick, block.role, level, jitter: rng));
+      }
     }
   }
   return SessionFill(exercises: exercises, unfilled: unfilled);
 }
 
+/// One steady set of a cardio machine.
+GeneratedExercise _steady(ExercisesTableData e, int seconds) =>
+    GeneratedExercise(
+      exercise: e,
+      role: SessionRole.cardio,
+      sets: 1,
+      reps: null,
+      durationSec: seconds,
+      restSec: 15,
+    );
+
 /// One random eligible exercise for [role] not in [excludeExerciseIds], or null.
+/// A cardio machine is offered only when [machineSeconds] is given (the one
+/// being replaced was a machine), and keeps that length.
 GeneratedExercise? pickReplacement({
   required List<ExercisesTableData> pool,
   required Set<int> excludeExerciseIds,
@@ -209,17 +245,23 @@ GeneratedExercise? pickReplacement({
   required SessionRole role,
   required FitnessLevel level,
   Random? random,
+  int? machineSeconds,
 }) {
   final candidates = _candidates(
     pool: pool,
     availableEquipment: availableEquipment,
     role: role,
     level: level,
-  ).where((e) => !excludeExerciseIds.contains(e.id)).toList();
+  )
+      .where(
+        (e) =>
+            !excludeExerciseIds.contains(e.id) &&
+            (machineSeconds != null || !isCardioMachine(e)),
+      )
+      .toList();
   if (candidates.isEmpty) return null;
-  return prescribe(
-    candidates[(random ?? Random()).nextInt(candidates.length)],
-    role,
-    level,
-  );
+  final pick = candidates[(random ?? Random()).nextInt(candidates.length)];
+  return isCardioMachine(pick)
+      ? _steady(pick, machineSeconds!)
+      : prescribe(pick, role, level);
 }

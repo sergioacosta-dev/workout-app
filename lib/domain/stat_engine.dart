@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../data/database.dart';
 import 'assessment_ladder.dart';
+import 'equipment_needs.dart';
 import 'stat_mapping.dart';
 
 /// Stats below this read as "weak" and steer the generator.
@@ -53,7 +54,10 @@ class SetRecord {
 /// flag decides; when the flag's own field is missing, the other is used.
 double setValue(SetRecord s) {
   final reps = max(0, s.reps ?? 0).toDouble();
-  final hold = max(0, s.holdSec ?? 0) / 3;
+  // A long machine effort must not swamp stamina: 4 minutes count like the one
+  // beginner cardio slot (2 x 30 s) it replaces.
+  final perPoint = isCardioMachine(s.exercise) ? 12 : 3;
+  final hold = max(0, s.holdSec ?? 0) / perPoint;
   final base = s.exercise.isHold
       ? (s.holdSec != null ? hold : reps)
       : (s.reps != null ? reps : hold);

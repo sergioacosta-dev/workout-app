@@ -709,4 +709,11 @@ void main() {
     expect(sets.single.reps, 10);
     await _tearDown(t);
   });
+
+  testWidgets('a long timed row shows minutes', (t) async {
+    final rid = await _setUpDb(t, [('High Knees', 1, null, 720)]);
+    await _pumpScreen(t, rid);
+    expect(find.text('Go for 12 min'), findsOneWidget);
+    await _tearDown(t);
+  });
 }

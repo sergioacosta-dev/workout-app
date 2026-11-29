@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../domain/equipment_catalog.dart';
+import '../../domain/equipment_needs.dart';
 import '../../domain/rep_range.dart';
 import '../../domain/session_generator.dart';
 import '../../domain/stat_engine.dart';
@@ -46,6 +47,8 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
       availableEquipment: widget.draft.availableEquipment,
       role: target.role,
       level: widget.draft.level,
+      machineSeconds:
+          isCardioMachine(target.exercise) ? target.durationSec : null,
     );
     if (!mounted) return;
     if (replacement == null) {

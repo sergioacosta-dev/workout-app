@@ -439,7 +439,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                     child: Text(
                       re.durationSec == null
                           ? 'Hold'
-                          : '${ex.isHold ? 'Hold' : 'Go'} for ${re.durationSec}s',
+                          : '${ex.isHold ? 'Hold' : 'Go'} for '
+                              '${formatDuration(re.durationSec!)}',
                       style: text.headlineLarge,
                     ),
                   )
@@ -530,7 +531,7 @@ class _LastTimeCard extends StatelessWidget {
 
   String get _summary {
     final base = last.holdSec != null && (isHold || last.reps == null)
-        ? '${last.holdSec}s${isHold ? ' hold' : ''}'
+        ? '${formatDuration(last.holdSec!)}${isHold ? ' hold' : ''}'
         : last.reps != null
             ? '${last.sets} x ${last.reps} reps'
             : '${last.sets} sets';
