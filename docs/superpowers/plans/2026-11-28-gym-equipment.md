@@ -41,10 +41,10 @@
 - `List<String> equipmentNeeds(String raw)`: lower-cased names split on `+`; `none` or empty gives `[]`.
 - `String primaryEquipment(String raw)`: first need, else `'none'`.
 - `String equipmentLabel(String raw)`: `'No equipment'` or `'Needs: a, b, c'`.
-- `bool takesWeight({required String equipment, required String role, required bool isHold})`
+- `bool takesWeight({required String equipment, required bool isHold})`
 - `isEligible` keeps its signature: every need must be available; `requiredQty` applies to the first, the rest need 1.
 
-`takesWeight`: false for no needs; then false for role `cardio`; then true for primary `dumbbells`; false when `isHold`; false for primary in `{jump rope, assisted pull-up machine, foam roller, suspension straps, ab wheel, stability ball}`; else true (so pull-up bar and dip moves keep their box).
+`takesWeight`, decided by equipment, not role (Medicine Ball Slam is cardio and keeps its box): false for no needs; true for primary `dumbbells`; false when `isHold`; false for primary in `{jump rope, treadmill, exercise bike, elliptical, rowing machine, stair climber, battle ropes, assisted pull-up machine, foam roller, suspension straps, ab wheel, stability ball}`; else true (so pull-up bar and dip moves keep their box).
 
 `weightAdvice` switches on the primary. Add: `ez curl bar`, `trap bar` use the barbell text; `cable machine, smith machine, leg press, hack squat machine, leg extension machine, leg curl machine, hip abductor machine, hip adductor machine, calf raise machine, lat pulldown machine, seated row machine, chest press machine, shoulder press machine, pec deck` give "Start with the lightest setting."; `assisted pull-up machine` gives "Start with plenty of assistance." (lightest would be hardest).
 
@@ -56,16 +56,17 @@ expect(equipmentNeeds('none'), isEmpty);
 expect(equipmentLabel('dumbbells+bench'), 'Needs: dumbbells, bench');
 // eligibility: 'barbell+bench' is false with only {'Barbell': 1}; true with both
 // 'dumbbells+bench', requiredQty 2: {'Dumbbells': 2, 'Bench': 1} true; {'Dumbbells': 1, 'Bench': 2} false
-expect(takesWeight(equipment: 'pull-up bar', role: 'strength', isHold: false), isTrue);
-expect(takesWeight(equipment: 'jump rope', role: 'warmup', isHold: false), isFalse);
-expect(takesWeight(equipment: 'treadmill', role: 'cardio', isHold: false), isFalse);
-expect(takesWeight(equipment: 'assisted pull-up machine', role: 'strength', isHold: false), isFalse);
-expect(takesWeight(equipment: 'dumbbells+bench', role: 'strength', isHold: true), isTrue);
+expect(takesWeight(equipment: 'pull-up bar', isHold: false), isTrue);
+expect(takesWeight(equipment: 'medicine ball', isHold: false), isTrue); // Medicine Ball Slam
+expect(takesWeight(equipment: 'jump rope', isHold: false), isFalse);
+expect(takesWeight(equipment: 'treadmill', isHold: false), isFalse);
+expect(takesWeight(equipment: 'assisted pull-up machine', isHold: false), isFalse);
+expect(takesWeight(equipment: 'dumbbells+bench', isHold: true), isTrue);
 ```
 Also: `weightAdvice` for `'dumbbells+incline bench'` names the dumbbell; a machine and the assisted text; the workout screen opens a saved routine whose exercise needs gear the place lacks and logs a set; exercise page shows `equipmentLabel`.
 
 - [ ] **Step 2:** Run the new and changed test files. Expected: FAIL (functions undefined).
-- [ ] **Step 3:** Implement; replace every direct `equipment ==` comparison (`grep -rn "\.equipment\b" lib`).
+- [ ] **Step 3:** Implement; replace every direct `equipment ==` comparison (`grep -rn "\.equipment\b" lib`). Delete `ExerciseDao.getByEquipment` and its test (only the test calls it, and exact matching breaks with joined names).
 - [ ] **Step 4:** `flutter test`. Expected: all pass.
 - [ ] **Step 5: Commit** `feat: exercises can require several items`.
 
@@ -88,6 +89,8 @@ Also: `weightAdvice` for `'dumbbells+incline bench'` names the dumbbell; a machi
 - `OwnedEquipment cleanedEquipment(OwnedEquipment owned)`: each `counts` key matched trimmed and case-insensitively to the catalog is renamed (collision keeps the larger count); others dropped.
 - `Future<void> PlaceDao.cleanEquipmentNames()`: applies it to every place, writing only changed rows. Called from `seedProvider`.
 
+Saved-workout cards: `routine_card.dart` shows `routines.equipment`, which review currently fills with every ticked item (42 with Full gym). Add `String equipmentSummary(Iterable<String> needsTexts)` to the catalog file: the distinct needs of the given exercises, in catalog order and display spelling, joined with ", "; none gives "No equipment". `review_workout_screen._save` passes the saved exercises' equipment texts. Also modify `lib/screens/generate/review_workout_screen.dart`. Already saved cards are not rewritten.
+
 Picker: group headings from `kEquipmentGroups`; a "Full gym" button above them (it therefore appears in the place editor, onboarding and New workout); no "Add equipment"; no quantity steppers (only dumbbells ever need more than one, and they have their own weight list). Rows build from the constant, so there is no loading state.
 
 - [ ] **Step 1: Write failing tests.**
@@ -109,6 +112,7 @@ expect(full.counts.containsKey('Doorframe'), isFalse);
 // with weights {4.54: 1}: weights unchanged, no 'Dumbbells' entry in counts
 // catalog: 45 unique names; withFullGym(empty) has 42
 ```
+`equipmentSummary(['dumbbells+bench', 'none', 'bench'])` is `'Dumbbells, Bench'`; `equipmentSummary(['none'])` is `'No equipment'`; saving from review on a Full gym place stores only the chosen exercises' gear.
 Widget: Full gym ticks Treadmill and leaves Chair unticked and reports it through `onChanged`; group headings show; "Add equipment" and quantity steppers are gone. DAO: `cleanEquipmentNames` fixes two places.
 
 - [ ] **Step 2:** Run those files. Expected: FAIL.
@@ -176,7 +180,7 @@ All beginner tier. Retags: Barbell Squat `barbell+squat rack`; Barbell Overhead 
 - [ ] **Step 1: Write failing tests:** the ten rows above (equipment, qty, role, tier, with coaching); the three retags; every preset's `equipmentNeeds` are all in the catalog (compare lower-cased); every preset has non-empty `statWeights`. Update `_presetEquipment` counting in the library test to count exercises whose needs contain the item, and the preset total in the gap test (172).
 - [ ] **Step 2:** Run `test/data`. Expected: FAIL.
 - [ ] **Step 3:** Add the exercises and coaching.
-- [ ] **Step 4:** `flutter test` and `flutter analyze`. Expected: all pass; no new analyzer issues (8 existing). Add picker and review-screen layout cases to the render matrix (full catalog; a three-item "Needs" line) and view the PNGs at 360x640 1.3.
+- [ ] **Step 4:** `flutter test` and `flutter analyze`. Expected: all pass; no new analyzer issues (8 existing). Add layout cases to the render matrix (full-catalog picker; a three-item "Needs" line; a Home card for a workout saved from a Full gym place) and view the PNGs at 360x640 1.3.
 - [ ] **Step 5: Commit** `feat: sample gym exercises and requirement retags`.
 - [ ] **Step 6:** Build `flutter build apk --release --split-per-abi`, serve it, and **STOP for Sergi's review** of the ten guides and the picker. Say plainly that most new items have no exercises yet.
 
