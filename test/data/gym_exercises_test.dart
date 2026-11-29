@@ -70,4 +70,26 @@ void main() {
     ];
     expect(none, isEmpty);
   });
+
+  // Practice paces lift 1 s / hold / lower 3 s, or the reverse. A rep that
+  // begins with the effort (press from the chest, any pull) starts by lifting.
+  test('the samples practise in the order the rep really runs', () {
+    const startsWithLift = {
+      'Incline Dumbbell Press',
+      'Cable Triceps Pushdown',
+      'Lat Pulldown',
+      'Suspension Row',
+      'Trap Bar Deadlift',
+    };
+    for (final name in _samples.keys) {
+      final c = kCoaching[name]!;
+      expect(c.startsWithLift, startsWithLift.contains(name), reason: name);
+      expect(c.oneSided, isFalse, reason: name);
+      expect(
+        c.timerOnly,
+        name == 'Treadmill Walk or Jog' || name == 'Foam Roll Quads',
+        reason: name,
+      );
+    }
+  });
 }

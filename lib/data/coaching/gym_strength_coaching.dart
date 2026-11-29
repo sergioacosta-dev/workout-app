@@ -51,6 +51,7 @@ const gymStrengthCoaching = <String, Coaching>{
     ],
     breathing: 'Breathe out as you press. Breathe in as you lower.',
     cues: ['Wrists over elbows', 'Lower slowly'],
+    startsWithLift: true,
     mistakes: [
       CoachingMistake(
         mistake: 'The bench is set so steep that the shoulders do the work.',
@@ -79,6 +80,7 @@ const gymStrengthCoaching = <String, Coaching>{
     ],
     breathing: 'Breathe out as you push. Breathe in as it rises.',
     cues: ['Elbows stay at your sides', 'Only forearms move'],
+    startsWithLift: true,
     mistakes: [
       CoachingMistake(
         mistake: 'Elbows drift forward and back.',
