@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import '../../domain/profile_questions.dart';
 import '../database.dart';
 import '../tables/user_profile_table.dart';
 
@@ -34,4 +35,17 @@ class UserProfileDao extends DatabaseAccessor<AppDatabase>
           timePref: timePref,
         ));
       });
+
+  /// Writes one answer and leaves every other column alone. The table holds a
+  /// single row, so no filter is needed.
+  Future<void> updateAnswer(ProfileQuestion question, String value) {
+    final v = Value(value);
+    return update(userProfileTable).write(switch (question) {
+      ProfileQuestion.goal => UserProfileTableCompanion(goal: v),
+      ProfileQuestion.why => UserProfileTableCompanion(why: v),
+      ProfileQuestion.level => UserProfileTableCompanion(level: v),
+      ProfileQuestion.style => UserProfileTableCompanion(stylePref: v),
+      ProfileQuestion.time => UserProfileTableCompanion(timePref: v),
+    });
+  }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../domain/owned_equipment.dart';
+import '../../domain/profile_questions.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/user_profile_provider.dart';
 import '../../theme/app_theme.dart';
@@ -46,43 +47,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int get _stepCount => _questions.length + (widget.editing ? 0 : 1);
   bool get _isEquipmentStep => _step == _questions.length;
 
-  final _questions = const [
-    _Question('What is your goal?', [
-      'Build muscle',
-      'Lose weight',
-      'Improve endurance',
-      'Stay active',
-      'Reduce stress',
-      'Improve flexibility',
-    ]),
-    _Question('Why are you working out?', [
-      'General health',
-      'Sport performance',
-      'Aesthetic',
-      'Rehabilitation',
-      'Mental wellness',
-      'Event prep',
-    ]),
-    _Question('What is your fitness level?', [
-      'Beginner',
-      'Intermediate',
-      'Advanced',
-    ]),
-    _Question('What style do you prefer?', [
-      'Weightlifting',
-      'Cardio',
-      'HIIT',
-      'Yoga',
-      'Stretching',
-      'Mixed',
-    ]),
-    _Question('How long per session?', [
-      '15 min',
-      '30 min',
-      '45 min',
-      '60 min+',
-    ]),
-  ];
+  static const _questions = ProfileQuestion.values;
 
   String get _currentAnswer =>
       _isEquipmentStep ? '' : [_goal, _why, _level, _style, _time][_step];
@@ -234,10 +199,4 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
     );
   }
-}
-
-class _Question {
-  final String text;
-  final List<String> options;
-  const _Question(this.text, this.options);
 }
