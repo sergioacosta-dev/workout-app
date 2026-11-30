@@ -4,15 +4,11 @@ import 'package:go_router/go_router.dart';
 import '../../domain/owned_equipment.dart';
 import '../../domain/profile_questions.dart';
 import '../../providers/database_provider.dart';
-import '../../providers/user_profile_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/equipment_picker.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
-  /// When true, answers are pre-filled from the saved profile and finishing
-  /// returns to the previous screen instead of replacing the route.
-  const OnboardingScreen({super.key, this.editing = false});
-  final bool editing;
+  const OnboardingScreen({super.key});
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
 }
@@ -23,28 +19,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   String _why = 'General health';
   String _level = 'Beginner';
   OwnedEquipment _equipment = const OwnedEquipment();
-  // No longer read (equipment lives in places); saved back unchanged.
-  String _profileEquipment = '';
   String _style = 'Mixed';
   String _time = '30 min';
 
-  @override
-  void initState() {
-    super.initState();
-    final p = widget.editing ? ref.read(userProfileProvider).value : null;
-    if (p != null) {
-      _goal = p.goal;
-      _why = p.why;
-      _level = p.level;
-      _style = p.stylePref;
-      _time = p.timePref;
-      _profileEquipment = p.equipment;
-    }
-  }
-
-  // First run ends with an equipment step (it fills "Home"); editing leaves
-  // equipment to the Places screen.
-  int get _stepCount => _questions.length + (widget.editing ? 0 : 1);
+  // The extra last step is equipment; it fills "Home".
+  int get _stepCount => _questions.length + 1;
   bool get _isEquipmentStep => _step == _questions.length;
 
   static const _questions = ProfileQuestion.values;
@@ -71,12 +50,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final db = ref.read(databaseProvider);
     try {
       // Home first: once a profile exists the app leaves onboarding.
-      if (!widget.editing) await db.placeDao.saveHome(_equipment);
+      await db.placeDao.saveHome(_equipment);
       await db.userProfileDao.saveProfile(
         goal: _goal,
         why: _why,
         level: _level,
-        equipment: widget.editing ? _profileEquipment : _equipment.encode(),
+        equipment: _equipment.encode(),
         stylePref: _style,
         timePref: _time,
       );
@@ -89,24 +68,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       return;
     }
     if (!mounted) return;
-    widget.editing ? context.pop() : context.go('/');
+    context.go('/');
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: widget.editing
-          ? AppBar(
-              title: const Text('Edit profile'),
-              actions: [
-                  TextButton(
-                    onPressed: () => context.push('/places'),
-                    child: const Text('Equipment'),
-                  ),
-              ],
-            )
-          : null,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -186,9 +154,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         ? () => setState(() => _step++)
                         : _finish,
                     child: Text(
-                      _step < _stepCount - 1
-                          ? 'Next'
-                          : (widget.editing ? 'Save' : 'Get Started'),
+                      _step < _stepCount - 1 ? 'Next' : 'Get Started',
                     ),
                   ),
                 ],

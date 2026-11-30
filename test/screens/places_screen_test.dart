@@ -35,10 +35,6 @@ Future<void> _pump(WidgetTester t, {String at = '/places'}) async {
     routes: [
       GoRoute(path: '/', builder: (_, _) => const Text('HOME SCREEN')),
       GoRoute(path: '/start', builder: (_, _) => const OnboardingScreen()),
-      GoRoute(
-        path: '/profile',
-        builder: (_, _) => const OnboardingScreen(editing: true),
-      ),
       GoRoute(path: '/places', builder: (_, _) => const PlacesScreen()),
       GoRoute(
         path: '/places/:id',
@@ -178,20 +174,6 @@ void main() {
     expect(home.name, 'Home');
     expect(OwnedEquipment.decode(home.equipment).counts, {'Yoga Mat': 1});
     expect(find.text('HOME SCREEN'), findsOneWidget);
-    await _end(t);
-  });
-
-  testWidgets('editing the profile has no equipment step', (t) async {
-    await _open(t);
-    await _pump(t, at: '/profile');
-    expect(find.text('1 of 5'), findsOneWidget);
-    for (var i = 0; i < 4; i++) {
-      await _tap(t, find.text('Next'));
-    }
-    expect(find.text('Save'), findsOneWidget);
-    expect(find.text('What equipment do you have?'), findsNothing);
-    await _tap(t, find.text('Equipment'));
-    expect(find.byType(PlacesScreen), findsOneWidget);
     await _end(t);
   });
 

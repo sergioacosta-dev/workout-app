@@ -2,9 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:drift/native.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
@@ -29,6 +27,7 @@ import 'package:workout_app/domain/weight_units.dart';
 import 'package:workout_app/widgets/equipment_picker.dart';
 import 'package:workout_app/screens/places/place_editor_screen.dart';
 import 'package:workout_app/screens/places/places_screen.dart';
+import 'package:workout_app/screens/profile/profile_screen.dart';
 import 'package:workout_app/screens/tools/tools_screen.dart';
 import 'package:workout_app/screens/workout/active_workout_screen.dart';
 import 'package:workout_app/screens/workout/session_summary_screen.dart';
@@ -677,21 +676,24 @@ void main() {
         await done(t, db);
       });
 
-      testWidgets('profile editing $tag', (t) async {
+      testWidgets('profile $tag', (t) async {
         final db = await seededDb(t);
-        // Wait for the profile to load so the form is pre-filled like the app.
-        await pumpScreen(
-            t,
-            Consumer(
-              builder: (_, ref, _) => ref.watch(userProfileProvider).hasValue
-                  ? const OnboardingScreen(editing: true)
-                  : const SizedBox(),
-            ),
+        await t.runAsync(() async {
+          await db.placeDao.saveHome(
+              withFullGym(const OwnedEquipment()));
+          await db.placeDao.createPlace(_longName.substring(0, 30));
+        });
+        await pumpScreen(t, const ProfileScreen(),
             db: db, size: Size(w, h), textScale: scale);
-        expect(find.text('Edit profile'), findsOneWidget);
+        expect(find.text('YOUR TRAINING'), findsOneWidget);
         expect(find.text('Build muscle'), findsOneWidget);
         expect(t.takeException(), isNull);
         await shoot(t, 'profile-$tag');
+        await t.tap(find.text('Goal'));
+        await settle(t);
+        expect(find.text('What is your goal?'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'profile-sheet-$tag');
         await done(t, db);
       });
     }

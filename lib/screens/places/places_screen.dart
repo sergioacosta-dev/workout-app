@@ -62,8 +62,22 @@ Future<bool> tryPlaceChange(
   return false;
 }
 
-class PlacesScreen extends ConsumerWidget {
+class PlacesScreen extends StatelessWidget {
   const PlacesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Places')),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: const [PlacesList()],
+    ),
+  );
+}
+
+/// Every place with edit, delete and add. Shared with the profile page.
+class PlacesList extends ConsumerWidget {
+  const PlacesList({super.key});
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     final name = await askPlaceName(context, title: 'New place', action: 'Add');
@@ -103,65 +117,60 @@ class PlacesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Places')),
-      body: ref
-          .watch(placesProvider)
-          .when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text('Could not load places: $e')),
-            data: (places) => ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                for (final place in places) ...[
-                  CyberPanel(
-                    padding: const EdgeInsets.only(left: 12),
-                    onTap: () => context.push('/places/${place.id}'),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  place.name,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
-                                ),
-                                Text(
-                                  _summary(place),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
+    return ref
+        .watch(placesProvider)
+        .when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('Could not load places: $e')),
+          data: (places) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final place in places) ...[
+                CyberPanel(
+                  padding: const EdgeInsets.only(left: 12),
+                  onTap: () => context.push('/places/${place.id}'),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                place.name,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              Text(
+                                _summary(place),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
                           ),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          tooltip: 'Delete ${place.name}',
-                          onPressed: places.length > 1
-                              ? () => _delete(context, ref, place)
-                              : null,
-                        ),
-                      ],
-                    ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: 'Delete ${place.name}',
+                        onPressed: places.length > 1
+                            ? () => _delete(context, ref, place)
+                            : null,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                ],
-                OutlinedButton.icon(
-                  onPressed: () => _add(context, ref),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Add place'),
                 ),
+                const SizedBox(height: 8),
               ],
-            ),
+              OutlinedButton.icon(
+                onPressed: () => _add(context, ref),
+                icon: const Icon(Icons.add),
+                label: const Text('Add place'),
+              ),
+            ],
           ),
-    );
+        );
   }
 
   String _summary(PlacesTableData place) {

@@ -11,6 +11,7 @@ import 'package:workout_app/screens/home/home_screen.dart';
 import 'package:workout_app/screens/onboarding/onboarding_screen.dart';
 import 'package:workout_app/screens/tools/tools_screen.dart';
 import 'package:workout_app/theme/app_theme.dart';
+import 'package:workout_app/screens/profile/profile_screen.dart';
 
 import '../support/screen_harness.dart';
 
@@ -23,7 +24,7 @@ void main() {
     'history': const HistoryScreen(),
     'tools': const ToolsScreen(),
     'onboarding': const OnboardingScreen(),
-    'onboarding editing': const OnboardingScreen(editing: true),
+    'profile': const ProfileScreen(),
   };
   final themes = <String, ThemeData Function()>{
     'dark': AppTheme.dark,
