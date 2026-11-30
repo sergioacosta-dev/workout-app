@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/providers/database_provider.dart';
+import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:workout_app/router.dart';
 import 'package:workout_app/screens/places/place_editor_screen.dart';
 import 'package:workout_app/screens/profile/profile_screen.dart';
@@ -188,6 +189,23 @@ void main() {
     expect(find.text('YOUR TRAINING'), findsOneWidget);
     expect((await _profile(t)).why, 'Aesthetic');
     await _end(t);
+  });
+
+  testWidgets('a load error shows a message, not a spinner', (t) async {
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          userProfileProvider.overrideWith((ref) => Stream.error('boom')),
+        ],
+        child: MaterialApp(theme: AppTheme.dark(), home: const ProfileScreen()),
+      ),
+    );
+    await t.pump();
+    await t.pump();
+    expect(find.text('Could not load your profile.'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    // Disposing the scope cancels Riverpod's pending retry timer.
+    await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('a location opens its editor', (t) async {

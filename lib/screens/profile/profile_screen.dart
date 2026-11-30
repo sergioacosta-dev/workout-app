@@ -60,7 +60,9 @@ class ProfileScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Profile')),
       body: profile == null
           ? Center(
-              child: state.isLoading
+              // Riverpod retries a failed provider and reports it as loading,
+              // so the error has to be checked as well.
+              child: state.isLoading && !state.hasError
                   ? const CircularProgressIndicator()
                   : const Text('Could not load your profile.'),
             )
