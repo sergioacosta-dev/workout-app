@@ -105,7 +105,7 @@ void main() {
 
   test('every type fills completely for a beginner with no equipment', () {
     for (final type in WorkoutType.values) {
-      for (final time in ['15 min', '30 min', '45 min']) {
+      for (final time in ['15 min', '30 min', '45 min', '60 min+']) {
         expect(fill(type, 1, time: time).unfilled, isEmpty,
             reason: '${type.label} $time');
       }

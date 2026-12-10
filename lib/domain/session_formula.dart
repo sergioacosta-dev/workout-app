@@ -20,8 +20,10 @@ enum WorkoutType {
   fullBody('Full body', [.15, .55, .15, .15]),
   upperBody('Upper body', [0, .75, .1, .15]),
   lowerBody('Lower body', [0, .75, .1, .15]),
-  core('Core', [.15, 0, .7, .15]),
-  cardio('Cardio', [.75, 0, .15, .1]),
+  // Core and Cardio stay at 7 or fewer in a 60 min session: that is all a
+  // beginner without equipment has.
+  core('Core', [.2, 0, .58, .22]),
+  cardio('Cardio', [.58, 0, .22, .2]),
   stretch('Stretch', [0, 0, 0, 1]);
 
   const WorkoutType(this.label, this.weights);
