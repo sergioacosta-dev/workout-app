@@ -13,6 +13,23 @@ FitnessLevel levelFromProfile(String raw) {
   return FitnessLevel.beginner;
 }
 
+/// Ready-made workout types. [weights] is the share of the main block per
+/// role (cardio, strength, core, mobility); null means "use the goal's".
+enum WorkoutType {
+  forYou('For you', null),
+  fullBody('Full body', [.15, .55, .15, .15]),
+  upperBody('Upper body', [0, .75, .1, .15]),
+  lowerBody('Lower body', [0, .75, .1, .15]),
+  core('Core', [.15, 0, .7, .15]),
+  cardio('Cardio', [.75, 0, .15, .1]),
+  stretch('Stretch', [0, 0, 0, 1]);
+
+  const WorkoutType(this.label, this.weights);
+
+  final String label;
+  final List<double>? weights;
+}
+
 class FormulaBlock {
   const FormulaBlock(this.role, this.count);
 
@@ -51,11 +68,16 @@ const _weightsByGoal = {
   'Improve flexibility': [.1, .1, .2, .6],
 };
 
-SessionFormula defaultFormula({required String goal, required String time}) {
+SessionFormula defaultFormula({
+  required String goal,
+  required String time,
+  WorkoutType type = WorkoutType.forYou,
+}) {
   final total = _totalByTime[time] ?? _defaultTotal;
   final warmup = total >= _warmupMinTotal ? 1 : 0;
   final main = total - warmup;
-  final weights = _weightsByGoal[goal] ?? _weightsByGoal['Stay active']!;
+  final weights =
+      type.weights ?? _weightsByGoal[goal] ?? _weightsByGoal['Stay active']!;
 
   // Largest-remainder apportionment so counts always sum to [main].
   final raw = [for (final w in weights) w * main];

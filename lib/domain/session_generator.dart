@@ -42,12 +42,16 @@ class GenerateDraft {
     required this.level,
     required this.availableEquipment,
     this.placeId,
+    this.type = WorkoutType.forYou,
   });
 
   final List<GeneratedExercise> exercises;
   final SessionFormula formula;
   final FitnessLevel level;
   final Map<String, int> availableEquipment;
+
+  /// Kept so Regenerate and Swap stay within it.
+  final WorkoutType type;
 
   /// The place it was made for; saved with the workout.
   final int? placeId;
@@ -58,6 +62,7 @@ class GenerateDraft {
     level: level,
     availableEquipment: availableEquipment,
     placeId: placeId,
+    type: type,
   );
 }
 
@@ -112,14 +117,24 @@ const _weaknessWeight = 1.5;
 
 const _tiers = ['beginner', 'intermediate', 'advanced'];
 
+/// Movement patterns a type limits strength moves to; null is no limit.
+Set<MovementPattern>? _focusOf(WorkoutType type) => switch (type) {
+  WorkoutType.upperBody => const {MovementPattern.push, MovementPattern.pull},
+  WorkoutType.lowerBody => const {MovementPattern.legs},
+  _ => null,
+};
+
 Iterable<ExercisesTableData> _candidates({
   required List<ExercisesTableData> pool,
   required Map<String, int> availableEquipment,
   required SessionRole role,
   required FitnessLevel level,
+  required WorkoutType type,
 }) => pool.where(
   (e) =>
       e.role == role.name &&
+      (role != SessionRole.strength ||
+          (_focusOf(type)?.contains(patternOf(e)) ?? true)) &&
       _tiers.indexOf(e.tier) <= level.index &&
       isEligible(
         exerciseEquipment: e.equipment,
@@ -152,6 +167,7 @@ SessionFill fillFormula({
   required FitnessLevel level,
   Random? random,
   Map<StatKind, double>? weakness,
+  WorkoutType type = WorkoutType.forYou,
 }) {
   final rng = random ?? Random();
   final chosenIds = <int>{};
@@ -179,6 +195,7 @@ SessionFill fillFormula({
         availableEquipment: availableEquipment,
         role: block.role,
         level: level,
+        type: type,
       )
           .where(
             (e) =>
@@ -246,12 +263,14 @@ GeneratedExercise? pickReplacement({
   required FitnessLevel level,
   Random? random,
   int? machineSeconds,
+  WorkoutType type = WorkoutType.forYou,
 }) {
   final candidates = _candidates(
     pool: pool,
     availableEquipment: availableEquipment,
     role: role,
     level: level,
+    type: type,
   )
       .where(
         (e) =>

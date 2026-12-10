@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/equipment_catalog.dart';
 import '../../domain/equipment_needs.dart';
 import '../../domain/rep_range.dart';
+import '../../domain/session_formula.dart';
 import '../../domain/session_generator.dart';
 import '../../domain/stat_engine.dart';
 import '../../providers/database_provider.dart';
@@ -47,6 +48,7 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
       availableEquipment: widget.draft.availableEquipment,
       role: target.role,
       level: widget.draft.level,
+      type: widget.draft.type,
       machineSeconds:
           isCardioMachine(target.exercise) ? target.durationSec : null,
     );
@@ -78,6 +80,7 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
       formula: widget.draft.formula,
       availableEquipment: widget.draft.availableEquipment,
       level: widget.draft.level,
+      type: widget.draft.type,
       weakness: snapshot != null && snapshot.hasHistory
           ? weaknessOf(snapshot.stats)
           : null,
@@ -96,7 +99,9 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
 
   Future<String?> _promptForName() async {
     final today = DateTime.now().toIso8601String().split('T').first;
-    final controller = TextEditingController(text: 'Mixed · $today');
+    final type = widget.draft.type;
+    final kind = type == WorkoutType.forYou ? 'Mixed' : type.label;
+    final controller = TextEditingController(text: '$kind · $today');
     return showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -188,6 +193,7 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
                     vertical: 4,
                   ),
                   child: CyberPanel(
+                    onTap: () => context.push('/library/${g.exercise.id}'),
                     padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
                     child: Row(
                       children: [

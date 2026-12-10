@@ -111,6 +111,11 @@ void main() {
         expect(find.widgetWithText(FilledButton, 'Generate'), findsOneWidget);
         expect(find.byType(CyberPanel), findsWidgets);
         await shoot(t, 'generate-$tag');
+        // Below the fold on short screens: scroll it into view first.
+        await t.scrollUntilVisible(find.text('Edit blocks'), 100,
+            scrollable: find.byType(Scrollable).first);
+        await t.ensureVisible(find.text('Edit blocks'));
+        await t.pumpAndSettle();
         await t.tap(find.text('Edit blocks'));
         await t.pumpAndSettle();
         expect(find.text('Add block'), findsOneWidget);

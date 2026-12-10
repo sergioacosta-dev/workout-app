@@ -50,14 +50,23 @@ Future<void> _pumpApp(WidgetTester t, Widget home,
     {double scale = 1.0,
     UserProfileTableData? profile,
     StatsSnapshot? stats,
-    String? reviewMarker}) async {
-  t.view.physicalSize = const Size(320, 1000);
+    String? reviewMarker,
+    bool detailMarker = false}) async {
+  t.view.physicalSize = const Size(320, 1400);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   final router = GoRouter(routes: [
     GoRoute(path: '/', builder: (_, _) => home),
     if (reviewMarker != null)
       GoRoute(path: '/generate/review', builder: (_, _) => Text(reviewMarker)),
+    if (detailMarker)
+      GoRoute(
+        path: '/library/:id',
+        builder: (_, state) => Scaffold(
+          appBar: AppBar(),
+          body: Text('DETAIL ${state.pathParameters['id']}'),
+        ),
+      ),
   ]);
   await t.pumpWidget(ProviderScope(
     overrides: [
@@ -111,6 +120,59 @@ void main() {
     await t.pump();
     expect(find.text('10 exercises'), findsOneWidget);
     expect(_selected(t, '45 min'), isTrue);
+    await _tearDown(t);
+  });
+
+  testWidgets('picking a workout type changes the blocks and survives a '
+      'duration change', (t) async {
+    await _setUp(t);
+    await _pumpGenerate(t);
+    expect(_selected(t, 'For you'), isTrue);
+    await t.tap(find.widgetWithText(ChoiceChip, 'Upper body'));
+    await t.pump();
+    await t.ensureVisible(find.widgetWithText(ChoiceChip, '45 min'));
+    await t.tap(find.widgetWithText(ChoiceChip, '45 min'));
+    await t.pump();
+    expect(_selected(t, 'Upper body'), isTrue);
+    expect(_selected(t, 'For you'), isFalse);
+    await t.ensureVisible(find.text('Edit blocks'));
+    await t.tap(find.text('Edit blocks'));
+    await t.pumpAndSettle();
+    expect(find.text('Cardio'), findsOneWidget); // the type chip, not a block
+    await _tearDown(t);
+  });
+
+  testWidgets('tapping an exercise on review opens it, and back keeps the '
+      'review', (t) async {
+    await _setUp(t);
+    final all = (await t.runAsync(() => db.exerciseDao.getAllExercises()))!;
+    final draft = GenerateDraft(
+      exercises: [
+        for (final e in all.take(2))
+          GeneratedExercise(
+              exercise: e,
+              role: SessionRole.strength,
+              sets: 3,
+              reps: 10,
+              restSec: 60),
+      ],
+      formula: const SessionFormula([FormulaBlock(SessionRole.strength, 2)]),
+      level: FitnessLevel.beginner,
+      availableEquipment: const {},
+    );
+    await _pumpApp(t, ReviewWorkoutScreen(draft: draft), detailMarker: true);
+    await t.tap(find.byTooltip('Remove exercise').last);
+    await t.pump();
+    expect(find.text(all[1].name), findsNothing);
+
+    await t.tap(find.text(all[0].name));
+    await t.pumpAndSettle();
+    expect(find.text('DETAIL ${all[0].id}'), findsOneWidget);
+
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.text(all[0].name), findsOneWidget);
+    expect(find.text(all[1].name), findsNothing);
     await _tearDown(t);
   });
 

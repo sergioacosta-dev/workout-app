@@ -15,7 +15,8 @@ import '../../theme/app_theme.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/equipment_picker.dart';
 
-const _maxBlockCount = 6;
+// A 60 min Stretch session is one block of 12.
+const _maxBlockCount = 12;
 
 // Must match the keys of _totalByTime in session_formula.dart.
 const _durations = ['15 min', '30 min', '45 min', '60 min+'];
@@ -71,6 +72,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
   late String _time = _durations.contains(widget.profile.timePref)
       ? widget.profile.timePref
       : _fallbackDuration;
+  WorkoutType _type = WorkoutType.forYou;
   late List<FormulaBlock> _blocks = _suggested();
   PlacesTableData? get _place => currentOf(widget.places);
 
@@ -106,6 +108,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
     defaultFormula(
       goal: widget.profile.goal,
       time: _time,
+      type: _type,
     ).blocks,
   );
 
@@ -154,6 +157,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
       formula: formula,
       availableEquipment: _available,
       level: _level,
+      type: _type,
       weakness: snapshot != null && snapshot.hasHistory
           ? weaknessOf(snapshot.stats)
           : null,
@@ -186,6 +190,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
         level: _level,
         availableEquipment: _available,
         placeId: _place?.id,
+        type: _type,
       ),
     );
   }
@@ -227,7 +232,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final total = _blocks.fold<int>(0, (sum, b) => sum + b.count);
-    return ListView(
+    final list = ListView(
       padding: const EdgeInsets.all(16),
       children: [
         CyberPanel(
@@ -259,6 +264,32 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
                       place.name,
                       selected: place.id == _place?.id,
                       onSelected: () => _pickPlace(place.id),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        CyberPanel(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('What?', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final type in WorkoutType.values)
+                    _chip(
+                      type.label,
+                      selected: _type == type,
+                      onSelected: () => setState(() {
+                        _type = type;
+                        _blocks = _suggested();
+                      }),
                     ),
                 ],
               ),
@@ -380,10 +411,24 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
             ),
           ],
         )),
-        const SizedBox(height: 24),
-        FilledButton(
-          onPressed: total > 0 ? _generate : null,
-          child: const Text('Generate'),
+      ],
+    );
+    // Pinned so it stays on screen however long the options get.
+    return Column(
+      children: [
+        Expanded(child: list),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: total > 0 ? _generate : null,
+                child: const Text('Generate'),
+              ),
+            ),
+          ),
         ),
       ],
     );
