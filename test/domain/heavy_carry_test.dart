@@ -5,7 +5,8 @@ import 'package:workout_app/data/seed/preset_exercises.dart';
 import 'package:workout_app/domain/equipment_eligibility.dart';
 import 'package:workout_app/domain/owned_equipment.dart';
 
-const _lb5 = 2.27, _lb20 = 9.07, _lb35 = 15.88;
+const _lb5 = 2.27, _lb25 = 11.34, _lb30 = 13.61, _lb35 = 15.88, _lb60 = 27.22;
+const _farmer = "Farmer's Carry", _suitcase = 'Suitcase Carry';
 
 void main() {
   late AppDatabase db;
@@ -20,35 +21,41 @@ void main() {
   });
   tearDownAll(() => db.close());
 
-  bool can(String name, OwnedEquipment owned) =>
-      canDo(byName[name]!, owned.eligibilityCounts);
+  /// Which carries these dumbbells (kg -> count) allow.
+  (bool farmer, bool suitcase) carries(Map<double, int> kg) {
+    final available = OwnedEquipment(dumbbellsKg: kg).eligibilityCounts;
+    return (
+      canDo(byName[_farmer]!, available),
+      canDo(byName[_suitcase]!, available),
+    );
+  }
 
-  OwnedEquipment weights(Map<double, int> kg) =>
-      OwnedEquipment(dumbbellsKg: kg);
-
-  test('one heavy and a light pair: suitcase carry, not farmer carry', () {
-    final owned = weights({_lb35: 1, _lb5: 2});
-    expect(can("Farmer's Carry", owned), isFalse);
-    expect(can('Suitcase Carry', owned), isTrue);
-    // Other pair moves still work with the light pair.
-    expect(owned.eligibilityCounts['Dumbbells'], 2);
+  test('farmer carry needs a pair of 30s', () {
+    expect(carries({_lb30: 2}), (true, false));
+    expect(carries({_lb25: 2}), (false, false));
+    expect(carries({_lb30: 1}), (false, false));
   });
 
-  test('a 20 lb pair is enough', () {
-    expect(can("Farmer's Carry", weights({_lb20: 2})), isTrue);
+  test('suitcase carry needs one 60', () {
+    expect(carries({_lb60: 1}), (false, true));
+    expect(carries({_lb35: 1}), (false, false));
   });
 
-  test('only light dumbbells: neither carry', () {
-    final owned = weights({_lb5: 2});
-    expect(can("Farmer's Carry", owned), isFalse);
-    expect(can('Suitcase Carry', owned), isFalse);
+  test('one 35 and a light pair: neither, but pair moves still work', () {
+    expect(carries({_lb35: 1, _lb5: 2}), (false, false));
+    expect(
+      OwnedEquipment(
+        dumbbellsKg: {_lb35: 1, _lb5: 2},
+      ).eligibilityCounts['Dumbbells'],
+      2,
+    );
   });
 
   test('weights not entered: go by the count', () {
     const pair = OwnedEquipment(counts: {'Dumbbells': 2});
     const single = OwnedEquipment(counts: {'Dumbbells': 1});
-    expect(can("Farmer's Carry", pair), isTrue);
-    expect(can("Farmer's Carry", single), isFalse);
-    expect(can('Suitcase Carry', single), isTrue);
+    expect(canDo(byName[_farmer]!, pair.eligibilityCounts), isTrue);
+    expect(canDo(byName[_farmer]!, single.eligibilityCounts), isFalse);
+    expect(canDo(byName[_suitcase]!, single.eligibilityCounts), isTrue);
   });
 }

@@ -177,7 +177,7 @@ class PlacesList extends ConsumerWidget {
   String _summary(PlacesTableData place) {
     final names = OwnedEquipment.decode(
       place.equipment,
-    ).eligibilityCounts.keys.where((k) => k != kHeavyDumbbells);
+    ).eligibilityCounts.keys.where((k) => !isCarryKey(k));
     return names.isEmpty ? 'Bodyweight only' : names.join(', ');
   }
 }
