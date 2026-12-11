@@ -1,9 +1,18 @@
 import 'package:workout_app/data/database.dart';
 
+/// Reshapes a current database into a v5 one: no plans.
+Future<void> downgradeToV5(AppDatabase db) async {
+  await db.customStatement('ALTER TABLE routines DROP COLUMN plan_run_id');
+  await db.customStatement('ALTER TABLE routines DROP COLUMN plan_step');
+  await db.customStatement('DROP TABLE plan_runs');
+  await db.customStatement('PRAGMA user_version = 5');
+}
+
 /// Reshapes a current database into a v4 one: no `places` table and no
 /// `routines.place_id`. SQLite cannot DROP COLUMN a foreign-key column, so
 /// `routines` is rebuilt from its own SQL without that column.
 Future<void> downgradeToV4(AppDatabase db) async {
+  await downgradeToV5(db);
   Future<void> run(String sql) => db.customStatement(sql);
   final row = await db
       .customSelect("SELECT sql FROM sqlite_master WHERE name = 'routines'")

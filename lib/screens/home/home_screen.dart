@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../plans/plan_home_card.dart';
 import '../../providers/database_provider.dart';
 import '../../domain/week_dots.dart';
 import '../../providers/activity_providers.dart';
@@ -109,6 +110,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 8),
+            const PlanHomeCard(),
             if (last.value case final l?) ...[
               const SizedBox(height: 8),
               CyberPanel(

@@ -36,7 +36,7 @@ Future<void> _settle(WidgetTester t) async {
 
 Future<void> _pump(WidgetTester t,
     {double scale = 1.0, StatsSnapshot? stats}) async {
-  t.view.physicalSize = const Size(320, 700);
+  t.view.physicalSize = const Size(320, 900);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   final router = GoRouter(routes: [
@@ -154,6 +154,9 @@ void main() {
     expect((await t.runAsync(() => container.read(statsProvider.future)))!.hasHistory,
         isTrue);
     await t.scrollUntilVisible(find.byType(RoutineCard), 200);
+    // Built is not the same as on screen: bring it fully into view.
+    await t.ensureVisible(find.byType(RoutineCard));
+    await t.pumpAndSettle();
     await t.drag(find.text('Leg Day').last, const Offset(-400, 0));
     await _settle(t);
     await t.tap(find.text('Delete'));

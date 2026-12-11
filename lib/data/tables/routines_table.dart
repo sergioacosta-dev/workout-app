@@ -20,4 +20,8 @@ class RoutinesTable extends Table {
     onDelete: KeyAction.setNull,
   )();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  /// Set when this workout is a day of a plan.
+  IntColumn get planRunId => integer().nullable()();
+  IntColumn get planStep => integer().nullable()();
 }

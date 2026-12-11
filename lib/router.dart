@@ -11,6 +11,8 @@ import 'screens/library/exercise_detail_screen.dart';
 import 'screens/library/library_screen.dart';
 import 'screens/places/place_editor_screen.dart';
 import 'screens/places/places_screen.dart';
+import 'screens/plans/plan_detail_screen.dart';
+import 'screens/plans/plans_screen.dart';
 import 'screens/profile/profile_screen.dart';
 import 'screens/library/practice_screen.dart';
 import 'screens/stats/stats_screen.dart';
@@ -66,6 +68,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const ProfileScreen(),
       ),
       GoRoute(path: '/places', builder: (_, _) => const PlacesScreen()),
+      GoRoute(path: '/plans', builder: (_, _) => const PlansScreen()),
+      GoRoute(
+        path: '/plans/:key',
+        builder: (_, state) =>
+            PlanDetailScreen(planKey: state.pathParameters['key']!),
+      ),
       GoRoute(
         path: '/places/:id',
         builder: (_, state) => PlaceEditorScreen(

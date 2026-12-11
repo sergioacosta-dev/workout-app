@@ -14,6 +14,7 @@ import 'tables/workout_sessions_table.dart';
 import 'tables/session_sets_table.dart';
 import 'tables/stretch_sequences_table.dart';
 import 'tables/assessments_table.dart';
+import 'tables/plan_runs_table.dart';
 import 'daos/user_profile_dao.dart';
 import 'daos/exercise_dao.dart';
 import 'daos/place_dao.dart';
@@ -21,6 +22,7 @@ import 'daos/routine_dao.dart';
 import 'daos/session_dao.dart';
 import 'daos/stretch_dao.dart';
 import 'daos/assessment_dao.dart';
+import 'daos/plan_dao.dart';
 
 part 'database.g.dart';
 
@@ -37,6 +39,7 @@ part 'database.g.dart';
     StretchSequencesTable,
     StretchSequenceItemsTable,
     AssessmentsTable,
+    PlanRunsTable,
   ],
   daos: [
     UserProfileDao,
@@ -46,6 +49,7 @@ part 'database.g.dart';
     SessionDao,
     StretchDao,
     AssessmentDao,
+    PlanDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -53,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -91,6 +95,11 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(placesTable);
         await m.addColumn(routinesTable, routinesTable.placeId);
         await _createHomeFromProfile();
+      }
+      if (from < 6) {
+        await m.createTable(planRunsTable);
+        await m.addColumn(routinesTable, routinesTable.planRunId);
+        await m.addColumn(routinesTable, routinesTable.planStep);
       }
       await customStatement('PRAGMA user_version = $to');
     }),

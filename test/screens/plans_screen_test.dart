@@ -1,0 +1,236 @@
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:workout_app/data/database.dart';
+import 'package:workout_app/data/seed/preset_exercises.dart';
+import 'package:workout_app/domain/plans.dart';
+import 'package:workout_app/domain/session_generator.dart';
+import 'package:workout_app/providers/activity_providers.dart';
+import 'package:workout_app/providers/database_provider.dart';
+import 'package:workout_app/providers/routine_providers.dart';
+import 'package:workout_app/screens/generate/review_workout_screen.dart';
+import 'package:workout_app/screens/plans/plan_detail_screen.dart';
+import 'package:workout_app/screens/plans/plan_home_card.dart';
+import 'package:workout_app/screens/plans/plans_screen.dart';
+import 'package:workout_app/theme/app_theme.dart';
+
+import '../support/screen_harness.dart' show settle;
+
+late AppDatabase db;
+
+Future<void> _setUp(WidgetTester t) async {
+  await t.runAsync(() async {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    await seedExercises(db);
+    await db.userProfileDao.saveProfile(
+      goal: 'Build muscle',
+      why: '',
+      level: 'Beginner',
+      equipment: '',
+      stylePref: 'mixed',
+      timePref: '30 min',
+    );
+  });
+}
+
+Future<void> _tearDown(WidgetTester t) async {
+  await t.pumpWidget(const SizedBox());
+  await t.pump(Duration.zero);
+  await t.runAsync(db.close);
+}
+
+Future<void> _pump(WidgetTester t, Widget home) async {
+  t.view.physicalSize = const Size(360, 900);
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  final router = GoRouter(
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => Scaffold(body: home)),
+      GoRoute(
+        path: '/plans',
+        builder: (_, _) => const Text('PLAN LIST'),
+      ),
+      GoRoute(
+        path: '/plans/:key',
+        builder: (_, s) => Text('PLAN ${s.pathParameters['key']}'),
+      ),
+      GoRoute(
+        path: '/generate/review',
+        builder: (_, s) =>
+            ReviewWorkoutScreen(draft: s.extra! as GenerateDraft),
+      ),
+      GoRoute(
+        path: '/workout/:id',
+        builder: (_, s) => Text('WORKOUT ${s.pathParameters['id']}'),
+      ),
+    ],
+  );
+  await t.pumpWidget(
+    ProviderScope(
+      overrides: [databaseProvider.overrideWithValue(db)],
+      child: MaterialApp.router(theme: AppTheme.dark(), routerConfig: router),
+    ),
+  );
+  await settle(t);
+}
+
+Future<void> _tap(WidgetTester t, Finder f) async {
+  await t.tap(f);
+  await settle(t);
+  await t.pumpAndSettle();
+  await settle(t);
+}
+
+Future<PlanRunsTableData?> _active(WidgetTester t) async =>
+    t.runAsync<PlanRunsTableData?>(() => db.planDao.activeRun());
+
+void main() {
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  testWidgets('the list shows every plan', (t) async {
+    await _setUp(t);
+    await _pump(t, const PlansScreen());
+    for (final plan in kPlans) {
+      await t.scrollUntilVisible(find.text(plan.name), 100);
+      expect(find.text(plan.name), findsOneWidget);
+    }
+    await _tearDown(t);
+  });
+
+  testWidgets('start a plan, then quit it', (t) async {
+    await _setUp(t);
+    await _pump(t, const PlanDetailScreen(planKey: 'fat_burn'));
+    expect(find.text('Day 1'), findsOneWidget);
+    await _tap(t, find.text('Start plan'));
+    expect((await _active(t))!.planKey, 'fat_burn');
+    expect(find.text('Start Day 1'), findsOneWidget);
+
+    await _tap(t, find.byTooltip('Plan options'));
+    await _tap(t, find.text('Quit plan'));
+    await _tap(t, find.widgetWithText(TextButton, 'Quit'));
+    expect(await _active(t), isNull);
+    expect(find.text('Start plan'), findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('starting another plan asks before replacing', (t) async {
+    await _setUp(t);
+    await t.runAsync(() => db.planDao.startRun('kickstart'));
+    await _pump(t, const PlanDetailScreen(planKey: 'fat_burn'));
+    await _tap(t, find.text('Start plan'));
+    expect(find.textContaining('Beginner Kickstart'), findsOneWidget);
+    await _tap(t, find.text('Cancel'));
+    expect((await _active(t))!.planKey, 'kickstart');
+    await _tap(t, find.text('Start plan'));
+    await _tap(t, find.text('Replace'));
+    expect((await _active(t))!.planKey, 'fat_burn');
+    await _tearDown(t);
+  });
+
+  testWidgets('starting a day opens review; saving tags it and keeps it out '
+      'of Saved routines', (t) async {
+    await _setUp(t);
+    final run = await t.runAsync(() => db.planDao.startRun('fat_burn'));
+    final gym = await t.runAsync(() async {
+      await db.placeDao.createPlace('Home');
+      final id = await db.placeDao.createPlace('Gym');
+      await db.placeDao.markUsed(id);
+      return id;
+    });
+    await _pump(t, const PlanHomeCard());
+    expect(find.text('Fat Burn · Day 1'), findsOneWidget);
+    expect(find.text('Cardio · 30 min'), findsOneWidget);
+
+    await _tap(t, find.widgetWithText(FilledButton, 'Start'));
+    expect(find.text('Review Workout'), findsOneWidget);
+    await _tap(t, find.text('Save & Start'));
+    expect(find.byType(AlertDialog), findsNothing);
+
+    final saved = (await t.runAsync(db.routineDao.getAllRoutines))!.single;
+    expect(
+      (saved.name, saved.source, saved.planRunId, saved.planStep),
+      ('Fat Burn · Day 1', 'plan', run, 0),
+    );
+    expect(saved.placeId, gym);
+    expect(find.text('WORKOUT ${saved.id}'), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      t.element(find.text('WORKOUT ${saved.id}')),
+    );
+    expect(
+      await t.runAsync(() => container.read(myRoutinesProvider.future)),
+      isEmpty,
+    );
+    await _tearDown(t);
+  });
+
+  testWidgets('a day already saved is reused, not rebuilt', (t) async {
+    await _setUp(t);
+    final id = await t.runAsync(() async {
+      final run = await db.planDao.startRun('fat_burn');
+      return db.routineDao.createRoutine(
+        name: 'Fat Burn · Day 1',
+        description: '',
+        style: 'mixed',
+        goal: '',
+        level: 'beginner',
+        equipment: 'None',
+        estimatedMinutes: 30,
+        source: 'plan',
+        planRunId: run,
+        planStep: 0,
+      );
+    });
+    await _pump(t, const PlanHomeCard());
+    await _tap(t, find.widgetWithText(FilledButton, 'Start'));
+    expect(find.text('WORKOUT $id'), findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('finishing a workout moves the card on without a restart',
+      (t) async {
+    await _setUp(t);
+    final run = (await t.runAsync(() => db.planDao.startRun('fat_burn')))!;
+    await _pump(t, const PlanHomeCard());
+    expect(find.text('Fat Burn · Day 1'), findsOneWidget);
+
+    await t.runAsync(() async {
+      final id = await db.routineDao.createRoutine(
+        name: 'd',
+        description: '',
+        style: 'mixed',
+        goal: '',
+        level: 'beginner',
+        equipment: 'None',
+        estimatedMinutes: 30,
+        source: 'plan',
+        planRunId: run,
+        planStep: 0,
+      );
+      await db.sessionDao.completeSession(
+        await db.sessionDao.startSession(id),
+      );
+    });
+    // What the workout screen does when a workout ends.
+    ProviderScope.containerOf(t.element(find.byType(PlanHomeCard)))
+        .invalidate(lastWorkoutProvider);
+    await settle(t);
+    expect(find.text('Fat Burn · Day 2'), findsOneWidget);
+    await _tearDown(t);
+  });
+
+  for (final key in [null, 'removed_plan']) {
+    testWidgets('with ${key ?? 'no plan'} the card offers the plans',
+        (t) async {
+      await _setUp(t);
+      if (key != null) await t.runAsync(() => db.planDao.startRun(key));
+      await _pump(t, const PlanHomeCard());
+      expect(find.text('Plans'), findsOneWidget);
+      await _tap(t, find.text('Plans'));
+      expect(find.text('PLAN LIST'), findsOneWidget);
+      await _tearDown(t);
+    });
+  }
+}

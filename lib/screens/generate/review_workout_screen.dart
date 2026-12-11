@@ -128,7 +128,9 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
   }
 
   Future<void> _save({required bool startNow}) async {
-    final name = await _promptForName();
+    // A plan day already has its name.
+    final planDay = widget.draft.planDay;
+    final name = planDay?.name ?? await _promptForName();
     if (name == null || name.isEmpty) return;
     if (!mounted) return;
 
@@ -143,8 +145,10 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
         _exercises.map((g) => g.exercise.equipment),
       ),
       estimatedMinutes: _estimatedMinutes(),
-      source: 'custom',
+      source: planDay == null ? 'custom' : 'plan',
       placeId: widget.draft.placeId,
+      planRunId: planDay?.runId,
+      planStep: planDay?.step,
     );
     for (var i = 0; i < _exercises.length; i++) {
       final g = _exercises[i];

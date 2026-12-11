@@ -34,6 +34,9 @@ class SessionFill {
   final List<SessionRole> unfilled;
 }
 
+/// Which plan day a draft is for.
+typedef PlanDayRef = ({int runId, int step, String name});
+
 /// A session draft the user can edit before starting.
 class GenerateDraft {
   const GenerateDraft({
@@ -43,6 +46,7 @@ class GenerateDraft {
     required this.availableEquipment,
     this.placeId,
     this.type = WorkoutType.forYou,
+    this.planDay,
   });
 
   final List<GeneratedExercise> exercises;
@@ -56,6 +60,9 @@ class GenerateDraft {
   /// The place it was made for; saved with the workout.
   final int? placeId;
 
+  /// Set when this is a day of a plan.
+  final PlanDayRef? planDay;
+
   GenerateDraft copyWith({List<GeneratedExercise>? exercises}) => GenerateDraft(
     exercises: exercises ?? this.exercises,
     formula: formula,
@@ -63,6 +70,7 @@ class GenerateDraft {
     availableEquipment: availableEquipment,
     placeId: placeId,
     type: type,
+    planDay: planDay,
   );
 }
 

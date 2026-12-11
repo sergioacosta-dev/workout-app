@@ -57,6 +57,8 @@ class RoutineDao extends DatabaseAccessor<AppDatabase>
     required int estimatedMinutes,
     String source = 'custom',
     int? placeId,
+    int? planRunId,
+    int? planStep,
   }) =>
       into(routinesTable).insert(RoutinesTableCompanion.insert(
         name: name,
@@ -68,6 +70,8 @@ class RoutineDao extends DatabaseAccessor<AppDatabase>
         equipment: equipment,
         estimatedMinutes: estimatedMinutes,
         placeId: Value(placeId),
+        planRunId: Value(planRunId),
+        planStep: Value(planStep),
       ));
 
   Future<void> addExerciseToRoutine({

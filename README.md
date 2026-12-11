@@ -40,6 +40,7 @@ lib/
 
 ## Features
 
+- Six ready-made plans (30-Day Challenge, Fat Burn, Muscle Build, Beginner Kickstart, Endurance Builder, Flexibility Reset); each day is generated from your equipment and level, and missed days wait for you
 - Smart session generator: your profile (goal, level, time, equipment) suggests a formula of role blocks (warm-up, cardio, strength, core, mobility); adjust it freely, then fill it into a mixed session with swap/remove before saving
 - Saved routines (swipe-to-delete)
 - Active workout session: per-set logging, rest timer, drill timer

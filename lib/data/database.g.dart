@@ -1922,6 +1922,28 @@ class $RoutinesTableTable extends RoutinesTable
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _planRunIdMeta = const VerificationMeta(
+    'planRunId',
+  );
+  @override
+  late final GeneratedColumn<int> planRunId = GeneratedColumn<int>(
+    'plan_run_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _planStepMeta = const VerificationMeta(
+    'planStep',
+  );
+  @override
+  late final GeneratedColumn<int> planStep = GeneratedColumn<int>(
+    'plan_step',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1935,6 +1957,8 @@ class $RoutinesTableTable extends RoutinesTable
     estimatedMinutes,
     placeId,
     createdAt,
+    planRunId,
+    planStep,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2033,6 +2057,18 @@ class $RoutinesTableTable extends RoutinesTable
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('plan_run_id')) {
+      context.handle(
+        _planRunIdMeta,
+        planRunId.isAcceptableOrUnknown(data['plan_run_id']!, _planRunIdMeta),
+      );
+    }
+    if (data.containsKey('plan_step')) {
+      context.handle(
+        _planStepMeta,
+        planStep.isAcceptableOrUnknown(data['plan_step']!, _planStepMeta),
+      );
+    }
     return context;
   }
 
@@ -2086,6 +2122,14 @@ class $RoutinesTableTable extends RoutinesTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      planRunId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}plan_run_id'],
+      ),
+      planStep: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}plan_step'],
+      ),
     );
   }
 
@@ -2108,6 +2152,10 @@ class RoutinesTableData extends DataClass
   final int estimatedMinutes;
   final int? placeId;
   final DateTime createdAt;
+
+  /// Set when this workout is a day of a plan.
+  final int? planRunId;
+  final int? planStep;
   const RoutinesTableData({
     required this.id,
     required this.name,
@@ -2120,6 +2168,8 @@ class RoutinesTableData extends DataClass
     required this.estimatedMinutes,
     this.placeId,
     required this.createdAt,
+    this.planRunId,
+    this.planStep,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2137,6 +2187,12 @@ class RoutinesTableData extends DataClass
       map['place_id'] = Variable<int>(placeId);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || planRunId != null) {
+      map['plan_run_id'] = Variable<int>(planRunId);
+    }
+    if (!nullToAbsent || planStep != null) {
+      map['plan_step'] = Variable<int>(planStep);
+    }
     return map;
   }
 
@@ -2155,6 +2211,12 @@ class RoutinesTableData extends DataClass
           ? const Value.absent()
           : Value(placeId),
       createdAt: Value(createdAt),
+      planRunId: planRunId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(planRunId),
+      planStep: planStep == null && nullToAbsent
+          ? const Value.absent()
+          : Value(planStep),
     );
   }
 
@@ -2175,6 +2237,8 @@ class RoutinesTableData extends DataClass
       estimatedMinutes: serializer.fromJson<int>(json['estimatedMinutes']),
       placeId: serializer.fromJson<int?>(json['placeId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      planRunId: serializer.fromJson<int?>(json['planRunId']),
+      planStep: serializer.fromJson<int?>(json['planStep']),
     );
   }
   @override
@@ -2192,6 +2256,8 @@ class RoutinesTableData extends DataClass
       'estimatedMinutes': serializer.toJson<int>(estimatedMinutes),
       'placeId': serializer.toJson<int?>(placeId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'planRunId': serializer.toJson<int?>(planRunId),
+      'planStep': serializer.toJson<int?>(planStep),
     };
   }
 
@@ -2207,6 +2273,8 @@ class RoutinesTableData extends DataClass
     int? estimatedMinutes,
     Value<int?> placeId = const Value.absent(),
     DateTime? createdAt,
+    Value<int?> planRunId = const Value.absent(),
+    Value<int?> planStep = const Value.absent(),
   }) => RoutinesTableData(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -2219,6 +2287,8 @@ class RoutinesTableData extends DataClass
     estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
     placeId: placeId.present ? placeId.value : this.placeId,
     createdAt: createdAt ?? this.createdAt,
+    planRunId: planRunId.present ? planRunId.value : this.planRunId,
+    planStep: planStep.present ? planStep.value : this.planStep,
   );
   RoutinesTableData copyWithCompanion(RoutinesTableCompanion data) {
     return RoutinesTableData(
@@ -2237,6 +2307,8 @@ class RoutinesTableData extends DataClass
           : this.estimatedMinutes,
       placeId: data.placeId.present ? data.placeId.value : this.placeId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      planRunId: data.planRunId.present ? data.planRunId.value : this.planRunId,
+      planStep: data.planStep.present ? data.planStep.value : this.planStep,
     );
   }
 
@@ -2253,7 +2325,9 @@ class RoutinesTableData extends DataClass
           ..write('equipment: $equipment, ')
           ..write('estimatedMinutes: $estimatedMinutes, ')
           ..write('placeId: $placeId, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('planRunId: $planRunId, ')
+          ..write('planStep: $planStep')
           ..write(')'))
         .toString();
   }
@@ -2271,6 +2345,8 @@ class RoutinesTableData extends DataClass
     estimatedMinutes,
     placeId,
     createdAt,
+    planRunId,
+    planStep,
   );
   @override
   bool operator ==(Object other) =>
@@ -2286,7 +2362,9 @@ class RoutinesTableData extends DataClass
           other.equipment == this.equipment &&
           other.estimatedMinutes == this.estimatedMinutes &&
           other.placeId == this.placeId &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.planRunId == this.planRunId &&
+          other.planStep == this.planStep);
 }
 
 class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
@@ -2301,6 +2379,8 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
   final Value<int> estimatedMinutes;
   final Value<int?> placeId;
   final Value<DateTime> createdAt;
+  final Value<int?> planRunId;
+  final Value<int?> planStep;
   const RoutinesTableCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -2313,6 +2393,8 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
     this.estimatedMinutes = const Value.absent(),
     this.placeId = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.planRunId = const Value.absent(),
+    this.planStep = const Value.absent(),
   });
   RoutinesTableCompanion.insert({
     this.id = const Value.absent(),
@@ -2326,6 +2408,8 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
     required int estimatedMinutes,
     this.placeId = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.planRunId = const Value.absent(),
+    this.planStep = const Value.absent(),
   }) : name = Value(name),
        description = Value(description),
        source = Value(source),
@@ -2346,6 +2430,8 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
     Expression<int>? estimatedMinutes,
     Expression<int>? placeId,
     Expression<DateTime>? createdAt,
+    Expression<int>? planRunId,
+    Expression<int>? planStep,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2359,6 +2445,8 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
       if (estimatedMinutes != null) 'estimated_minutes': estimatedMinutes,
       if (placeId != null) 'place_id': placeId,
       if (createdAt != null) 'created_at': createdAt,
+      if (planRunId != null) 'plan_run_id': planRunId,
+      if (planStep != null) 'plan_step': planStep,
     });
   }
 
@@ -2374,6 +2462,8 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
     Value<int>? estimatedMinutes,
     Value<int?>? placeId,
     Value<DateTime>? createdAt,
+    Value<int?>? planRunId,
+    Value<int?>? planStep,
   }) {
     return RoutinesTableCompanion(
       id: id ?? this.id,
@@ -2387,6 +2477,8 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
       estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
       placeId: placeId ?? this.placeId,
       createdAt: createdAt ?? this.createdAt,
+      planRunId: planRunId ?? this.planRunId,
+      planStep: planStep ?? this.planStep,
     );
   }
 
@@ -2426,6 +2518,12 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (planRunId.present) {
+      map['plan_run_id'] = Variable<int>(planRunId.value);
+    }
+    if (planStep.present) {
+      map['plan_step'] = Variable<int>(planStep.value);
+    }
     return map;
   }
 
@@ -2442,7 +2540,9 @@ class RoutinesTableCompanion extends UpdateCompanion<RoutinesTableData> {
           ..write('equipment: $equipment, ')
           ..write('estimatedMinutes: $estimatedMinutes, ')
           ..write('placeId: $placeId, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('planRunId: $planRunId, ')
+          ..write('planStep: $planStep')
           ..write(')'))
         .toString();
   }
@@ -4765,6 +4865,306 @@ class AssessmentsTableCompanion extends UpdateCompanion<AssessmentsTableData> {
   }
 }
 
+class $PlanRunsTableTable extends PlanRunsTable
+    with TableInfo<$PlanRunsTableTable, PlanRunsTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlanRunsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _planKeyMeta = const VerificationMeta(
+    'planKey',
+  );
+  @override
+  late final GeneratedColumn<String> planKey = GeneratedColumn<String>(
+    'plan_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
+    'ended_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, planKey, startedAt, endedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'plan_runs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlanRunsTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('plan_key')) {
+      context.handle(
+        _planKeyMeta,
+        planKey.isAcceptableOrUnknown(data['plan_key']!, _planKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_planKeyMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PlanRunsTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlanRunsTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      planKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plan_key'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ended_at'],
+      ),
+    );
+  }
+
+  @override
+  $PlanRunsTableTable createAlias(String alias) {
+    return $PlanRunsTableTable(attachedDatabase, alias);
+  }
+}
+
+class PlanRunsTableData extends DataClass
+    implements Insertable<PlanRunsTableData> {
+  final int id;
+  final String planKey;
+  final DateTime startedAt;
+  final DateTime? endedAt;
+  const PlanRunsTableData({
+    required this.id,
+    required this.planKey,
+    required this.startedAt,
+    this.endedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['plan_key'] = Variable<String>(planKey);
+    map['started_at'] = Variable<DateTime>(startedAt);
+    if (!nullToAbsent || endedAt != null) {
+      map['ended_at'] = Variable<DateTime>(endedAt);
+    }
+    return map;
+  }
+
+  PlanRunsTableCompanion toCompanion(bool nullToAbsent) {
+    return PlanRunsTableCompanion(
+      id: Value(id),
+      planKey: Value(planKey),
+      startedAt: Value(startedAt),
+      endedAt: endedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAt),
+    );
+  }
+
+  factory PlanRunsTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlanRunsTableData(
+      id: serializer.fromJson<int>(json['id']),
+      planKey: serializer.fromJson<String>(json['planKey']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'planKey': serializer.toJson<String>(planKey),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'endedAt': serializer.toJson<DateTime?>(endedAt),
+    };
+  }
+
+  PlanRunsTableData copyWith({
+    int? id,
+    String? planKey,
+    DateTime? startedAt,
+    Value<DateTime?> endedAt = const Value.absent(),
+  }) => PlanRunsTableData(
+    id: id ?? this.id,
+    planKey: planKey ?? this.planKey,
+    startedAt: startedAt ?? this.startedAt,
+    endedAt: endedAt.present ? endedAt.value : this.endedAt,
+  );
+  PlanRunsTableData copyWithCompanion(PlanRunsTableCompanion data) {
+    return PlanRunsTableData(
+      id: data.id.present ? data.id.value : this.id,
+      planKey: data.planKey.present ? data.planKey.value : this.planKey,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanRunsTableData(')
+          ..write('id: $id, ')
+          ..write('planKey: $planKey, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, planKey, startedAt, endedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlanRunsTableData &&
+          other.id == this.id &&
+          other.planKey == this.planKey &&
+          other.startedAt == this.startedAt &&
+          other.endedAt == this.endedAt);
+}
+
+class PlanRunsTableCompanion extends UpdateCompanion<PlanRunsTableData> {
+  final Value<int> id;
+  final Value<String> planKey;
+  final Value<DateTime> startedAt;
+  final Value<DateTime?> endedAt;
+  const PlanRunsTableCompanion({
+    this.id = const Value.absent(),
+    this.planKey = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.endedAt = const Value.absent(),
+  });
+  PlanRunsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String planKey,
+    this.startedAt = const Value.absent(),
+    this.endedAt = const Value.absent(),
+  }) : planKey = Value(planKey);
+  static Insertable<PlanRunsTableData> custom({
+    Expression<int>? id,
+    Expression<String>? planKey,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? endedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (planKey != null) 'plan_key': planKey,
+      if (startedAt != null) 'started_at': startedAt,
+      if (endedAt != null) 'ended_at': endedAt,
+    });
+  }
+
+  PlanRunsTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? planKey,
+    Value<DateTime>? startedAt,
+    Value<DateTime?>? endedAt,
+  }) {
+    return PlanRunsTableCompanion(
+      id: id ?? this.id,
+      planKey: planKey ?? this.planKey,
+      startedAt: startedAt ?? this.startedAt,
+      endedAt: endedAt ?? this.endedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (planKey.present) {
+      map['plan_key'] = Variable<String>(planKey.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<DateTime>(endedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanRunsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('planKey: $planKey, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4789,6 +5189,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AssessmentsTableTable assessmentsTable = $AssessmentsTableTable(
     this,
   );
+  late final $PlanRunsTableTable planRunsTable = $PlanRunsTableTable(this);
   late final UserProfileDao userProfileDao = UserProfileDao(
     this as AppDatabase,
   );
@@ -4798,6 +5199,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final SessionDao sessionDao = SessionDao(this as AppDatabase);
   late final StretchDao stretchDao = StretchDao(this as AppDatabase);
   late final AssessmentDao assessmentDao = AssessmentDao(this as AppDatabase);
+  late final PlanDao planDao = PlanDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4814,6 +5216,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     stretchSequencesTable,
     stretchSequenceItemsTable,
     assessmentsTable,
+    planRunsTable,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -6141,6 +6544,8 @@ typedef $$RoutinesTableTableCreateCompanionBuilder =
       required int estimatedMinutes,
       Value<int?> placeId,
       Value<DateTime> createdAt,
+      Value<int?> planRunId,
+      Value<int?> planStep,
     });
 typedef $$RoutinesTableTableUpdateCompanionBuilder =
     RoutinesTableCompanion Function({
@@ -6155,6 +6560,8 @@ typedef $$RoutinesTableTableUpdateCompanionBuilder =
       Value<int> estimatedMinutes,
       Value<int?> placeId,
       Value<DateTime> createdAt,
+      Value<int?> planRunId,
+      Value<int?> planStep,
     });
 
 final class $$RoutinesTableTableReferences
@@ -6293,6 +6700,16 @@ class $$RoutinesTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get planRunId => $composableBuilder(
+    column: $table.planRunId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get planStep => $composableBuilder(
+    column: $table.planStep,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$PlacesTableTableFilterComposer get placeId {
     final $$PlacesTableTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -6427,6 +6844,16 @@ class $$RoutinesTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get planRunId => $composableBuilder(
+    column: $table.planRunId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get planStep => $composableBuilder(
+    column: $table.planStep,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PlacesTableTableOrderingComposer get placeId {
     final $$PlacesTableTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6493,6 +6920,12 @@ class $$RoutinesTableTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get planRunId =>
+      $composableBuilder(column: $table.planRunId, builder: (column) => column);
+
+  GeneratedColumn<int> get planStep =>
+      $composableBuilder(column: $table.planStep, builder: (column) => column);
 
   $$PlacesTableTableAnnotationComposer get placeId {
     final $$PlacesTableTableAnnotationComposer composer = $composerBuilder(
@@ -6613,6 +7046,8 @@ class $$RoutinesTableTableTableManager
                 Value<int> estimatedMinutes = const Value.absent(),
                 Value<int?> placeId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<int?> planRunId = const Value.absent(),
+                Value<int?> planStep = const Value.absent(),
               }) => RoutinesTableCompanion(
                 id: id,
                 name: name,
@@ -6625,6 +7060,8 @@ class $$RoutinesTableTableTableManager
                 estimatedMinutes: estimatedMinutes,
                 placeId: placeId,
                 createdAt: createdAt,
+                planRunId: planRunId,
+                planStep: planStep,
               ),
           createCompanionCallback:
               ({
@@ -6639,6 +7076,8 @@ class $$RoutinesTableTableTableManager
                 required int estimatedMinutes,
                 Value<int?> placeId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<int?> planRunId = const Value.absent(),
+                Value<int?> planStep = const Value.absent(),
               }) => RoutinesTableCompanion.insert(
                 id: id,
                 name: name,
@@ -6651,6 +7090,8 @@ class $$RoutinesTableTableTableManager
                 estimatedMinutes: estimatedMinutes,
                 placeId: placeId,
                 createdAt: createdAt,
+                planRunId: planRunId,
+                planStep: planStep,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -9002,6 +9443,194 @@ typedef $$AssessmentsTableTableProcessedTableManager =
       AssessmentsTableData,
       PrefetchHooks Function()
     >;
+typedef $$PlanRunsTableTableCreateCompanionBuilder =
+    PlanRunsTableCompanion Function({
+      Value<int> id,
+      required String planKey,
+      Value<DateTime> startedAt,
+      Value<DateTime?> endedAt,
+    });
+typedef $$PlanRunsTableTableUpdateCompanionBuilder =
+    PlanRunsTableCompanion Function({
+      Value<int> id,
+      Value<String> planKey,
+      Value<DateTime> startedAt,
+      Value<DateTime?> endedAt,
+    });
+
+class $$PlanRunsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $PlanRunsTableTable> {
+  $$PlanRunsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get planKey => $composableBuilder(
+    column: $table.planKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PlanRunsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlanRunsTableTable> {
+  $$PlanRunsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get planKey => $composableBuilder(
+    column: $table.planKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlanRunsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlanRunsTableTable> {
+  $$PlanRunsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get planKey =>
+      $composableBuilder(column: $table.planKey, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+}
+
+class $$PlanRunsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlanRunsTableTable,
+          PlanRunsTableData,
+          $$PlanRunsTableTableFilterComposer,
+          $$PlanRunsTableTableOrderingComposer,
+          $$PlanRunsTableTableAnnotationComposer,
+          $$PlanRunsTableTableCreateCompanionBuilder,
+          $$PlanRunsTableTableUpdateCompanionBuilder,
+          (
+            PlanRunsTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $PlanRunsTableTable,
+              PlanRunsTableData
+            >,
+          ),
+          PlanRunsTableData,
+          PrefetchHooks Function()
+        > {
+  $$PlanRunsTableTableTableManager(_$AppDatabase db, $PlanRunsTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlanRunsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlanRunsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlanRunsTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> planKey = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime?> endedAt = const Value.absent(),
+              }) => PlanRunsTableCompanion(
+                id: id,
+                planKey: planKey,
+                startedAt: startedAt,
+                endedAt: endedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String planKey,
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime?> endedAt = const Value.absent(),
+              }) => PlanRunsTableCompanion.insert(
+                id: id,
+                planKey: planKey,
+                startedAt: startedAt,
+                endedAt: endedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlanRunsTableTable, PlanRunsTableData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PlanRunsTableTable,
+                    PlanRunsTableData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PlanRunsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlanRunsTableTable,
+      PlanRunsTableData,
+      $$PlanRunsTableTableFilterComposer,
+      $$PlanRunsTableTableOrderingComposer,
+      $$PlanRunsTableTableAnnotationComposer,
+      $$PlanRunsTableTableCreateCompanionBuilder,
+      $$PlanRunsTableTableUpdateCompanionBuilder,
+      (
+        PlanRunsTableData,
+        BaseReferences<_$AppDatabase, $PlanRunsTableTable, PlanRunsTableData>,
+      ),
+      PlanRunsTableData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9031,4 +9660,6 @@ class $AppDatabaseManager {
       );
   $$AssessmentsTableTableTableManager get assessmentsTable =>
       $$AssessmentsTableTableTableManager(_db, _db.assessmentsTable);
+  $$PlanRunsTableTableTableManager get planRunsTable =>
+      $$PlanRunsTableTableTableManager(_db, _db.planRunsTable);
 }

@@ -19,6 +19,8 @@ import 'package:workout_app/widgets/hazard_banner.dart';
 import 'package:workout_app/domain/stat_mapping.dart';
 import 'package:workout_app/providers/stats_provider.dart';
 import 'package:workout_app/screens/home/home_screen.dart';
+import 'package:workout_app/screens/plans/plan_detail_screen.dart';
+import 'package:workout_app/screens/plans/plans_screen.dart';
 import 'package:workout_app/screens/onboarding/onboarding_screen.dart';
 import 'package:workout_app/domain/equipment_catalog.dart';
 import 'package:workout_app/domain/owned_equipment.dart';
@@ -128,6 +130,29 @@ void main() {
         expect(find.text('Full gym'), findsOneWidget);
         expect(t.takeException(), isNull);
         await shoot(t, 'generate-equipment-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('plans $tag', (t) async {
+        final db = await seededDb(t);
+        await pumpScreen(t, const PlansScreen(),
+            db: db, size: Size(w, h), textScale: scale, shot: 'plans-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('plan detail and Home card with an active plan $tag',
+          (t) async {
+        final db = await seededDb(t);
+        await t.runAsync(() => db.planDao.startRun('challenge30'));
+        await pumpScreen(t, const PlanDetailScreen(planKey: 'challenge30'),
+            db: db, size: Size(w, h), textScale: scale, shot: 'plan-$tag');
+        expect(find.text('Start Day 1'), findsOneWidget);
+        await pumpScreen(t, const HomeScreen(),
+            db: db, size: Size(w, h), textScale: scale);
+        await t.scrollUntilVisible(find.text('Up next'), 200);
+        await settle(t);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'home-plan-$tag');
         await done(t, db);
       });
 
