@@ -665,6 +665,15 @@ final List<ExercisesTableCompanion> strengthExercises = [
     isHold: true,
   ),
   presetExercise(
+    'Suitcase Carry',
+    'forearms,core,back',
+    'dumbbells',
+    'weightlifting',
+    'Hold one heavy dumbbell at your side and walk tall without leaning toward or away from it. Switch hands halfway.',
+    role: 'strength',
+    isHold: true,
+  ),
+  presetExercise(
     'Dumbbell Pullover',
     'back,chest',
     'dumbbells',

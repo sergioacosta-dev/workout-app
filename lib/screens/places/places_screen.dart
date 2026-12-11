@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/daos/place_dao.dart';
 import '../../data/database.dart';
+import '../../domain/equipment_eligibility.dart';
 import '../../domain/owned_equipment.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/place_providers.dart';
@@ -174,7 +175,9 @@ class PlacesList extends ConsumerWidget {
   }
 
   String _summary(PlacesTableData place) {
-    final names = OwnedEquipment.decode(place.equipment).eligibilityCounts.keys;
+    final names = OwnedEquipment.decode(
+      place.equipment,
+    ).eligibilityCounts.keys.where((k) => k != kHeavyDumbbells);
     return names.isEmpty ? 'Bodyweight only' : names.join(', ');
   }
 }

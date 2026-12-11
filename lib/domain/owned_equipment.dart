@@ -1,3 +1,4 @@
+import 'equipment_eligibility.dart';
 import 'dart:convert';
 
 import 'weight_units.dart';
@@ -28,6 +29,9 @@ class OwnedEquipment {
     final out = Map.of(counts);
     if (dumbbellsKg.isNotEmpty) {
       out[_dumbbells] = dumbbellsKg.values.reduce((a, b) => a > b ? a : b);
+      out[kHeavyDumbbells] = dumbbellsKg.entries
+          .where((e) => e.key >= kHeavyDumbbellKg)
+          .fold(0, (most, e) => e.value > most ? e.value : most);
     }
     return out;
   }

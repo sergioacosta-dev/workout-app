@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/daos/place_dao.dart';
+import '../../domain/equipment_eligibility.dart';
 import '../../domain/owned_equipment.dart';
 import '../../domain/session_formula.dart';
 import '../../domain/session_generator.dart';
@@ -94,25 +95,35 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
     final index = next!;
     final db = ref.read(databaseProvider);
     final place = await db.placeDao.placeFor(null);
+    final equipment = OwnedEquipment.decode(
+      place?.equipment ?? '',
+    ).eligibilityCounts;
+    final pool = await db.exerciseDao.getAllExercises();
     final saved = await db.planDao.routineForStep(
       run.id,
       index,
       placeId: place?.id,
     );
-    if (!mounted) return;
     if (saved != null) {
-      context.push('/workout/${saved.id}');
-      return;
+      // Rebuild if the equipment has changed since it was saved.
+      final ids = {
+        for (final r in await db.routineDao.getRoutineExercises(saved.id))
+          r.exerciseId,
+      };
+      final stillPossible = pool
+          .where((e) => ids.contains(e.id))
+          .every((e) => canDo(e, equipment));
+      if (!mounted) return;
+      if (stillPossible) {
+        context.push('/workout/${saved.id}');
+        return;
+      }
     }
 
     final step = plan.steps[index];
     final profile = await db.userProfileDao.getProfile();
-    final pool = await db.exerciseDao.getAllExercises();
     if (!mounted) return;
     final level = levelFromProfile(profile?.level ?? '');
-    final equipment = OwnedEquipment.decode(
-      place?.equipment ?? '',
-    ).eligibilityCounts;
     final formula = defaultFormula(
       goal: profile?.goal ?? '',
       time: step.time!,

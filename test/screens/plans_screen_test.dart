@@ -261,6 +261,43 @@ void main() {
     });
   }
 
+  testWidgets('a saved day the place can no longer do is rebuilt', (t) async {
+    await _setUp(t);
+    final old = await t.runAsync(() async {
+      final home = await db.placeDao.createPlace('Home');
+      final run = await db.planDao.startRun('fat_burn');
+      final id = await db.routineDao.createRoutine(
+        name: 'd',
+        description: '',
+        style: 'mixed',
+        goal: '',
+        level: 'beginner',
+        equipment: 'Dumbbells',
+        estimatedMinutes: 30,
+        source: 'plan',
+        placeId: home,
+        planRunId: run,
+        planStep: 0,
+      );
+      final carry = (await db.exerciseDao.getAllExercises())
+          .firstWhere((e) => e.name == "Farmer's Carry");
+      await db.routineDao.addExerciseToRoutine(
+        routineId: id,
+        exerciseId: carry.id,
+        sortOrder: 0,
+        sets: 3,
+        durationSec: 30,
+        restSec: 60,
+      );
+      return id;
+    });
+    await _pump(t, const PlanHomeCard());
+    await _tap(t, find.widgetWithText(FilledButton, 'Start'));
+    expect(find.text('WORKOUT $old'), findsNothing);
+    expect(find.text('Review Workout'), findsOneWidget);
+    await _tearDown(t);
+  });
+
   testWidgets('going back to a place reuses the day built there', (t) async {
     await _setUp(t);
     final atHome = await t.runAsync(() async {

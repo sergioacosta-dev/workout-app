@@ -144,11 +144,7 @@ Iterable<ExercisesTableData> _candidates({
       (role != SessionRole.strength ||
           (_focusOf(type)?.contains(patternOf(e)) ?? true)) &&
       _tiers.indexOf(e.tier) <= level.index &&
-      isEligible(
-        exerciseEquipment: e.equipment,
-        requiredQty: e.requiredQty,
-        available: availableEquipment,
-      ),
+      canDo(e, availableEquipment),
 );
 
 String _primaryMuscle(ExercisesTableData e) =>

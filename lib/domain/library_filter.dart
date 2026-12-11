@@ -24,12 +24,7 @@ List<ExercisesTableData> filterExercises(
       if (e.name.toLowerCase().contains(needle) &&
           (muscle == null || splitMuscles(e.muscleGroups).contains(muscle)) &&
           (role == null || e.role == role) &&
-          (available == null ||
-              isEligible(
-                exerciseEquipment: e.equipment,
-                requiredQty: e.requiredQty,
-                available: available,
-              )))
+          (available == null || canDo(e, available)))
         e,
   ];
   return result

@@ -234,6 +234,37 @@ const strengthAccessoryCoaching = <String, Coaching>{
     ],
     startsWithLift: true,
   ),
+  'Suitcase Carry': Coaching(
+    setup: [
+      'Clear a walking path with nothing to trip on.',
+      'Squat down with a flat back, pick up one dumbbell and stand tall.',
+    ],
+    steps: [
+      'Walk with short, steady steps, shoulders level.',
+      'Halfway through, set the dumbbell down and switch hands.',
+      'Stop and set it down before your grip fails.',
+    ],
+    breathing: 'Breathe steadily. Do not hold your breath.',
+    cues: ['Stand tall', 'Do not lean'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'The body leans to one side.',
+        question: 'Did your shoulders stay level?',
+        fix: 'Tighten your stomach, or use a lighter weight.',
+      ),
+      CoachingMistake(
+        mistake: 'Only one side gets worked.',
+        question: 'Did you carry it in both hands for equal time?',
+        fix: 'Switch hands halfway through.',
+      ),
+      CoachingMistake(
+        mistake: 'The back rounds to pick up or set down.',
+        question: 'Did your back stay flat?',
+        fix: 'Bend your hips and knees to reach the dumbbell.',
+      ),
+    ],
+    startsWithLift: true,
+  ),
   'Farmer\'s Carry': Coaching(
     setup: [
       'Clear a walking path with nothing to trip on.',
