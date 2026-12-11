@@ -2,13 +2,60 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/daos/place_dao.dart';
 import '../../domain/owned_equipment.dart';
 import '../../domain/session_formula.dart';
 import '../../domain/session_generator.dart';
 import '../../domain/stat_engine.dart';
 import '../../providers/database_provider.dart';
+import '../../providers/place_providers.dart';
 import '../../providers/plan_providers.dart';
 import '../../providers/stats_provider.dart';
+
+/// Where today's plan workout happens. Picking one makes it the current place,
+/// the same as on Generate.
+class PlanPlacePicker extends ConsumerWidget {
+  const PlanPlacePicker({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final places = ref.watch(placesProvider).value ?? const [];
+    final current = currentOf(places)?.id;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final place in places)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: Text(place.name),
+                selected: place.id == current,
+                onSelected: (_) => _use(context, ref, place.id),
+              ),
+            ),
+          ActionChip(
+            label: const Text('Manage places'),
+            onPressed: () => context.push('/places'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _use(BuildContext context, WidgetRef ref, int id) async {
+    try {
+      await ref.read(databaseProvider).placeDao.markUsed(id);
+    } catch (e, st) {
+      debugPrint('Could not switch place: $e\n$st');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not switch place.')),
+        );
+      }
+    }
+  }
+}
 
 /// Opens the next workout of a plan: the saved one if the day was already
 /// built, otherwise a new draft for the current place on the Review screen.
@@ -46,7 +93,12 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
     final (:run, :plan, done: _, :next) = widget.active;
     final index = next!;
     final db = ref.read(databaseProvider);
-    final saved = await db.planDao.routineForStep(run.id, index);
+    final place = await db.placeDao.placeFor(null);
+    final saved = await db.planDao.routineForStep(
+      run.id,
+      index,
+      placeId: place?.id,
+    );
     if (!mounted) return;
     if (saved != null) {
       context.push('/workout/${saved.id}');
@@ -55,7 +107,6 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
 
     final step = plan.steps[index];
     final profile = await db.userProfileDao.getProfile();
-    final place = await db.placeDao.placeFor(null);
     final pool = await db.exerciseDao.getAllExercises();
     if (!mounted) return;
     final level = levelFromProfile(profile?.level ?? '');

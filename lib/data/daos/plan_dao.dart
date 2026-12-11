@@ -58,10 +58,22 @@ class PlanDao extends DatabaseAccessor<AppDatabase> with _$PlanDaoMixin {
     };
   }
 
-  /// The workout already saved for a day, if any.
-  Future<RoutinesTableData?> routineForStep(int runId, int step) =>
+  /// The workout already saved for a day at [placeId], if any. One built for
+  /// another place has the wrong equipment.
+  Future<RoutinesTableData?> routineForStep(
+    int runId,
+    int step, {
+    int? placeId,
+  }) =>
       (select(routinesTable)
-            ..where((r) => r.planRunId.equals(runId) & r.planStep.equals(step))
+            ..where(
+              (r) =>
+                  r.planRunId.equals(runId) &
+                  r.planStep.equals(step) &
+                  (placeId == null
+                      ? r.placeId.isNull()
+                      : r.placeId.equals(placeId)),
+            )
             ..orderBy([(r) => OrderingTerm.desc(r.id)])
             ..limit(1))
           .getSingleOrNull();

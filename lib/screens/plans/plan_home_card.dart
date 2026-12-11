@@ -64,6 +64,7 @@ class PlanHomeCard extends ConsumerWidget {
           Text(title, style: text.titleLarge),
           Text(detail, style: muted),
           const SizedBox(height: 8),
+          if (step != null && !step.isRest) const PlanPlacePicker(),
           SizedBox(
             width: double.infinity,
             child: Wrap(

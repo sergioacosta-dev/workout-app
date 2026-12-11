@@ -108,7 +108,15 @@ class PlanDetailScreen extends ConsumerWidget {
     if (plan.steps[next].isRest) {
       return const Text('Rest day. Your next workout will be ready soon.');
     }
-    return StartPlanDayButton(active: mine, label: 'Start Day ${next + 1}');
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const PlanPlacePicker(),
+        const SizedBox(height: 8),
+        StartPlanDayButton(active: mine, label: 'Start Day ${next + 1}'),
+      ],
+    );
   }
 
   Future<bool> _confirm(

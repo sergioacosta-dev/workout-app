@@ -143,13 +143,19 @@ void main() {
       testWidgets('plan detail and Home card with an active plan $tag',
           (t) async {
         final db = await seededDb(t);
-        await t.runAsync(() => db.planDao.startRun('challenge30'));
+        await t.runAsync(() async {
+          await db.placeDao.createPlace('Home');
+          await db.placeDao.createPlace('Gym');
+          await db.planDao.startRun('challenge30');
+        });
         await pumpScreen(t, const PlanDetailScreen(planKey: 'challenge30'),
             db: db, size: Size(w, h), textScale: scale, shot: 'plan-$tag');
         expect(find.text('Start Day 1'), findsOneWidget);
         await pumpScreen(t, const HomeScreen(),
             db: db, size: Size(w, h), textScale: scale);
-        await t.scrollUntilVisible(find.text('Up next'), 200);
+        await t.scrollUntilVisible(find.text('Up next'), 200,
+            scrollable: find.byType(Scrollable).first);
+        await t.ensureVisible(find.text('Manage places'));
         await settle(t);
         expect(t.takeException(), isNull);
         await shoot(t, 'home-plan-$tag');

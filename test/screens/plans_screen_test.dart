@@ -221,6 +221,77 @@ void main() {
     await _tearDown(t);
   });
 
+  for (final (name, screen, start) in [
+    ('Home card', const PlanHomeCard() as Widget, 'Start'),
+    ('plan page', const PlanDetailScreen(planKey: 'fat_burn'), 'Start Day 1'),
+  ]) {
+    testWidgets('the $name picks the place, and a day built elsewhere is not '
+        'reused', (t) async {
+      await _setUp(t);
+      final (home, gym, atHome) = (await t.runAsync(() async {
+        final home = await db.placeDao.createPlace('Home');
+        final gym = await db.placeDao.createPlace('Gym');
+        await db.placeDao.markUsed(home);
+        final run = await db.planDao.startRun('fat_burn');
+        final atHome = await db.routineDao.createRoutine(
+          name: 'Fat Burn · Day 1',
+          description: '',
+          style: 'mixed',
+          goal: '',
+          level: 'beginner',
+          equipment: 'None',
+          estimatedMinutes: 30,
+          source: 'plan',
+          placeId: home,
+          planRunId: run,
+          planStep: 0,
+        );
+        return (home, gym, atHome);
+      }))!;
+      await _pump(t, screen);
+
+      await _tap(t, find.widgetWithText(ChoiceChip, 'Gym'));
+      await _tap(t, find.widgetWithText(FilledButton, start));
+      expect(find.text('Review Workout'), findsOneWidget);
+      await _tap(t, find.text('Save & Start'));
+      final all = (await t.runAsync(db.routineDao.getAllRoutines))!;
+      expect(all.singleWhere((r) => r.id != atHome).placeId, gym);
+      expect(home, isNot(gym));
+      await _tearDown(t);
+    });
+  }
+
+  testWidgets('going back to a place reuses the day built there', (t) async {
+    await _setUp(t);
+    final atHome = await t.runAsync(() async {
+      final home = await db.placeDao.createPlace('Home');
+      final gym = await db.placeDao.createPlace('Gym');
+      await db.placeDao.markUsed(gym);
+      final run = await db.planDao.startRun('fat_burn');
+      Future<int> day(int place) => db.routineDao.createRoutine(
+        name: 'd',
+        description: '',
+        style: 'mixed',
+        goal: '',
+        level: 'beginner',
+        equipment: 'None',
+        estimatedMinutes: 30,
+        source: 'plan',
+        placeId: place,
+        planRunId: run,
+        planStep: 0,
+      );
+      final id = await day(home);
+      await day(gym);
+      return id;
+    });
+    await _pump(t, const PlanHomeCard());
+    await _tap(t, find.widgetWithText(ChoiceChip, 'Home'));
+    await _tap(t, find.widgetWithText(FilledButton, 'Start'));
+    expect(find.text('WORKOUT $atHome'), findsOneWidget);
+    await _tearDown(t);
+  });
+
   for (final key in [null, 'removed_plan']) {
     testWidgets('with ${key ?? 'no plan'} the card offers the plans',
         (t) async {
