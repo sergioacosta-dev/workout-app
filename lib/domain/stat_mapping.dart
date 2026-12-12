@@ -33,10 +33,15 @@ const _tagStats = {
   'full body': [_p, _u, _l],
 };
 
+/// Sitting is part of a ritual but trains no stat. Without this, a few minutes
+/// of it as a mobility hold reads as near-maximum flexibility.
+const _noStats = {'Seated Breathing', 'Seated Stillness'};
+
 /// Share of an exercise's effort going to each stat; sums to 1.0, or empty
 /// when nothing maps. Role decides first (cardio/mobility/core); strength and
 /// warmup split evenly across their mapped muscle tags.
 Map<StatKind, double> statWeights(ExercisesTableData e) {
+  if (_noStats.contains(e.name)) return {};
   final byRole = _roleStat[e.role];
   if (byRole != null) return {byRole: 1.0};
 

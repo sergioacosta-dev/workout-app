@@ -20,6 +20,13 @@ ExercisesTableData _ex(String role, String muscles) => ExercisesTableData(
     );
 
 void main() {
+  test('sitting still earns no stats', () {
+    for (final n in ['Seated Breathing', 'Seated Stillness']) {
+      final e = _ex('mobility', 'core').copyWith(name: n, isHold: true);
+      expect(statWeights(e), isEmpty, reason: n);
+    }
+  });
+
   test('abs tag maps to core', () {
     expect(statWeights(_ex('strength', 'abs')), {StatKind.core: 1.0});
   });
@@ -87,7 +94,8 @@ void main() {
     final all = await db.exerciseDao.getAllExercises();
     final unmapped = [
       for (final e in all)
-        if (statWeights(e).isEmpty) '${e.name} [${e.muscleGroups}]',
+        if (statWeights(e).isEmpty && !const {'Seated Breathing', 'Seated Stillness'}.contains(e.name))
+          '${e.name} [${e.muscleGroups}]',
     ];
     expect(unmapped, isEmpty, reason: 'unmapped: $unmapped');
   });
