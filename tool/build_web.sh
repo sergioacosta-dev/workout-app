@@ -11,7 +11,7 @@ rm -f flutter_service_worker.js WASM_SOURCES.md
 # this renderer, and none of the others.
 mapfile -t files < <({
   find . -type f ! -path './canvaskit/*' ! -name sw.js ! -name vercel.json \
-    ! -name index.html ! -name NOTICES
+    ! -name index.html ! -name NOTICES ! -path './.*'
   ls ./canvaskit/canvaskit.{js,wasm} ./canvaskit/chromium/canvaskit.{js,wasm}
 } | sed 's|^\./||' | sort)
 
