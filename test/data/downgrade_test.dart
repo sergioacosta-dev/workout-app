@@ -11,7 +11,7 @@ void main() {
   // the stored version would make the next update fail on every launch.
   test('older code refuses a newer database and leaves its version', () async {
     final sqlite = raw.sqlite3.openInMemory();
-    addTearDown(sqlite.dispose);
+    addTearDown(sqlite.close);
     final db = AppDatabase.forTesting(
       NativeDatabase.opened(sqlite, closeUnderlyingOnClose: false),
     );

@@ -41,6 +41,7 @@ dependencies:
   web: ^1.1.1
 
 dev_dependencies:
+  sqlite3: ^3.8.0
   flutter_test:
     sdk: flutter
   drift_dev: ^2.22.0
