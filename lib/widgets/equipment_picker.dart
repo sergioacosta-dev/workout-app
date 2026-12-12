@@ -113,6 +113,8 @@ class _EquipmentPickerState extends State<EquipmentPicker> {
           key: const ValueKey('weight-field'),
           controller: controller,
           autofocus: true,
+          onTapOutside: (_) =>
+              FocusManager.instance.primaryFocus?.unfocus(),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(labelText: 'Weight (${unit.name})'),
         ),

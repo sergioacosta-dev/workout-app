@@ -486,6 +486,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                   const SizedBox(height: 16),
                   TextField(
                     controller: _weightCtrl,
+                    // The iOS number pad has no Done key.
+                    onTapOutside: (_) =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
                     decoration: InputDecoration(
                       labelText: 'Weight (${_unit.name}, optional)',
                       border: const OutlineInputBorder(),

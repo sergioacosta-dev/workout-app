@@ -120,6 +120,22 @@ Future<void> _tapText(WidgetTester t, String text) async {
 }
 
 void main() {
+  testWidgets('tapping outside the weight field closes the keyboard on iPhone',
+      (t) async {
+    // The iOS decimal keypad has no Done key, so this is the only way out.
+    final id = await _setUpDb(t, [(_squat, 2, 8, null)]);
+    await _pumpScreen(t, id);
+    await t.ensureVisible(find.byType(TextField));
+    await t.tap(find.byType(TextField));
+    await t.pump();
+    expect(t.testTextInput.isVisible, isTrue);
+
+    await t.tapAt(t.getCenter(find.byType(AppBar)));
+    await t.pump();
+    expect(t.testTextInput.isVisible, isFalse);
+    await _tearDown(t);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
   final squatThenPlank = <_Row>[(_squat, 2, 10, null), (_plank, 1, null, 30)];
