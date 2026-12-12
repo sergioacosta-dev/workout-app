@@ -293,5 +293,23 @@ final List<ExercisesTableCompanion> mobilityExercises = [
     role: 'mobility',
     isHold: true,
   ),
+  presetExercise(
+    'Seated Breathing',
+    'core',
+    'none',
+    'yoga',
+    'Sit tall on the floor or a chair. Breathe in slowly through your nose, and out more slowly than you breathed in.',
+    role: 'mobility',
+    isHold: true,
+  ),
+  presetExercise(
+    'Seated Stillness',
+    'core',
+    'none',
+    'yoga',
+    'Sit tall and stay still. Let your breath settle and return to it each time your mind wanders.',
+    role: 'mobility',
+    isHold: true,
+  ),
   ...gymMobilityExercises,
 ];

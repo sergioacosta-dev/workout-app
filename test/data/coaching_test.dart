@@ -10,6 +10,7 @@ import 'package:workout_app/data/coaching/gym_gear_coaching.dart';
 import 'package:workout_app/data/coaching/gym_other_coaching.dart';
 import 'package:workout_app/data/coaching/gym_strength_coaching.dart';
 import 'package:workout_app/data/coaching/mobility_coaching.dart';
+import 'package:workout_app/data/coaching/shaolin_coaching.dart';
 import 'package:workout_app/data/coaching/strength_accessory_coaching.dart';
 import 'package:workout_app/data/coaching/stretch_upper_coaching.dart';
 import 'package:workout_app/data/coaching/strength_bodyweight_coaching.dart';
@@ -90,6 +91,7 @@ void main() {
       gymCableCoaching,
       gymMachineCoaching,
       gymGearCoaching,
+      shaolinCoaching,
     ];
     expect(kCoaching.length, parts.fold<int>(0, (n, m) => n + m.length));
   });

@@ -72,7 +72,14 @@ void main() {
         reason: entry.key,
       );
     }
-    expect(byName, hasLength(240));
+    expect(byName, hasLength(248));
+  });
+
+  test('two-sided ritual moves say which side each set is', () {
+    for (final n in ['Bow Stance', 'Crane Stance', 'Front Kick', 'Side Kick']) {
+      expect(byName[n]?.instructions, contains('Left side on odd sets'),
+          reason: n);
+    }
   });
 
   test('the gaps now have tagged exercises', () {

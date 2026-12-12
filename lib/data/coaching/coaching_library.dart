@@ -9,6 +9,7 @@ import 'gym_gear_coaching.dart';
 import 'gym_other_coaching.dart';
 import 'gym_strength_coaching.dart';
 import 'mobility_coaching.dart';
+import 'shaolin_coaching.dart';
 import 'strength_accessory_coaching.dart';
 import 'strength_bodyweight_coaching.dart';
 import 'strength_dumbbell_coaching.dart';
@@ -39,4 +40,5 @@ const Map<String, Coaching> kCoaching = {
   ...gymCableCoaching,
   ...gymMachineCoaching,
   ...gymGearCoaching,
+  ...shaolinCoaching,
 };
