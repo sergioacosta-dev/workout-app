@@ -10,19 +10,23 @@ web.AudioContext? _audio;
 /// Call once at start. Browsers only allow sound that was unlocked inside a
 /// tap, and may throw away site data unless asked to keep it.
 void initPlatform() {
-  web.document.addEventListener(
-    'pointerdown',
-    ((web.Event _) {
-      try {
-        final audio = _audio ??= web.AudioContext();
-        if (audio.state != 'running') audio.resume();
-      } catch (e) {
-        debugPrint('could not unlock sound: $e');
-      }
-    }).toJS,
-    true.toJS,
-  );
+  // On touch screens only the end of a tap counts as permission to play sound.
+  final unlock = ((web.Event _) {
+    _unlockSound();
+  }).toJS;
+  for (final type in ['pointerup', 'touchend', 'click']) {
+    web.document.addEventListener(type, unlock, true.toJS);
+  }
   _keepData();
+}
+
+Future<void> _unlockSound() async {
+  try {
+    final audio = _audio ??= web.AudioContext();
+    if (audio.state != 'running') await audio.resume().toDart;
+  } catch (e) {
+    debugPrint('could not unlock sound: $e');
+  }
 }
 
 Future<void> _keepData() async {
@@ -69,7 +73,10 @@ class PlatformPracticeCues implements PracticeCues {
   @override
   Future<void> keepAwake(bool on) async {
     _awake = on;
-    if (on) return _lockScreen();
+    if (on) {
+      _unlockSound();
+      return _lockScreen();
+    }
     final lock = _lock;
     _lock = null;
     try {

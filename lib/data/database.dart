@@ -62,6 +62,9 @@ class AppDatabase extends _$AppDatabase {
     // the version until later, and re-running addColumn on a half-upgraded
     // database throws on every launch.
     onUpgrade: (m, from, to) => transaction(() async {
+      // A browser can run cached older code against a newer database. Throwing
+      // keeps drift from writing the older version back.
+      if (from > to) throw StateError('Please close and reopen to update.');
       if (from < 4) {
         await m.createTable(assessmentsTable);
       }

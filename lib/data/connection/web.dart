@@ -1,8 +1,14 @@
 import 'package:drift/drift.dart';
 import 'package:drift/wasm.dart';
 import 'package:flutter/foundation.dart';
+import 'package:web/web.dart' as web;
 
 QueryExecutor openConnection() => LazyDatabase(() async {
+  // Without isolation drift picks a different storage and starts it empty,
+  // which looks like every workout was deleted.
+  if (!web.window.crossOriginIsolated) {
+    throw StateError('Cannot open your data. Reload, or update your browser.');
+  }
   final result = await WasmDatabase.open(
     databaseName: 'workout',
     sqlite3Uri: Uri.parse('sqlite3.wasm'),
