@@ -1,9 +1,6 @@
-import 'dart:io';
 import '../domain/owned_equipment.dart';
+import 'connection/connection.dart';
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as p;
 import 'tables/user_profile_table.dart';
 import 'tables/exercises_table.dart';
 import 'tables/equipment_table.dart';
@@ -53,7 +50,7 @@ part 'database.g.dart';
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  AppDatabase() : super(openConnection());
   AppDatabase.forTesting(super.e);
 
   @override
@@ -126,12 +123,4 @@ class AppDatabase extends _$AppDatabase {
       [home],
     );
   }
-}
-
-LazyDatabase _openConnection() {
-  return LazyDatabase(() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dir.path, 'workout.db'));
-    return NativeDatabase.createInBackground(file);
-  });
 }
