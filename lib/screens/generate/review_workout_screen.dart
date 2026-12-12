@@ -178,12 +178,20 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
       appBar: AppBar(
         title: const Text('Review Workout'),
         actions: [
-          TextButton(onPressed: _regenerate, child: const Text('Regenerate')),
+          if (!widget.draft.fixed)
+            TextButton(
+              onPressed: _regenerate,
+              child: const Text('Regenerate'),
+            ),
         ],
       ),
       body: _exercises.isEmpty
-          ? const Center(
-              child: Text('No exercises left — regenerate to try again.'),
+          ? Center(
+              child: Text(
+                widget.draft.fixed
+                    ? 'No exercises left. Go back and start the day again.'
+                    : 'No exercises left — regenerate to try again.',
+              ),
             )
           : ListView.builder(
               itemCount: _exercises.length,
@@ -244,11 +252,12 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
                             ],
                           ),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.swap_horiz),
-                          tooltip: 'Swap exercise',
-                          onPressed: () => _swap(index),
-                        ),
+                        if (!widget.draft.fixed)
+                          IconButton(
+                            icon: const Icon(Icons.swap_horiz),
+                            tooltip: 'Swap exercise',
+                            onPressed: () => _swap(index),
+                          ),
                         IconButton(
                           icon: const Icon(Icons.close),
                           tooltip: 'Remove exercise',

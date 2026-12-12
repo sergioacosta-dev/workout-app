@@ -15,6 +15,7 @@ import 'package:workout_app/screens/generate/review_workout_screen.dart';
 import 'package:workout_app/screens/plans/plan_detail_screen.dart';
 import 'package:workout_app/screens/plans/plan_home_card.dart';
 import 'package:workout_app/screens/plans/plans_screen.dart';
+import 'package:workout_app/screens/plans/start_plan_day.dart';
 import 'package:workout_app/theme/app_theme.dart';
 
 import '../support/screen_harness.dart' show settle;
@@ -326,6 +327,60 @@ void main() {
     await _tap(t, find.widgetWithText(ChoiceChip, 'Home'));
     await _tap(t, find.widgetWithText(FilledButton, 'Start'));
     expect(find.text('WORKOUT $atHome'), findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('a ritual day opens as written, with no swap or regenerate',
+      (t) async {
+    await _setUp(t);
+    await t.runAsync(() async {
+      await db.placeDao.createPlace('Home');
+      await db.planDao.startRun('warrior_monk');
+    });
+    await _pump(t, const PlanHomeCard());
+    expect(find.text('Ritual · 30 min'), findsOneWidget);
+    expect(find.byType(PlanPlacePicker), findsNothing);
+    await _tap(t, find.widgetWithText(FilledButton, 'Start'));
+    expect(find.text('Seated Breathing'), findsOneWidget);
+    expect(find.byTooltip('Swap exercise'), findsNothing);
+    expect(find.text('Regenerate'), findsNothing);
+    await _tap(t, find.text('Save & Start'));
+
+    final saved = (await t.runAsync(db.routineDao.getAllRoutines))!.single;
+    expect(saved.planStep, 0);
+    final names = await t.runAsync(() async {
+      final byId = {
+        for (final e in await db.exerciseDao.getAllExercises()) e.id: e.name,
+      };
+      return [
+        for (final r in await db.routineDao.getRoutineExercises(saved.id))
+          byId[r.exerciseId],
+      ];
+    });
+    expect(names, [
+      for (final m in planByKey('warrior_monk')!.steps.first.moves!) m.name,
+    ]);
+    await _tearDown(t);
+  });
+
+  testWidgets('removing every ritual move does not mention regenerate',
+      (t) async {
+    await _setUp(t);
+    await t.runAsync(() => db.planDao.startRun('warrior_monk'));
+    await _pump(t, const PlanHomeCard());
+    await _tap(t, find.widgetWithText(FilledButton, 'Start'));
+    for (var i = 0; i < 16; i++) {
+      await _tap(t, find.byTooltip('Remove exercise').first);
+    }
+    expect(find.textContaining('regenerate'), findsNothing);
+    expect(
+      find.text('No exercises left. Go back and start the day again.'),
+      findsOneWidget,
+    );
+    expect(
+      t.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNull,
+    );
     await _tearDown(t);
   });
 

@@ -46,10 +46,9 @@ class PlanHomeCard extends ConsumerWidget {
     final step = next == null ? null : plan.steps[next];
     final (title, detail) = switch (step) {
       null => (plan.name, 'Plan complete'),
-      _ when step.isRest => ('${plan.name} · Day ${next! + 1}', 'Rest day'),
       _ => (
         '${plan.name} · Day ${next! + 1}',
-        '${step.type!.label} · ${step.time}',
+        step.isRest ? 'Rest day' : step.label,
       ),
     };
     return CyberPanel(
@@ -64,7 +63,7 @@ class PlanHomeCard extends ConsumerWidget {
           Text(title, style: text.titleLarge),
           Text(detail, style: muted),
           const SizedBox(height: 8),
-          if (step != null && !step.isRest) const PlanPlacePicker(),
+          if (step?.type != null) const PlanPlacePicker(),
           SizedBox(
             width: double.infinity,
             child: Wrap(

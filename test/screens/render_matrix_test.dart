@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
+import 'package:workout_app/domain/plans.dart';
 import 'package:workout_app/domain/session_formula.dart';
 import 'package:workout_app/domain/session_generator.dart';
 import 'package:workout_app/screens/generate/generate_screen.dart';
@@ -159,6 +160,47 @@ void main() {
         await settle(t);
         expect(t.takeException(), isNull);
         await shoot(t, 'home-plan-$tag');
+        await done(t, db);
+      });
+
+      testWidgets('warrior monk days and Home card $tag', (t) async {
+        final db = await seededDb(t);
+        await t.runAsync(() => db.planDao.startRun('warrior_monk'));
+        await pumpScreen(t, const PlanDetailScreen(planKey: 'warrior_monk'),
+            db: db, size: Size(w, h), textScale: scale, shot: 'monk-$tag');
+        expect(find.text('Start Day 1'), findsOneWidget);
+        expect(find.text('Ritual · 30 min'), findsWidgets);
+        expect(t.takeException(), isNull);
+        await done(t, db);
+      });
+
+      testWidgets('warrior monk review $tag', (t) async {
+        final db = await seededDb(t);
+        final byName = await t.runAsync(() async => {
+          for (final e in await db.exerciseDao.getAllExercises()) e.name: e,
+        });
+        final draft = GenerateDraft(
+          exercises: [
+            for (final m in planByKey('warrior_monk')!.steps.first.moves!)
+              GeneratedExercise(
+                exercise: byName![m.name]!,
+                role: m.role,
+                sets: m.sets,
+                reps: m.reps,
+                durationSec: m.seconds,
+                restSec: m.restSec,
+              ),
+          ],
+          formula: const SessionFormula([]),
+          level: FitnessLevel.advanced,
+          availableEquipment: const {},
+          fixed: true,
+        );
+        await pumpScreen(t, ReviewWorkoutScreen(draft: draft),
+            db: db, size: Size(w, h), textScale: scale,
+            shot: 'monk-review-$tag');
+        expect(t.takeException(), isNull);
+        expect(find.text('Regenerate'), findsNothing);
         await done(t, db);
       });
 

@@ -71,9 +71,7 @@ class PlanDetailScreen extends ConsumerWidget {
                   : 'Not done',
             ),
             title: Text('Day ${index + 1}'),
-            subtitle: Text(
-              step.isRest ? 'Rest' : '${step.type!.label} · ${step.time}',
-            ),
+            subtitle: Text(step.label),
           );
         },
       ),
@@ -112,8 +110,10 @@ class PlanDetailScreen extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PlanPlacePicker(),
-        const SizedBox(height: 8),
+        if (plan.steps[next].type != null) ...[
+          const PlanPlacePicker(),
+          const SizedBox(height: 8),
+        ],
         StartPlanDayButton(active: mine, label: 'Start Day ${next + 1}'),
       ],
     );

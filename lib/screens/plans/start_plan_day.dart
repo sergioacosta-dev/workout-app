@@ -124,6 +124,38 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
     final profile = await db.userProfileDao.getProfile();
     if (!mounted) return;
     final level = levelFromProfile(profile?.level ?? '');
+    final planDay = (
+      runId: run.id,
+      step: index,
+      name: '${plan.name} · Day ${index + 1}',
+    );
+    if (step.moves case final moves?) {
+      final byName = {for (final e in pool) e.name: e};
+      context.push(
+        '/generate/review',
+        extra: GenerateDraft(
+          exercises: [
+            for (final m in moves)
+              GeneratedExercise(
+                // Seeded on every launch; a gap throws and _start reports it.
+                exercise: byName[m.name]!,
+                role: m.role,
+                sets: m.sets,
+                reps: m.reps,
+                durationSec: m.seconds,
+                restSec: m.restSec,
+              ),
+          ],
+          formula: const SessionFormula([]),
+          level: level,
+          availableEquipment: equipment,
+          placeId: place?.id,
+          planDay: planDay,
+          fixed: true,
+        ),
+      );
+      return;
+    }
     final formula = defaultFormula(
       goal: profile?.goal ?? '',
       time: step.time!,
@@ -153,11 +185,7 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
         availableEquipment: equipment,
         placeId: place?.id,
         type: step.type!,
-        planDay: (
-          runId: run.id,
-          step: index,
-          name: '${plan.name} · Day ${index + 1}',
-        ),
+        planDay: planDay,
       ),
     );
   }

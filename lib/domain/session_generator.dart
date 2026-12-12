@@ -47,6 +47,7 @@ class GenerateDraft {
     this.placeId,
     this.type = WorkoutType.forYou,
     this.planDay,
+    this.fixed = false,
   });
 
   final List<GeneratedExercise> exercises;
@@ -63,6 +64,9 @@ class GenerateDraft {
   /// Set when this is a day of a plan.
   final PlanDayRef? planDay;
 
+  /// A written ritual: moves can be removed, never swapped or regenerated.
+  final bool fixed;
+
   GenerateDraft copyWith({List<GeneratedExercise>? exercises}) => GenerateDraft(
     exercises: exercises ?? this.exercises,
     formula: formula,
@@ -71,6 +75,7 @@ class GenerateDraft {
     placeId: placeId,
     type: type,
     planDay: planDay,
+    fixed: fixed,
   );
 }
 
