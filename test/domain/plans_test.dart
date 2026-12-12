@@ -15,7 +15,7 @@ WorkoutPlan _plan(List<PlanStep> steps) =>
     WorkoutPlan(key: 't', name: 'T', blurb: '', steps: steps);
 
 void main() {
-  test('six plans with the designed lengths', () {
+  test('seven plans with the designed lengths', () {
     expect({for (final p in kPlans) p.key: p.steps.length}, {
       'challenge30': 30,
       'fat_burn': 28,
@@ -23,10 +23,11 @@ void main() {
       'kickstart': 14,
       'endurance': 28,
       'flexibility': 14,
+      'warrior_monk': 30,
     });
     for (final p in kPlans) {
       expect(p.steps.first.isRest, isFalse, reason: p.name);
-      for (final s in p.steps.where((s) => !s.isRest)) {
+      for (final s in p.steps.where((s) => s.type != null)) {
         expect(['15 min', '30 min', '45 min'], contains(s.time));
       }
     }
@@ -49,7 +50,7 @@ void main() {
     await seedExercises(db);
     final pool = await db.exerciseDao.getAllExercises();
     for (final plan in kPlans) {
-      for (final step in plan.steps.where((s) => !s.isRest)) {
+      for (final step in plan.steps.where((s) => s.type != null)) {
         final fill = fillFormula(
           pool: pool,
           formula: defaultFormula(
@@ -62,6 +63,43 @@ void main() {
         expect(fill.unfilled, isEmpty,
             reason: '${plan.name} ${step.type!.label} ${step.time}');
       }
+    }
+  });
+
+  test('warrior monk: rest weekly, same order, harder each week', () {
+    final s = planByKey('warrior_monk')!.steps;
+    expect([
+      for (var i = 0; i < 30; i++)
+        if (s[i].isRest) i + 1,
+    ], [7, 14, 21, 28]);
+    final names = s[0].moves!.map((m) => m.name).toList();
+    expect(names, hasLength(16));
+    for (final d in s.where((d) => !d.isRest)) {
+      expect(d.moves!.map((m) => m.name), names);
+    }
+    PlanMove horse(int i) =>
+        s[i].moves!.firstWhere((m) => m.name == 'Horse Stance');
+    expect([
+      for (final i in [0, 7, 14, 21, 28]) (horse(i).sets, horse(i).seconds),
+    ], [(3, 30), (3, 45), (4, 60), (4, 75), (4, 90)]);
+    expect(s[0].label, 'Ritual · 30 min');
+    expect(s[29].label, 'Ritual · 50 min');
+    expect(s[6].label, 'Rest');
+  });
+
+  test('every ritual move is a preset that needs no equipment', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    await seedExercises(db);
+    final pool = await db.exerciseDao.getAllExercises();
+    final moves = planByKey('warrior_monk')!
+        .steps
+        .expand((s) => s.moves ?? const <PlanMove>[]);
+    for (final m in moves) {
+      final e = pool.firstWhere((e) => e.name == m.name);
+      expect(e.equipment, 'none', reason: m.name);
+      expect(e.role, m.role.name, reason: m.name);
+      expect((m.reps == null) != (m.seconds == null), isTrue, reason: m.name);
     }
   });
 

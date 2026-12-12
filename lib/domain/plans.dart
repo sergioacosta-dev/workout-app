@@ -2,16 +2,43 @@
 library;
 
 import 'session_formula.dart';
+import 'warrior_monk.dart';
 
-/// One day of a plan: a workout of [type] lasting [time], or rest.
+/// One written exercise of a ritual day: [reps] or [seconds], never both.
+class PlanMove {
+  const PlanMove(
+    this.name,
+    this.role, {
+    required this.sets,
+    this.reps,
+    this.seconds,
+    required this.restSec,
+  });
+
+  /// A preset exercise name.
+  final String name;
+  final SessionRole role;
+  final int sets;
+  final int? reps;
+  final int? seconds;
+  final int restSec;
+}
+
+/// One day of a plan: a generated workout of [type] lasting [time], a written
+/// ritual of [moves], or rest.
 class PlanStep {
-  const PlanStep(WorkoutType this.type, String this.time);
-  const PlanStep.rest() : type = null, time = null;
+  const PlanStep(WorkoutType this.type, String this.time) : moves = null;
+  const PlanStep.ritual(List<PlanMove> this.moves, String this.time)
+    : type = null;
+  const PlanStep.rest() : type = null, time = null, moves = null;
 
   final WorkoutType? type;
   final String? time;
+  final List<PlanMove>? moves;
 
-  bool get isRest => type == null;
+  bool get isRest => type == null && moves == null;
+
+  String get label => isRest ? 'Rest' : '${type?.label ?? 'Ritual'} · $time';
 }
 
 class WorkoutPlan {
@@ -116,6 +143,12 @@ final List<WorkoutPlan> kPlans = [
       [_stretch, _stretch, _stretch, null, _stretch, _stretch, null],
       (d) => d < 7 ? '15 min' : '30 min',
     ),
+  ),
+  WorkoutPlan(
+    key: 'warrior_monk',
+    name: 'Warrior Monk',
+    blurb: 'The same ritual daily: breathe, stand, strike, condition, be still.',
+    steps: warriorMonkSteps(),
   ),
 ];
 
