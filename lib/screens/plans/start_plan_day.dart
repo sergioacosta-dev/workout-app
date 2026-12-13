@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/daos/place_dao.dart';
 import '../../domain/equipment_eligibility.dart';
 import '../../domain/owned_equipment.dart';
+import '../../domain/plan_levels.dart';
 import '../../domain/session_formula.dart';
 import '../../domain/session_generator.dart';
 import '../../domain/stat_engine.dart';
@@ -12,6 +13,7 @@ import '../../providers/database_provider.dart';
 import '../../providers/place_providers.dart';
 import '../../providers/plan_providers.dart';
 import '../../providers/stats_provider.dart';
+import '../../theme/app_theme.dart';
 
 /// Where today's plan workout happens. Picking one makes it the current place,
 /// the same as on Generate.
@@ -32,13 +34,20 @@ class PlanPlacePicker extends ConsumerWidget {
               child: ChoiceChip(
                 label: Text(place.name),
                 selected: place.id == current,
+                selectedColor: AppPalette.accent.withValues(alpha: 0.2),
+                side: BorderSide(
+                  color: place.id == current
+                      ? AppPalette.accent
+                      : AppPalette.line,
+                ),
+                shape: const RoundedRectangleBorder(),
                 onSelected: (_) => _use(context, ref, place.id),
               ),
             ),
-          ActionChip(
-            label: const Text('Manage places'),
-            onPressed: () => context.push('/places'),
-          ),
+          TextButton(
+              onPressed: () => context.push('/places'),
+              child: const Text('Manage places'),
+            ),
         ],
       ),
     );
@@ -91,7 +100,7 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
   }
 
   Future<void> _open() async {
-    final (:run, :plan, done: _, :next) = widget.active;
+    final (:run, :plan, done: _, :next, :level, counted: _) = widget.active;
     final index = next!;
     final db = ref.read(databaseProvider);
     final place = await db.placeDao.placeFor(null);
@@ -123,11 +132,13 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
     final step = plan.steps[index];
     final profile = await db.userProfileDao.getProfile();
     if (!mounted) return;
-    final level = levelFromProfile(profile?.level ?? '');
+    final fitness = levelFromProfile(profile?.level ?? '');
     final planDay = (
       runId: run.id,
       step: index,
-      name: '${plan.name} · Day ${index + 1}',
+      name:
+          '${plan.name}${level > 1 ? ' · Lv $level' : ''} · Day ${index + 1}',
+      level: level,
     );
     if (step.moves case final moves?) {
       final byName = {for (final e in pool) e.name: e};
@@ -135,7 +146,7 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
         '/generate/review',
         extra: GenerateDraft(
           exercises: [
-            for (final m in moves)
+            for (final m in movesAtLevel(moves, level))
               GeneratedExercise(
                 // Seeded on every launch; a gap throws and _start reports it.
                 exercise: byName[m.name]!,
@@ -147,7 +158,7 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
               ),
           ],
           formula: const SessionFormula([]),
-          level: level,
+          level: fitness,
           availableEquipment: equipment,
           placeId: place?.id,
           planDay: planDay,
@@ -158,7 +169,7 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
     }
     final formula = defaultFormula(
       goal: profile?.goal ?? '',
-      time: step.time!,
+      time: timeAtLevel(step.time!, level),
       type: step.type!,
     );
     final stats = ref.read(statsProvider).value;
@@ -166,7 +177,7 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
       pool: pool,
       formula: formula,
       availableEquipment: equipment,
-      level: level,
+      level: fitness,
       type: step.type!,
       weakness: stats != null && stats.hasHistory
           ? weaknessOf(stats.stats)
@@ -179,9 +190,11 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
     context.push(
       '/generate/review',
       extra: GenerateDraft(
-        exercises: fill.exercises,
+        exercises: [
+          for (final g in fill.exercises) exerciseAtLevel(g, level),
+        ],
         formula: formula,
-        level: level,
+        level: fitness,
         availableEquipment: equipment,
         placeId: place?.id,
         type: step.type!,

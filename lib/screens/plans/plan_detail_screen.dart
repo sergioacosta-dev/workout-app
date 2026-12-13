@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/plan_levels.dart';
 import '../../domain/plans.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/plan_providers.dart';
@@ -28,7 +29,11 @@ class PlanDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(plan.name),
+        title: Text(
+          (mine?.level ?? 1) > 1
+              ? '${plan.name} · Lv ${mine!.level}'
+              : plan.name,
+        ),
         actions: [
           if (mine != null)
             PopupMenuButton<String>(
@@ -71,7 +76,7 @@ class PlanDetailScreen extends ConsumerWidget {
                   : 'Not done',
             ),
             title: Text('Day ${index + 1}'),
-            subtitle: Text(step.label),
+            subtitle: Text(stepLabel(step, mine?.level ?? 1)),
           );
         },
       ),
@@ -101,7 +106,7 @@ class PlanDetailScreen extends ConsumerWidget {
     }
     final next = mine.next;
     if (next == null) {
-      return const Text('Plan complete. Nice work.');
+      return _complete(context, ref, mine);
     }
     if (plan.steps[next].isRest) {
       return const Text('Rest day. Your next workout will be ready soon.');
@@ -115,6 +120,36 @@ class PlanDetailScreen extends ConsumerWidget {
           const SizedBox(height: 8),
         ],
         StartPlanDayButton(active: mine, label: 'Start Day ${next + 1}'),
+      ],
+    );
+  }
+
+  /// The way into the next, harder run.
+  Widget _complete(BuildContext context, WidgetRef ref, ActivePlan mine) {
+    final top = mine.level >= kMaxPlanLevel;
+    final (message, button) = !mine.counted
+        ? (
+            'Plan finished, but under 80% of the sets were logged, so the '
+                'level stays.',
+            'Replay Lv ${mine.level}',
+          )
+        : top
+        ? ('Plan complete at the top level.', 'Replay Lv ${mine.level}')
+        : ('Plan complete. Nice work.', 'Start Lv ${mine.level + 1}');
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(message),
+        const SizedBox(height: 8),
+        FilledButton(
+          onPressed: () => _write(
+            context,
+            ref,
+            () => ref.read(databaseProvider).planDao.startRun(planKey),
+          ),
+          child: Text(button),
+        ),
       ],
     );
   }

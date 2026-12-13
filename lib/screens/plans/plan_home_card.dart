@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/plan_levels.dart';
 import '../../providers/plan_providers.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/cyber_panel.dart';
@@ -44,41 +45,48 @@ class PlanHomeCard extends ConsumerWidget {
     final plan = active.plan;
     final next = active.next;
     final step = next == null ? null : plan.steps[next];
+    final name = active.level > 1
+        ? '${plan.name} · Lv ${active.level}'
+        : plan.name;
     final (title, detail) = switch (step) {
-      null => (plan.name, 'Plan complete'),
+      null => (name, 'Plan complete'),
       _ => (
-        '${plan.name} · Day ${next! + 1}',
-        step.isRest ? 'Rest day' : step.label,
+        '$name · Day ${next! + 1}',
+        step.isRest ? 'Rest day' : stepLabel(step, active.level),
       ),
     };
+    // Header, what is next, where, then one full-width button.
     return CyberPanel(
       onTap: () => context.push('/plans/${plan.key}'),
       padding: const EdgeInsets.all(16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Up next', style: text.labelMedium?.copyWith(
-            color: AppPalette.mute,
-          )),
-          Text(title, style: text.titleLarge),
-          Text(detail, style: muted),
-          const SizedBox(height: 8),
-          if (step?.type != null) const PlanPlacePicker(),
-          SizedBox(
-            width: double.infinity,
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                TextButton(
-                  onPressed: () => context.push('/plans'),
-                  child: const Text('All plans'),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Up next',
+                  style: text.labelMedium?.copyWith(color: AppPalette.mute),
                 ),
-                if (step != null && !step.isRest)
-                  StartPlanDayButton(active: active, label: 'Start'),
-              ],
-            ),
+              ),
+              TextButton(
+                onPressed: () => context.push('/plans'),
+                child: const Text('All plans'),
+              ),
+            ],
           ),
+          Text(title, style: text.titleLarge),
+          const SizedBox(height: 4),
+          Text(detail, style: muted),
+          if (step?.type != null) ...[
+            const SizedBox(height: 12),
+            const PlanPlacePicker(),
+          ],
+          if (step != null && !step.isRest) ...[
+            const SizedBox(height: 12),
+            StartPlanDayButton(active: active, label: 'Start'),
+          ],
         ],
       ),
     );

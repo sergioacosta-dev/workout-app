@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../domain/equipment_catalog.dart';
 import '../../domain/equipment_needs.dart';
+import '../../domain/plan_levels.dart';
 import '../../domain/rep_range.dart';
 import '../../domain/session_formula.dart';
 import '../../domain/session_generator.dart';
@@ -65,8 +66,17 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
       (g) => g.exercise.id == target.exercise.id,
     );
     if (current == -1) return;
-    setState(() => _exercises[current] = replacement);
+    // A swapped machine keeps the old length, which is already levelled.
+    setState(
+      () => _exercises[current] = isCardioMachine(target.exercise)
+          ? replacement
+          : _levelled(replacement),
+    );
   }
+
+  /// Plan days get harder with the plan's level; other workouts are level 1.
+  GeneratedExercise _levelled(GeneratedExercise g) =>
+      exerciseAtLevel(g, widget.draft.planDay?.level ?? 1);
 
   void _remove(int index) {
     setState(() => _exercises.removeAt(index));
@@ -86,7 +96,7 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
           : null,
     );
     if (!mounted) return;
-    setState(() => _exercises = List.of(fill.exercises));
+    setState(() => _exercises = fill.exercises.map(_levelled).toList());
   }
 
   int _estimatedMinutes() {

@@ -58,6 +58,43 @@ class PlanDao extends DatabaseAccessor<AppDatabase> with _$PlanDaoMixin {
     };
   }
 
+  /// Step index to (planned sets, logged sets) of its best finished session.
+  Future<Map<int, (int, int)>> stepSets(int runId) async {
+    final routines = await (select(
+      routinesTable,
+    )..where((r) => r.planRunId.equals(runId))).get();
+    final best = <int, (int, int)>{};
+    for (final routine in routines) {
+      final planned = (await db.routineDao.getRoutineExercises(
+        routine.id,
+      )).fold<int>(0, (sum, e) => sum + e.sets);
+      final sessions =
+          await (select(workoutSessionsTable)..where(
+                (s) =>
+                    s.routineId.equals(routine.id) & s.completedAt.isNotNull(),
+              ))
+              .get();
+      for (final session in sessions) {
+        final logged = (await db.sessionDao.getSetsForSession(session.id))
+            .length;
+        final step = routine.planStep!;
+        final old = best[step];
+        // Compare the fractions without dividing.
+        if (old == null || logged * old.$1 > old.$2 * planned) {
+          best[step] = (planned, logged);
+        }
+      }
+    }
+    return best;
+  }
+
+  /// Every run of [planKey] started before run [id].
+  Future<List<PlanRunsTableData>> runsBefore(String planKey, int id) =>
+      (select(planRunsTable)..where(
+            (r) => r.planKey.equals(planKey) & r.id.isSmallerThanValue(id),
+          ))
+          .get();
+
   /// The workout already saved for a day at [placeId], if any. One built for
   /// another place has the wrong equipment.
   Future<RoutinesTableData?> routineForStep(

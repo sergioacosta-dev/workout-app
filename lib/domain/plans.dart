@@ -13,6 +13,7 @@ class PlanMove {
     this.reps,
     this.seconds,
     required this.restSec,
+    this.perSide = false,
   });
 
   /// A preset exercise name.
@@ -22,6 +23,9 @@ class PlanMove {
   final int? reps;
   final int? seconds;
   final int restSec;
+
+  /// One set for each side.
+  final bool perSide;
 }
 
 /// One day of a plan: a generated workout of [type] lasting [time], a written

@@ -35,7 +35,7 @@ class SessionFill {
 }
 
 /// Which plan day a draft is for.
-typedef PlanDayRef = ({int runId, int step, String name});
+typedef PlanDayRef = ({int runId, int step, String name, int level});
 
 /// A session draft the user can edit before starting.
 class GenerateDraft {

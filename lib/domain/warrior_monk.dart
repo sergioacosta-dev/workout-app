@@ -35,12 +35,12 @@ List<PlanMove> _ritual(int w) => [
       sets: _sets[w], seconds: _stance[w], restSec: 15),
   for (final name in ['Bow Stance', 'Crane Stance'])
     PlanMove(name, SessionRole.strength,
-        sets: _perSide, seconds: _stance[w], restSec: 15),
+        sets: _perSide, perSide: true, seconds: _stance[w], restSec: 15),
   PlanMove('Horse Stance Punch', SessionRole.cardio,
       sets: _sets[w], seconds: _strike[w], restSec: 15),
   for (final name in ['Front Kick', 'Side Kick'])
     PlanMove(name, SessionRole.cardio,
-        sets: _perSide, seconds: _strike[w], restSec: 15),
+        sets: _perSide, perSide: true, seconds: _strike[w], restSec: 15),
   PlanMove('Push-Up', SessionRole.strength,
       sets: _sets[w], reps: _pushUps[w], restSec: 30),
   PlanMove('Bodyweight Squat', SessionRole.strength,

@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -258,6 +258,80 @@ void main() {
       final all = (await t.runAsync(db.routineDao.getAllRoutines))!;
       expect(all.singleWhere((r) => r.id != atHome).placeId, gym);
       expect(home, isNot(gym));
+      await _tearDown(t);
+    });
+  }
+
+  for (final (logged, button, next) in [
+    (5, 'Start Lv 2', 2),
+    (3, 'Replay Lv 1', 1),
+  ]) {
+    testWidgets('a finished plan with $logged of 5 sets offers $button',
+        (t) async {
+      await _setUp(t);
+      await t.runAsync(() async {
+        final run = await db.planDao.startRun('kickstart');
+        final exercise = (await db.exerciseDao.getAllExercises()).first.id;
+        final steps = planByKey('kickstart')!.steps;
+        for (var i = 0; i < steps.length; i++) {
+          if (steps[i].isRest) continue;
+          final id = await db.routineDao.createRoutine(
+            name: 'd',
+            description: '',
+            style: 'mixed',
+            goal: '',
+            level: 'beginner',
+            equipment: 'None',
+            estimatedMinutes: 15,
+            source: 'plan',
+            planRunId: run,
+            planStep: i,
+          );
+          await db.routineDao.addExerciseToRoutine(
+            routineId: id,
+            exerciseId: exercise,
+            sortOrder: 0,
+            sets: 5,
+          );
+          final session = await db.sessionDao.startSession(id);
+          for (var n = 1; n <= logged; n++) {
+            await db.sessionDao.logSet(
+              sessionId: session,
+              exerciseId: exercise,
+              setNumber: n,
+              reps: 5,
+            );
+          }
+          // In the past, so the rest days between have gone by.
+          await (db.update(db.workoutSessionsTable)
+                ..where((r) => r.id.equals(session)))
+              .write(
+                WorkoutSessionsTableCompanion(
+                  completedAt: Value(
+                    DateTime.now().subtract(Duration(days: 30 - i)),
+                  ),
+                ),
+              );
+        }
+      });
+      await _pump(t, const PlanDetailScreen(planKey: 'kickstart'));
+      await _tap(t, find.widgetWithText(FilledButton, button));
+      expect(find.text('Start Day 1'), findsOneWidget);
+      expect(
+        find.text('Beginner Kickstart · Lv 2'),
+        next == 2 ? findsOneWidget : findsNothing,
+      );
+
+      // The level reaches the day that gets saved.
+      await _tap(t, find.widgetWithText(FilledButton, 'Start Day 1'));
+      await _tap(t, find.text('Save & Start'));
+      final all = (await t.runAsync(db.routineDao.getAllRoutines))!;
+      expect(
+        all.last.name,
+        next == 2
+            ? 'Beginner Kickstart · Lv 2 · Day 1'
+            : 'Beginner Kickstart · Day 1',
+      );
       await _tearDown(t);
     });
   }
