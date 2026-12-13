@@ -33,6 +33,15 @@ enum WorkoutType {
   final List<double>? weights;
 }
 
+/// The type a new workout starts on, from the profile's style answer. There is
+/// no HIIT type, so HIIT starts on Cardio.
+WorkoutType typeForStyle(String style) => switch (style.trim().toLowerCase()) {
+  'weightlifting' => WorkoutType.strength,
+  'cardio' || 'hiit' => WorkoutType.cardio,
+  'yoga' || 'stretching' => WorkoutType.stretch,
+  _ => WorkoutType.forYou,
+};
+
 class FormulaBlock {
   const FormulaBlock(this.role, this.count);
 

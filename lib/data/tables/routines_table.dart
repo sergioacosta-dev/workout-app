@@ -8,7 +8,7 @@ class RoutinesTable extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
   TextColumn get description => text()();
-  TextColumn get source => text()(); // 'preset' | 'custom'
+  TextColumn get source => text()(); // 'custom' | 'plan' | 'assessment' | 'deleted'
   TextColumn get style => text()();
   TextColumn get goal => text()();
   TextColumn get level => text()();

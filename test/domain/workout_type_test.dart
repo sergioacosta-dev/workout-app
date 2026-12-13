@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
 import 'package:workout_app/domain/movement_pattern.dart';
+import 'package:workout_app/domain/profile_questions.dart';
 import 'package:workout_app/domain/session_formula.dart';
 import 'package:workout_app/domain/session_generator.dart';
 
@@ -104,6 +105,20 @@ void main() {
     };
     expect(roles, {SessionRole.warmup, SessionRole.strength});
     expect(WorkoutType.stretch.label, 'Flexibility');
+  });
+
+  test('the profile style picks the starting type', () {
+    expect({
+      for (final s in ProfileQuestion.style.options) s: typeForStyle(s),
+    }, {
+      'Weightlifting': WorkoutType.strength,
+      'Cardio': WorkoutType.cardio,
+      'HIIT': WorkoutType.cardio,
+      'Yoga': WorkoutType.stretch,
+      'Stretching': WorkoutType.stretch,
+      'Mixed': WorkoutType.forYou,
+    });
+    expect(typeForStyle('mixed'), WorkoutType.forYou);
   });
 
   test('For you is the goal-based suggestion', () {

@@ -72,7 +72,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
   late String _time = _durations.contains(widget.profile.timePref)
       ? widget.profile.timePref
       : _fallbackDuration;
-  WorkoutType _type = WorkoutType.forYou;
+  late WorkoutType _type = typeForStyle(widget.profile.stylePref);
   late List<FormulaBlock> _blocks = _suggested();
   PlacesTableData? get _place => currentOf(widget.places);
 
@@ -96,6 +96,10 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
   @override
   void didUpdateWidget(_FormulaEditor old) {
     super.didUpdateWidget(old);
+    if (old.profile.stylePref != widget.profile.stylePref) {
+      _type = typeForStyle(widget.profile.stylePref);
+      _blocks = _suggested();
+    }
     final before = currentOf(old.places);
     if (before?.id != _place?.id || before?.equipment != _place?.equipment) {
       _noEquipment = false;

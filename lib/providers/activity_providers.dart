@@ -19,6 +19,10 @@ final lastWorkoutProvider =
   if (session == null) return null;
   final routine = await db.routineDao.getRoutineById(session.routineId);
   // Assessment workouts are not "repeat last" material.
-  if (routine == null || routine.style == 'assessment') return null;
+  if (routine == null ||
+      routine.source == 'deleted' ||
+      routine.style == 'assessment') {
+    return null;
+  }
   return (routine: routine, when: session.startedAt);
 });

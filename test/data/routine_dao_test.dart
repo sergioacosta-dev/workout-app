@@ -75,7 +75,7 @@ void main() {
     expect(routine, isNull);
   });
 
-  test('deletes custom routine with logged session history without FK violation', () async {
+  test('deleting a done routine hides it and keeps its history', () async {
     final routineId = await db.routineDao.createRoutine(
       name: 'Has History',
       description: '',
@@ -97,9 +97,9 @@ void main() {
 
     await db.routineDao.deleteRoutine(routineId);
 
-    expect(await db.routineDao.getRoutineById(routineId), isNull);
-    expect(await db.sessionDao.getSession(sessionId), isNull);
-    expect(await db.sessionDao.getSetsForSession(sessionId), isEmpty);
+    expect((await db.routineDao.getRoutineById(routineId))!.source, 'deleted');
+    expect(await db.sessionDao.getSession(sessionId), isNotNull);
+    expect(await db.sessionDao.getSetsForSession(sessionId), hasLength(1));
   });
 
   test('updates all editable routine fields', () async {

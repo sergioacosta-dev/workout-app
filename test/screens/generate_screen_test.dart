@@ -22,13 +22,13 @@ import '../support/screen_harness.dart' show settle;
 
 late AppDatabase db;
 
-UserProfileTableData _profile({String time = '30 min'}) => UserProfileTableData(
+UserProfileTableData _profile({String time = '30 min', String style = 'mixed'}) => UserProfileTableData(
       id: 1,
       goal: 'Build muscle',
       why: '',
       level: 'Beginner',
       equipment: '',
-      stylePref: 'mixed',
+      stylePref: style,
       timePref: time,
       createdAt: DateTime(2026, 1, 1),
     );
@@ -109,6 +109,15 @@ void main() {
     await _setUp(t);
     await _pumpGenerate(t);
     expect(_selected(t, 'No equipment'), isTrue);
+    await _tearDown(t);
+  });
+
+  testWidgets('a weightlifting profile starts on Strength', (t) async {
+    await _setUp(t);
+    await _pumpApp(t, const GenerateScreen(),
+        profile: _profile(style: 'Weightlifting'));
+    expect(_selected(t, 'Strength'), isTrue);
+    expect(_selected(t, 'For you'), isFalse);
     await _tearDown(t);
   });
 

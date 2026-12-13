@@ -91,7 +91,7 @@ class RoutineCard extends StatelessWidget {
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('Delete routine?'),
-          content: Text('"${routine.name}" and any logged workout history for it will be permanently deleted.'),
+          content: Text('"${routine.name}" will be removed from your saved routines. Your workout history and stats are kept.'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
             TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),

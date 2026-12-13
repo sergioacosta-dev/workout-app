@@ -64,15 +64,15 @@ void main() {
     expect(s.sessionCount, 1);
   });
 
-  test('deleting the routine and invalidating drops its history', () async {
+  test('deleting the routine keeps its history', () async {
     await logPushSession();
     expect((await container.read(statsProvider.future)).hasHistory, isTrue);
     final routine = (await db.routineDao.getAllRoutines()).first;
     await db.routineDao.deleteRoutine(routine.id);
     container.invalidate(statsProvider);
     final s = await container.read(statsProvider.future);
-    expect(s.hasHistory, isFalse);
-    expect(s.sessionCount, 0);
+    expect(s.hasHistory, isTrue);
+    expect(s.sessionCount, 1);
   });
 
   test('invalidate after completion refetches the new session', () async {

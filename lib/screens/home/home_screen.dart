@@ -171,10 +171,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       .routineDao
                                       .deleteRoutine(r.id);
                                   ref.invalidate(myRoutinesProvider);
-                                  // Deleting a routine cascades its sessions.
+                                  // It may have been "Repeat last".
                                   ref.invalidate(lastWorkoutProvider);
-                                  ref.invalidate(weekActivityProvider);
-                                  ref.invalidate(statsProvider);
                                 },
                               ),
                             )

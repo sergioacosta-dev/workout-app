@@ -159,8 +159,20 @@ class RoutineDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
+  /// Removes a saved routine without touching training history. Stats and the
+  /// week dots are computed from sessions, so a routine that has a completed one
+  /// is only hidden (source 'deleted').
   Future<void> deleteRoutine(int id) async {
     await transaction(() async {
+      final done = await (select(workoutSessionsTable)
+            ..where((s) => s.routineId.equals(id) & s.completedAt.isNotNull())
+            ..limit(1))
+          .get();
+      if (done.isNotEmpty) {
+        await (update(routinesTable)..where((r) => r.id.equals(id)))
+            .write(const RoutinesTableCompanion(source: Value('deleted')));
+        return;
+      }
       final sessionIds = await (select(workoutSessionsTable)
             ..where((s) => s.routineId.equals(id)))
           .map((s) => s.id)

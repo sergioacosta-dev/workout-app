@@ -134,7 +134,7 @@ void main() {
     await _tearDown(t);
   });
 
-  testWidgets('deleting a routine drops its workouts from stats', (t) async {
+  testWidgets('deleting a routine keeps its stats and hides Repeat last', (t) async {
     await _setUp(t);
     final rid = await _addRoutine(t, 'Leg Day');
     await t.runAsync(() async {
@@ -162,7 +162,11 @@ void main() {
     await t.tap(find.text('Delete'));
     await _settle(t);
     expect((await t.runAsync(() => container.read(statsProvider.future)))!.hasHistory,
-        isFalse);
+        isTrue);
+    await _settle(t); // the refetch of "Repeat last" is real database work
+    await t.pumpAndSettle();
+    expect(find.text('Leg Day'), findsNothing);
+    expect(find.text('Repeat last'), findsNothing);
     await _tearDown(t);
   });
 
