@@ -18,13 +18,14 @@ FitnessLevel levelFromProfile(String raw) {
 enum WorkoutType {
   forYou('For you', null),
   fullBody('Full body', [.15, .55, .15, .15]),
+  strength('Strength', [0, 1, 0, 0]),
   upperBody('Upper body', [0, .75, .1, .15]),
   lowerBody('Lower body', [0, .75, .1, .15]),
   // Core and Cardio stay at 7 or fewer in a 60 min session: that is all a
   // beginner without equipment has.
   core('Core', [.2, 0, .58, .22]),
   cardio('Cardio', [.58, 0, .22, .2]),
-  stretch('Stretch', [0, 0, 0, 1]);
+  stretch('Flexibility', [0, 0, 0, 1]);
 
   const WorkoutType(this.label, this.weights);
 

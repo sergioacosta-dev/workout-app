@@ -9,13 +9,13 @@ void main() {
     final t = AppTheme.dark();
     expect(t.colorScheme.primary, const Color(0xFFFFB000));
     expect(t.scaffoldBackgroundColor, const Color(0xFF100C08));
-    expect(AppTheme.mono, 'ShareTechMono');
+    expect(AppTheme.mono, 'HomeVideo');
   });
 
   test('headlines use the condensed font', () {
     final t = AppTheme.dark();
-    expect(t.textTheme.headlineMedium!.fontFamily, 'BarlowCondensed');
-    expect(t.textTheme.bodyMedium!.fontFamily, 'Barlow');
+    expect(t.textTheme.headlineMedium!.fontFamily, 'HomeVideo');
+    expect(t.textTheme.bodyMedium!.fontFamily, 'HomeVideo');
   });
 
   const teal = Color(0xff03dac6);
@@ -45,8 +45,6 @@ void main() {
 
   test('fonts are declared in the manifest', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
-    expect(pubspec, contains('family: Barlow\n'));
-    expect(pubspec, contains('family: BarlowCondensed'));
-    expect(pubspec, contains('family: ShareTechMono'));
+    expect(pubspec, contains('family: HomeVideo\n'));
   });
 }

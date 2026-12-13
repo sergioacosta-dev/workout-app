@@ -198,7 +198,7 @@ class _StatsBody extends ConsumerWidget {
             child: Text.rich(
               TextSpan(
                 children: [
-                  // ShareTechMono has no U+26A0, so an icon carries it.
+                  // The app font has no U+26A0, so an icon carries it.
                   const WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
                     child: Padding(

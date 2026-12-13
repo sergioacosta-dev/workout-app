@@ -105,6 +105,13 @@ void main() {
     await _tearDown(t);
   });
 
+  testWidgets('with no places, No equipment starts selected', (t) async {
+    await _setUp(t);
+    await _pumpGenerate(t);
+    expect(_selected(t, 'No equipment'), isTrue);
+    await _tearDown(t);
+  });
+
   testWidgets('unknown profile time falls back to 30 min', (t) async {
     await _setUp(t);
     await _pumpGenerate(t, time: 'whenever');
@@ -135,8 +142,8 @@ void main() {
     await t.pump();
     expect(_selected(t, 'Upper body'), isTrue);
     expect(_selected(t, 'For you'), isFalse);
-    await t.ensureVisible(find.text('Edit blocks'));
-    await t.tap(find.text('Edit blocks'));
+    await t.ensureVisible(find.text('Customize'));
+    await t.tap(find.text('Customize'));
     await t.pumpAndSettle();
     expect(find.text('Cardio'), findsOneWidget); // the type chip, not a block
     await _tearDown(t);
@@ -179,10 +186,10 @@ void main() {
   testWidgets('block editor is collapsed by default and expands', (t) async {
     await _setUp(t);
     await _pumpGenerate(t);
-    expect(find.text('Edit blocks'), findsOneWidget);
+    expect(find.text('Customize'), findsOneWidget);
     expect(find.text('Add block'), findsNothing);
-    await t.ensureVisible(find.text('Edit blocks'));
-    await t.tap(find.text('Edit blocks'));
+    await t.ensureVisible(find.text('Customize'));
+    await t.tap(find.text('Customize'));
     await t.pumpAndSettle();
     expect(find.text('Add block'), findsOneWidget);
     await _tearDown(t);
@@ -194,7 +201,7 @@ void main() {
     FilledButton gen() =>
         t.widget<FilledButton>(find.widgetWithText(FilledButton, 'Generate'));
     expect(gen().onPressed, isNotNull);
-    await t.tap(find.text('Edit blocks'));
+    await t.tap(find.text('Customize'));
     await t.pumpAndSettle();
     while (find.byTooltip('Remove block').evaluate().isNotEmpty) {
       final f = find.byTooltip('Remove block').first;
@@ -210,7 +217,7 @@ void main() {
   testWidgets('generate fits at 320 px and text scale 1.3', (t) async {
     await _setUp(t);
     await _pumpGenerate(t, scale: 1.3);
-    await t.tap(find.text('Edit blocks'));
+    await t.tap(find.text('Customize'));
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
     await _tearDown(t);
@@ -295,6 +302,25 @@ void main() {
       await t.pumpAndSettle();
       await tap(t, chip(name));
     }
+
+    testWidgets('No equipment drops the gear for this session only', (t) async {
+      await setUpPlaces(t);
+      await _pumpGenerate(t);
+      await pick(t, 'Gym');
+      await pick(t, 'No equipment');
+      expect(_selected(t, 'No equipment'), isTrue);
+      expect(_selected(t, 'Gym'), isFalse);
+      await t.scrollUntilVisible(find.text('Bodyweight only'), 100,
+          scrollable: find.byType(Scrollable).first);
+
+      // Tapping the place again brings its gear back.
+      await pick(t, 'Gym');
+      expect(_selected(t, 'Gym'), isTrue);
+      expect(_selected(t, 'No equipment'), isFalse);
+      final saved = (await t.runAsync(() => db.placeDao.placeFor(gym)))!;
+      expect(saved.equipment, contains('Jump Rope'));
+      await _tearDown(t);
+    });
     Future<PlacesTableData> place(WidgetTester t, int id) async =>
         (await t.runAsync(() => db.placeDao.placeFor(id)))!;
 
@@ -314,13 +340,13 @@ void main() {
       await setUpPlaces(t);
       await _pumpGenerate(t);
       expect(find.text('Bodyweight only'), findsOneWidget);
-      await tap(t, find.text('Edit blocks'));
+      await tap(t, find.text('Customize'));
       await tap(t, find.byTooltip('More').first);
       expect(find.text('8 exercises'), findsOneWidget);
       await pick(t, 'Gym');
       expect(_selected(t, 'Gym'), isTrue);
       // Collapse the blocks so the equipment summary is on screen.
-      await tap(t, find.text('Edit blocks'));
+      await tap(t, find.text('Customize'));
       expect(find.text('Jump Rope'), findsOneWidget);
       expect(find.text('8 exercises'), findsOneWidget);
       final current = await t.runAsync(() => db.placeDao.placeFor(null));
@@ -351,7 +377,7 @@ void main() {
         (t) async {
       await setUpPlaces(t);
       await _pumpGenerate(t);
-      await tap(t, find.text('Edit blocks'));
+      await tap(t, find.text('Customize'));
       await tap(t, find.byTooltip('More').first);
       await t.runAsync(
         () => db.placeDao.updateEquipment(

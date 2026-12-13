@@ -93,6 +93,19 @@ void main() {
     expect(count(WorkoutType.stretch, SessionRole.strength), 0);
   });
 
+  test('Strength is a warm-up and then only strength', () {
+    final roles = {
+      for (final b in defaultFormula(
+        goal: 'Improve flexibility',
+        time: '45 min',
+        type: WorkoutType.strength,
+      ).blocks)
+        if (b.count > 0) b.role,
+    };
+    expect(roles, {SessionRole.warmup, SessionRole.strength});
+    expect(WorkoutType.stretch.label, 'Flexibility');
+  });
+
   test('For you is the goal-based suggestion', () {
     String shape(SessionFormula f) =>
         [for (final b in f.blocks) '${b.role.name}:${b.count}'].join(',');

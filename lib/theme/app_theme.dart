@@ -18,8 +18,8 @@ abstract final class AppPalette {
 class AppTheme {
   const AppTheme._();
 
-  static const _display = 'BarlowCondensed';
-  static const mono = 'ShareTechMono';
+  static const _display = 'HomeVideo';
+  static const mono = 'HomeVideo';
 
   static ThemeData dark() => _build(
     ColorScheme.fromSeed(
@@ -52,7 +52,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: scheme.brightness,
       colorScheme: scheme,
-      fontFamily: 'Barlow',
+      fontFamily: 'HomeVideo',
       scaffoldBackgroundColor: scheme.surface,
     );
     TextStyle? display(TextStyle? s) =>

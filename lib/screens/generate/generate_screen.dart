@@ -15,7 +15,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/equipment_picker.dart';
 
-// A 60 min Stretch session is one block of 12.
+// A 60 min Flexibility session is one block of 12.
 const _maxBlockCount = 12;
 
 // Must match the keys of _totalByTime in session_formula.dart.
@@ -81,6 +81,16 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
   static OwnedEquipment _equipmentOf(PlacesTableData? place) =>
       OwnedEquipment.decode(place?.equipment ?? '');
   Map<String, int> get _available => _equipment.eligibilityCounts;
+  /// "No equipment" under Where: this session only, no place is changed.
+  var _noEquipment = false;
+  // Bumped when a chip replaces the equipment, so the picker starts over.
+  var _resets = 0;
+
+  void _useGear({required bool none}) => setState(() {
+    _noEquipment = none;
+    _equipment = none ? _equipmentOf(null) : _equipmentOf(_place);
+    _resets++;
+  });
   late final FitnessLevel _level = levelFromProfile(widget.profile.level);
 
   @override
@@ -88,6 +98,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
     super.didUpdateWidget(old);
     final before = currentOf(old.places);
     if (before?.id != _place?.id || before?.equipment != _place?.equipment) {
+      _noEquipment = false;
       _equipment = _equipmentOf(_place);
     }
   }
@@ -189,7 +200,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
         formula: formula,
         level: _level,
         availableEquipment: _available,
-        placeId: _place?.id,
+        placeId: _noEquipment ? null : _place?.id,
         type: _type,
       ),
     );
@@ -262,9 +273,18 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
                   for (final place in widget.places)
                     _chip(
                       place.name,
-                      selected: place.id == _place?.id,
-                      onSelected: () => _pickPlace(place.id),
+                      selected: !_noEquipment && place.id == _place?.id,
+                      onSelected: () {
+                        _useGear(none: false);
+                        _pickPlace(place.id);
+                      },
                     ),
+                  _chip(
+                    'No equipment',
+                    selected:
+                        _noEquipment || (_place == null && _available.isEmpty),
+                    onSelected: () => _useGear(none: true),
+                  ),
                 ],
               ),
             ],
@@ -330,7 +350,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
         const SizedBox(height: 8),
         _section(ExpansionTile(
           tilePadding: EdgeInsets.zero,
-          title: const Text('Edit blocks'),
+          title: const Text('Customize'),
           subtitle: Text('$total exercises'),
           children: [
             Align(
@@ -405,9 +425,12 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
             EquipmentPicker(
               // The picker reads `initial` once: a new place or an edit of
               // it needs a new picker. Session tweaks do not change the key.
-              key: ValueKey('${_place?.id}:${_place?.equipment}'),
+              key: ValueKey('${_place?.id}:${_place?.equipment}:$_resets'),
               initial: _equipment,
-              onChanged: (next) => setState(() => _equipment = next),
+              onChanged: (next) => setState(() {
+                _equipment = next;
+                if (next.eligibilityCounts.isNotEmpty) _noEquipment = false;
+              }),
             ),
           ],
         )),
