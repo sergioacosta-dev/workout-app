@@ -137,7 +137,16 @@ void main() {
     expect(_selected(t, 'Chest'), isTrue);
     expect(_selected(t, 'Back'), isTrue);
     expect(_selected(t, 'All'), isFalse);
-    await t.tap(find.widgetWithText(ChoiceChip, 'Push'));
+    await t.tap(find.widgetWithText(ChoiceChip, 'Pull'));
+    await t.pump();
+    expect(_selected(t, 'Back'), isTrue);
+    expect(_selected(t, 'Chest'), isFalse);
+    await t.tap(find.widgetWithText(ChoiceChip, 'Lower body'));
+    await settle(t);
+    expect(_selected(t, 'All'), isTrue);
+    expect(find.widgetWithText(ChoiceChip, 'Quads'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Pull'), findsNothing);
+    await t.tap(find.widgetWithText(ChoiceChip, 'Core'));
     await t.pump();
     expect(find.text('Target'), findsNothing);
     await _tearDown(t);

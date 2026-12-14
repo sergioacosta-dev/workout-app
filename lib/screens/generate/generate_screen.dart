@@ -74,7 +74,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
       : _fallbackDuration;
   late WorkoutType _type = typeForStyle(widget.profile.stylePref);
   late List<FormulaBlock> _blocks = _suggested();
-  /// Picked muscle targets; only used by Upper body.
+  /// Picked muscle targets for the current type.
   var _targets = <MuscleTarget>{};
   late final Future<List<ExercisesTableData>> _pool = ref
       .read(databaseProvider)
@@ -104,6 +104,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
     super.didUpdateWidget(old);
     if (old.profile.stylePref != widget.profile.stylePref) {
       _type = typeForStyle(widget.profile.stylePref);
+      _targets = {};
       _blocks = _suggested();
     }
     final before = currentOf(old.places);
@@ -173,9 +174,9 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
     final formula = SessionFormula(_blocks);
     final pool = await _pool;
     // A target picked before the gear changed may have no moves now.
-    final targets = _type == WorkoutType.upperBody
-        ? _targets.intersection(availableTargets(pool, _available, _level))
-        : <MuscleTarget>{};
+    final targets = _targets.intersection(
+      availableTargets(pool, _available, _level, _type),
+    );
     final snapshot = ref.read(statsProvider).value;
     final fill = fillFormula(
       pool: pool,
@@ -246,8 +247,17 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
     String label, {
     required bool selected,
     required VoidCallback onSelected,
+    bool fill = false,
   }) => ChoiceChip(
-    label: Text(label, overflow: TextOverflow.ellipsis),
+    // A chip hugs its label, so filling a column means widening the label.
+    label: SizedBox(
+      width: fill ? double.infinity : null,
+      child: Text(
+        label,
+        textAlign: fill ? TextAlign.center : null,
+        overflow: TextOverflow.ellipsis,
+      ),
+    ),
     selected: selected,
     selectedColor: AppPalette.accent.withValues(alpha: 0.2),
     side: BorderSide(color: selected ? AppPalette.accent : AppPalette.line),
@@ -255,13 +265,33 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
     onSelected: (_) => onSelected(),
   );
 
+  Widget _typeChip(WorkoutType type) => _chip(
+    type.label,
+    fill: true,
+    selected: _type == type,
+    onSelected: () => setState(() {
+      _type = type;
+      _targets = {};
+      _blocks = _suggested();
+    }),
+  );
+
   Widget _targetRow(ThemeData theme) => FutureBuilder(
     future: _pool,
     builder: (context, snapshot) {
       final pool = snapshot.data;
       if (pool == null) return const SizedBox.shrink();
-      final offered = availableTargets(pool, _available, _level);
+      final offered = availableTargets(pool, _available, _level, _type);
       final picked = _targets.intersection(offered);
+      Widget pick(
+        String label,
+        Set<MuscleTarget> next, {
+        required bool selected,
+      }) => _chip(
+        label,
+        selected: selected,
+        onSelected: () => setState(() => _targets = next),
+      );
       return Padding(
         padding: const EdgeInsets.only(top: 12),
         child: Column(
@@ -273,20 +303,32 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _chip(
-                  'All',
-                  selected: picked.isEmpty,
-                  onSelected: () => setState(() => _targets = {}),
-                ),
-                for (final t in MuscleTarget.values.where(offered.contains))
-                  _chip(
+                pick('All', {}, selected: picked.isEmpty),
+                if (_type == WorkoutType.upperBody)
+                  for (final p in upperPresets.entries)
+                    if (p.value.intersection(offered) case final set
+                        when set.isNotEmpty)
+                      pick(
+                        p.key,
+                        p.value,
+                        selected:
+                            picked.length == set.length &&
+                            picked.containsAll(set),
+                      ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final t in targetsFor(_type).where(offered.contains))
+                  pick(
                     t.label,
+                    picked.contains(t)
+                        ? picked.difference({t})
+                        : {...picked, t},
                     selected: picked.contains(t),
-                    onSelected: () => setState(
-                      () => _targets = picked.contains(t)
-                          ? picked.difference({t})
-                          : {...picked, t},
-                    ),
                   ),
               ],
             ),
@@ -355,22 +397,23 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
             children: [
               Text('What?', style: theme.textTheme.titleLarge),
               const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final type in WorkoutType.values)
-                    _chip(
-                      type.label,
-                      selected: _type == type,
-                      onSelected: () => setState(() {
-                        _type = type;
-                        _blocks = _suggested();
-                      }),
+              // Two even columns: eight types as a ragged wrap read as clutter.
+              // Rows, not LayoutBuilder: CyberPanel measures intrinsic height.
+              for (var i = 0; i < WorkoutType.values.length; i += 2) ...[
+                if (i > 0) const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(child: _typeChip(WorkoutType.values[i])),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: i + 1 < WorkoutType.values.length
+                          ? _typeChip(WorkoutType.values[i + 1])
+                          : const SizedBox.shrink(),
                     ),
-                ],
-              ),
-              if (_type == WorkoutType.upperBody) _targetRow(theme),
+                  ],
+                ),
+              ],
+              if (targetsFor(_type).isNotEmpty) _targetRow(theme),
             ],
           ),
         ),

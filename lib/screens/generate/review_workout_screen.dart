@@ -114,7 +114,7 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
     final type = widget.draft.type;
     final targets = widget.draft.targets;
     final kind = targets.isNotEmpty
-        ? targets.map((t) => t.label).join(' + ')
+        ? targetsName(targets)
         : type == WorkoutType.forYou
         ? 'Mixed'
         : type.label;

@@ -68,18 +68,50 @@ void main() {
     });
   }
 
-  test('Push and Pull keep to their own pattern', () {
-    for (final (type, pattern) in [
-      (WorkoutType.push, MovementPattern.push),
-      (WorkoutType.pull, MovementPattern.pull),
+  test('Push and Pull presets keep to their own pattern', () {
+    for (final (name, pattern) in [
+      ('Push', MovementPattern.push),
+      ('Pull', MovementPattern.pull),
     ]) {
       for (var seed = 0; seed < 20; seed++) {
-        final strength = fill(type, seed)
-            .exercises
-            .where((g) => g.role == SessionRole.strength);
+        final strength = fillFormula(
+          pool: pool,
+          formula: const SessionFormula(
+              [FormulaBlock(SessionRole.strength, 3)]),
+          availableEquipment: const {'Dumbbells': 2},
+          level: FitnessLevel.beginner,
+          type: WorkoutType.upperBody,
+          targets: upperPresets[name]!,
+          random: Random(seed),
+        ).exercises;
         expect(strength, isNotEmpty);
         expect({for (final g in strength) patternOf(g.exercise)}, {pattern});
       }
+    }
+  });
+
+  test('only the types with a choice of muscles offer targets', () {
+    expect(
+      [for (final t in WorkoutType.values) if (targetsFor(t).isNotEmpty) t],
+      [
+        WorkoutType.strength,
+        WorkoutType.fullBody,
+        WorkoutType.upperBody,
+        WorkoutType.lowerBody,
+      ],
+    );
+    expect(targetsName(upperPresets['Push']!), 'Push');
+    expect(targetsName({MuscleTarget.chest, MuscleTarget.back}), 'Chest + Back');
+  });
+
+  test('every offered target has a move with a full set of gear', () {
+    const gear = {'Dumbbells': 2, 'Pull-up Bar': 1, 'Bench': 1};
+    for (final type in WorkoutType.values) {
+      expect(
+        availableTargets(pool, gear, FitnessLevel.beginner, type),
+        targetsFor(type).toSet(),
+        reason: type.label,
+      );
     }
   });
 
@@ -117,7 +149,8 @@ void main() {
   });
 
   test('only targets the gear and level can train are offered', () {
-    final bare = availableTargets(pool, const {}, FitnessLevel.beginner);
+    final bare = availableTargets(
+        pool, const {}, FitnessLevel.beginner, WorkoutType.upperBody);
     expect(bare, {MuscleTarget.chest, MuscleTarget.back});
   });
 
@@ -185,9 +218,7 @@ void main() {
   });
 
   test('every type fills completely for a beginner with no equipment', () {
-    // Push and Pull have too few bodyweight moves for long sessions.
-    const thin = {WorkoutType.push, WorkoutType.pull};
-    for (final type in WorkoutType.values.where((t) => !thin.contains(t))) {
+    for (final type in WorkoutType.values) {
       for (final time in ['15 min', '30 min', '45 min', '60 min+']) {
         expect(fill(type, 1, time: time).unfilled, isEmpty,
             reason: '${type.label} $time');

@@ -17,12 +17,10 @@ FitnessLevel levelFromProfile(String raw) {
 /// role (cardio, strength, core, mobility); null means "use the goal's".
 enum WorkoutType {
   forYou('For you', null),
-  fullBody('Full body', [.15, .55, .15, .15]),
   strength('Strength', [0, 1, 0, 0]),
+  fullBody('Full body', [.15, .55, .15, .15]),
   upperBody('Upper body', [0, .75, .1, .15]),
   lowerBody('Lower body', [0, .75, .1, .15]),
-  push('Push', [0, .75, .1, .15]),
-  pull('Pull', [0, .75, .1, .15]),
   // Core and Cardio stay at 7 or fewer in a 60 min session: that is all a
   // beginner without equipment has.
   core('Core', [.2, 0, .58, .22]),
@@ -35,19 +33,66 @@ enum WorkoutType {
   final List<double>? weights;
 }
 
-/// Muscles an Upper body session can be narrowed to, matched against an
-/// exercise's primary muscle tag. None picked means the whole upper body.
+/// Muscles a session's strength moves can be narrowed to, matched against an
+/// exercise's primary muscle tag. None picked means all the type covers.
 enum MuscleTarget {
   chest('Chest', {'chest'}),
   back('Back', {'back', 'lats'}),
   shoulders('Shoulders', {'shoulders'}),
   biceps('Biceps', {'biceps'}),
-  triceps('Triceps', {'triceps'});
+  triceps('Triceps', {'triceps'}),
+  arms('Arms', {'biceps', 'triceps', 'forearms'}),
+  quads('Quads', {'quads'}),
+  hamstrings('Hamstrings', {'hamstrings'}),
+  glutes('Glutes', {'glutes'}),
+  calves('Calves', {'calves'}),
+  legs('Legs', {'quads', 'hamstrings', 'glutes', 'calves', 'adductors'});
 
   const MuscleTarget(this.label, this.muscles);
 
   final String label;
   final Set<String> muscles;
+}
+
+/// The targets offered for a type; empty hides the choice.
+List<MuscleTarget> targetsFor(WorkoutType type) => switch (type) {
+  WorkoutType.upperBody => const [
+    MuscleTarget.chest,
+    MuscleTarget.back,
+    MuscleTarget.shoulders,
+    MuscleTarget.biceps,
+    MuscleTarget.triceps,
+  ],
+  WorkoutType.lowerBody => const [
+    MuscleTarget.quads,
+    MuscleTarget.hamstrings,
+    MuscleTarget.glutes,
+    MuscleTarget.calves,
+  ],
+  WorkoutType.strength || WorkoutType.fullBody => const [
+    MuscleTarget.chest,
+    MuscleTarget.back,
+    MuscleTarget.shoulders,
+    MuscleTarget.arms,
+    MuscleTarget.legs,
+  ],
+  _ => const [],
+};
+
+/// One-tap Upper body combinations.
+const upperPresets = {
+  'Push': {MuscleTarget.chest, MuscleTarget.shoulders, MuscleTarget.triceps},
+  'Pull': {MuscleTarget.back, MuscleTarget.biceps},
+};
+
+/// What a targeted session is called: "Push", or "Chest + Back".
+String targetsName(Set<MuscleTarget> targets) {
+  for (final p in upperPresets.entries) {
+    if (targets.length == p.value.length && targets.containsAll(p.value)) {
+      return p.key;
+    }
+  }
+  return targets.map((t) => t.label).join(' + ');
 }
 
 /// The type a new workout starts on, from the profile's style answer. There is

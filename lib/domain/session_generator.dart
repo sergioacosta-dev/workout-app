@@ -137,8 +137,6 @@ const _tiers = ['beginner', 'intermediate', 'advanced'];
 Set<MovementPattern>? _focusOf(WorkoutType type) => switch (type) {
   WorkoutType.upperBody => const {MovementPattern.push, MovementPattern.pull},
   WorkoutType.lowerBody => const {MovementPattern.legs},
-  WorkoutType.push => const {MovementPattern.push},
-  WorkoutType.pull => const {MovementPattern.pull},
   _ => null,
 };
 
@@ -156,14 +154,15 @@ Set<MuscleTarget> availableTargets(
   List<ExercisesTableData> pool,
   Map<String, int> availableEquipment,
   FitnessLevel level,
+  WorkoutType type,
 ) => {
-  for (final t in MuscleTarget.values)
+  for (final t in targetsFor(type))
     if (_candidates(
       pool: pool,
       availableEquipment: availableEquipment,
       role: SessionRole.strength,
       level: level,
-      type: WorkoutType.upperBody,
+      type: type,
       targets: {t},
     ).isNotEmpty)
       t,
