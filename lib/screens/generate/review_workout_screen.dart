@@ -50,6 +50,7 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
       role: target.role,
       level: widget.draft.level,
       type: widget.draft.type,
+      targets: widget.draft.targets,
       machineSeconds:
           isCardioMachine(target.exercise) ? target.durationSec : null,
     );
@@ -91,6 +92,7 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
       availableEquipment: widget.draft.availableEquipment,
       level: widget.draft.level,
       type: widget.draft.type,
+      targets: widget.draft.targets,
       weakness: snapshot != null && snapshot.hasHistory
           ? weaknessOf(snapshot.stats)
           : null,
@@ -110,7 +112,12 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
   Future<String?> _promptForName() async {
     final today = DateTime.now().toIso8601String().split('T').first;
     final type = widget.draft.type;
-    final kind = type == WorkoutType.forYou ? 'Mixed' : type.label;
+    final targets = widget.draft.targets;
+    final kind = targets.isNotEmpty
+        ? targets.map((t) => t.label).join(' + ')
+        : type == WorkoutType.forYou
+        ? 'Mixed'
+        : type.label;
     final controller = TextEditingController(text: '$kind · $today');
     return showDialog<String>(
       context: context,

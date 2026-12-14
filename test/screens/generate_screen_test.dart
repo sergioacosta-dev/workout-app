@@ -121,6 +121,28 @@ void main() {
     await _tearDown(t);
   });
 
+  testWidgets('Upper body offers targets that can be combined', (t) async {
+    await _setUp(t);
+    await _pumpGenerate(t);
+    expect(find.text('Target'), findsNothing);
+    await t.tap(find.widgetWithText(ChoiceChip, 'Upper body'));
+    await settle(t);
+    expect(_selected(t, 'All'), isTrue);
+    // No beginner bodyweight move for these, so they are not offered.
+    expect(find.widgetWithText(ChoiceChip, 'Biceps'), findsNothing);
+    await t.tap(find.widgetWithText(ChoiceChip, 'Chest'));
+    await t.pump();
+    await t.tap(find.widgetWithText(ChoiceChip, 'Back'));
+    await t.pump();
+    expect(_selected(t, 'Chest'), isTrue);
+    expect(_selected(t, 'Back'), isTrue);
+    expect(_selected(t, 'All'), isFalse);
+    await t.tap(find.widgetWithText(ChoiceChip, 'Push'));
+    await t.pump();
+    expect(find.text('Target'), findsNothing);
+    await _tearDown(t);
+  });
+
   testWidgets('unknown profile time falls back to 30 min', (t) async {
     await _setUp(t);
     await _pumpGenerate(t, time: 'whenever');

@@ -74,6 +74,12 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
       : _fallbackDuration;
   late WorkoutType _type = typeForStyle(widget.profile.stylePref);
   late List<FormulaBlock> _blocks = _suggested();
+  /// Picked muscle targets; only used by Upper body.
+  var _targets = <MuscleTarget>{};
+  late final Future<List<ExercisesTableData>> _pool = ref
+      .read(databaseProvider)
+      .exerciseDao
+      .getAllExercises();
   PlacesTableData? get _place => currentOf(widget.places);
 
   /// This session's equipment: the place's, plus unsaved tweaks.
@@ -165,7 +171,11 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
 
   Future<void> _generate() async {
     final formula = SessionFormula(_blocks);
-    final pool = await ref.read(databaseProvider).exerciseDao.getAllExercises();
+    final pool = await _pool;
+    // A target picked before the gear changed may have no moves now.
+    final targets = _type == WorkoutType.upperBody
+        ? _targets.intersection(availableTargets(pool, _available, _level))
+        : <MuscleTarget>{};
     final snapshot = ref.read(statsProvider).value;
     final fill = fillFormula(
       pool: pool,
@@ -173,6 +183,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
       availableEquipment: _available,
       level: _level,
       type: _type,
+      targets: targets,
       weakness: snapshot != null && snapshot.hasHistory
           ? weaknessOf(snapshot.stats)
           : null,
@@ -206,6 +217,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
         availableEquipment: _available,
         placeId: _noEquipment ? null : _place?.id,
         type: _type,
+        targets: targets,
       ),
     );
   }
@@ -241,6 +253,47 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
     side: BorderSide(color: selected ? AppPalette.accent : AppPalette.line),
     shape: const RoundedRectangleBorder(),
     onSelected: (_) => onSelected(),
+  );
+
+  Widget _targetRow(ThemeData theme) => FutureBuilder(
+    future: _pool,
+    builder: (context, snapshot) {
+      final pool = snapshot.data;
+      if (pool == null) return const SizedBox.shrink();
+      final offered = availableTargets(pool, _available, _level);
+      final picked = _targets.intersection(offered);
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Target', style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _chip(
+                  'All',
+                  selected: picked.isEmpty,
+                  onSelected: () => setState(() => _targets = {}),
+                ),
+                for (final t in MuscleTarget.values.where(offered.contains))
+                  _chip(
+                    t.label,
+                    selected: picked.contains(t),
+                    onSelected: () => setState(
+                      () => _targets = picked.contains(t)
+                          ? picked.difference({t})
+                          : {...picked, t},
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
+    },
   );
 
   @override
@@ -317,6 +370,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
                     ),
                 ],
               ),
+              if (_type == WorkoutType.upperBody) _targetRow(theme),
             ],
           ),
         ),

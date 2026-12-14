@@ -46,6 +46,7 @@ class GenerateDraft {
     required this.availableEquipment,
     this.placeId,
     this.type = WorkoutType.forYou,
+    this.targets = const {},
     this.planDay,
     this.fixed = false,
   });
@@ -57,6 +58,7 @@ class GenerateDraft {
 
   /// Kept so Regenerate and Swap stay within it.
   final WorkoutType type;
+  final Set<MuscleTarget> targets;
 
   /// The place it was made for; saved with the workout.
   final int? placeId;
@@ -74,6 +76,7 @@ class GenerateDraft {
     availableEquipment: availableEquipment,
     placeId: placeId,
     type: type,
+    targets: targets,
     planDay: planDay,
     fixed: fixed,
   );
@@ -134,7 +137,36 @@ const _tiers = ['beginner', 'intermediate', 'advanced'];
 Set<MovementPattern>? _focusOf(WorkoutType type) => switch (type) {
   WorkoutType.upperBody => const {MovementPattern.push, MovementPattern.pull},
   WorkoutType.lowerBody => const {MovementPattern.legs},
+  WorkoutType.push => const {MovementPattern.push},
+  WorkoutType.pull => const {MovementPattern.pull},
   _ => null,
+};
+
+/// Whether a strength move belongs; picked [targets] override the type.
+bool _inFocus(
+  ExercisesTableData e,
+  WorkoutType type,
+  Set<MuscleTarget> targets,
+) => targets.isEmpty
+    ? _focusOf(type)?.contains(patternOf(e)) ?? true
+    : targets.any((t) => t.muscles.contains(_primaryMuscle(e)));
+
+/// The targets that have at least one move for this gear and level.
+Set<MuscleTarget> availableTargets(
+  List<ExercisesTableData> pool,
+  Map<String, int> availableEquipment,
+  FitnessLevel level,
+) => {
+  for (final t in MuscleTarget.values)
+    if (_candidates(
+      pool: pool,
+      availableEquipment: availableEquipment,
+      role: SessionRole.strength,
+      level: level,
+      type: WorkoutType.upperBody,
+      targets: {t},
+    ).isNotEmpty)
+      t,
 };
 
 Iterable<ExercisesTableData> _candidates({
@@ -143,11 +175,11 @@ Iterable<ExercisesTableData> _candidates({
   required SessionRole role,
   required FitnessLevel level,
   required WorkoutType type,
+  required Set<MuscleTarget> targets,
 }) => pool.where(
   (e) =>
       e.role == role.name &&
-      (role != SessionRole.strength ||
-          (_focusOf(type)?.contains(patternOf(e)) ?? true)) &&
+      (role != SessionRole.strength || _inFocus(e, type, targets)) &&
       _tiers.indexOf(e.tier) <= level.index &&
       canDo(e, availableEquipment),
 );
@@ -177,6 +209,7 @@ SessionFill fillFormula({
   Random? random,
   Map<StatKind, double>? weakness,
   WorkoutType type = WorkoutType.forYou,
+  Set<MuscleTarget> targets = const {},
 }) {
   final rng = random ?? Random();
   final chosenIds = <int>{};
@@ -205,6 +238,7 @@ SessionFill fillFormula({
         role: block.role,
         level: level,
         type: type,
+        targets: targets,
       )
           .where(
             (e) =>
@@ -273,6 +307,7 @@ GeneratedExercise? pickReplacement({
   Random? random,
   int? machineSeconds,
   WorkoutType type = WorkoutType.forYou,
+  Set<MuscleTarget> targets = const {},
 }) {
   final candidates = _candidates(
     pool: pool,
@@ -280,6 +315,7 @@ GeneratedExercise? pickReplacement({
     role: role,
     level: level,
     type: type,
+    targets: targets,
   )
       .where(
         (e) =>
