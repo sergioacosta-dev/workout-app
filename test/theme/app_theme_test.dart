@@ -10,7 +10,7 @@ void main() {
     final t = AppTheme.dark();
     expect(t.colorScheme.primary, const Color(0xFFFFB000));
     expect(t.scaffoldBackgroundColor, const Color(0xFF100C08));
-    expect(AppTheme.mono, 'HomeVideo');
+    expect(AppLook.hazard.labelFont, 'HomeVideo');
   });
 
   test('headlines use the condensed font', () {
