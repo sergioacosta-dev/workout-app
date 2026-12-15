@@ -157,6 +157,32 @@ void main() {
     });
   });
 
+  group('flexibility per day', () {
+    test('a long Recovery day counts like a 30 min Flexibility day', () {
+      final stretch = _ex('mobility', 'hips');
+      double flex(int sets, int hold) => computeStats([
+        for (var i = 0; i < sets; i++) _set(stretch, hold: hold, ageDays: 1),
+      ], now: _now)[StatKind.flex]!;
+      // 7 moves x 2 rounds x 45 s against 6 moves x 1 round x 30 s.
+      expect(flex(14, 45), closeTo(flex(6, 30), 1e-9));
+      // Short days are not capped.
+      expect(flex(2, 30), lessThan(flex(6, 30)));
+    });
+
+    test('two days of stretching still add up', () {
+      final stretch = _ex('mobility', 'hips');
+      final long = [
+        for (var i = 0; i < 14; i++) _set(stretch, hold: 45, ageDays: 1),
+      ];
+      final both = [
+        ...long,
+        for (var i = 0; i < 14; i++) _set(stretch, hold: 45, ageDays: 3),
+      ];
+      expect(computeStats(both, now: _now)[StatKind.flex],
+          greaterThan(computeStats(long, now: _now)[StatKind.flex]!));
+    });
+  });
+
   group('weakStats / weaknessOf', () {
     final m = {
       for (final k in StatKind.values) k: 80.0,

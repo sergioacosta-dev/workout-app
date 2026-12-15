@@ -32,6 +32,11 @@ const Map<StatKind, double> kStatScale = {
   StatKind.flex: 38,
 };
 
+/// The most flexibility score one day can add: a 30 min beginner Flexibility
+/// session (6 moves x 30 s hold / 3). Stretching longer the same day, as a
+/// Recovery session does, does not buy more.
+const double kFlexDailyCap = 60;
+
 /// One logged set, as the engine sees it.
 class SetRecord {
   const SetRecord({
@@ -96,9 +101,26 @@ Map<StatKind, double> computeStats(
       score[k] = -kStatScale[k]! * log(1 - start / 100) * fade;
     }
   }
+  // Flexibility is gathered per day (undecayed), capped, then decayed.
+  final flexByDay = <DateTime, ({double raw, DateTime at})>{};
   for (final s in sets) {
-    final value = setValue(s) * pow(0.5, _ageDays(now, s.at) / kHalfLifeDays);
-    statWeights(s.exercise).forEach((k, w) => score[k] = score[k]! + value * w);
+    final value = setValue(s);
+    statWeights(s.exercise).forEach((k, w) {
+      if (k == StatKind.flex) {
+        final day = DateTime(s.at.year, s.at.month, s.at.day);
+        final seen = flexByDay[day];
+        flexByDay[day] = (
+          raw: (seen?.raw ?? 0) + value * w,
+          at: seen == null || s.at.isAfter(seen.at) ? s.at : seen.at,
+        );
+      } else {
+        score[k] = score[k]! + value * w * pow(0.5, _ageDays(now, s.at) / kHalfLifeDays);
+      }
+    });
+  }
+  for (final d in flexByDay.values) {
+    score[StatKind.flex] = score[StatKind.flex]! +
+        min(d.raw, kFlexDailyCap) * pow(0.5, _ageDays(now, d.at) / kHalfLifeDays);
   }
   return {
     for (final k in StatKind.values)
