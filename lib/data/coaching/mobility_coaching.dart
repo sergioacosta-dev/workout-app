@@ -585,4 +585,83 @@ const mobilityCoaching = <String, Coaching>{
       ),
     ],
   ),
+  'Side-Lying Quad Stretch': Coaching(
+    setup: [
+      'Lie on your side with your head resting on your arm.',
+      'Bend the bottom knee a little for balance.',
+    ],
+    steps: [
+      'Bend your top knee and hold that ankle or foot.',
+      'Draw your heel gently toward your glute.',
+      'Keep your knees close and hold still.',
+      'Switch sides.',
+    ],
+    breathing: 'Breathe slowly and soften the front of the thigh as you breathe out.',
+    cues: ['Knees together', 'Hips forward'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'The lower back arches.',
+        question: 'Did your lower back stay flat?',
+        fix: 'Tuck your hips under and pull the heel less.',
+      ),
+      CoachingMistake(
+        mistake: 'The top knee drifts forward.',
+        question: 'Did your knees stay in line?',
+        fix: 'Bring the top knee back beside the bottom one.',
+      ),
+    ],
+  ),
+  'Standing Forward Fold': Coaching(
+    setup: [
+      'Stand with your feet hip-width apart.',
+      'Keep a soft bend in your knees.',
+    ],
+    steps: [
+      'Hinge at your hips and fold forward.',
+      'Let your head and arms hang.',
+      'Hold without bouncing.',
+      'Roll up slowly.',
+    ],
+    breathing: 'Take long breaths out and let yourself sink a little each time.',
+    cues: ['Soft knees', 'Heavy head'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'The knees lock.',
+        question: 'Did your knees stay soft?',
+        fix: 'Bend them more until your back relaxes.',
+      ),
+      CoachingMistake(
+        mistake: 'You stand up too fast.',
+        question: 'Did you come up slowly?',
+        fix: 'Roll up one bit at a time and pause if dizzy.',
+      ),
+    ],
+  ),
+  'Kneeling Hamstring Stretch': Coaching(
+    setup: [
+      'Kneel on one knee, with padding under it if you like.',
+      'Straighten the other leg in front with the heel on the floor.',
+      'Rest your hands beside the front leg or on your hips.',
+    ],
+    steps: [
+      'Shift your hips back a little.',
+      'Hinge forward with a long back until the back of the thigh stretches.',
+      'Hold still.',
+      'Switch sides.',
+    ],
+    breathing: 'Breathe slowly and ease a little further only as you breathe out.',
+    cues: ['Long back', 'Hips back'],
+    mistakes: [
+      CoachingMistake(
+        mistake: 'The back rounds to reach further.',
+        question: 'Did your back stay long?',
+        fix: 'Lift your chest and hinge less.',
+      ),
+      CoachingMistake(
+        mistake: 'The front knee locks hard.',
+        question: 'Did the front leg stay comfortable?',
+        fix: 'Keep a slight bend in that knee.',
+      ),
+    ],
+  ),
 };

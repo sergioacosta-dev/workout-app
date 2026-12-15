@@ -34,6 +34,9 @@ const _added = {
   'Knees-to-Chest Stretch': ('none', 1, 'mobility'),
   'Wall Ankle Stretch': ('none', 1, 'mobility'),
   'Side Lunge Inner Thigh Stretch': ('none', 1, 'mobility'),
+  'Side-Lying Quad Stretch': ('none', 1, 'mobility'),
+  'Standing Forward Fold': ('none', 1, 'mobility'),
+  'Kneeling Hamstring Stretch': ('none', 1, 'mobility'),
   'Shoulder Rolls': ('none', 1, 'warmup'),
   'Torso Rotations': ('none', 1, 'warmup'),
   'Ankle Circles': ('none', 1, 'warmup'),
@@ -55,8 +58,8 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('the 32 gap exercises are seeded as agreed', () {
-    expect(_added, hasLength(32));
+  test('the 35 gap exercises are seeded as agreed', () {
+    expect(_added, hasLength(35));
     for (final entry in _added.entries) {
       final e = byName[entry.key];
       expect(e, isNotNull, reason: entry.key);
@@ -72,7 +75,7 @@ void main() {
         reason: entry.key,
       );
     }
-    expect(byName, hasLength(248));
+    expect(byName, hasLength(251));
   });
 
   test('two-sided ritual moves say which side each set is', () {
