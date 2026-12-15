@@ -152,6 +152,28 @@ void main() {
     await _tearDown(t);
   });
 
+  testWidgets('Recovery offers the body spots and generates from one',
+      (t) async {
+    await _setUp(t);
+    await _pumpApp(t, const GenerateScreen(),
+        profile: _profile(), reviewMarker: 'REVIEW');
+    await t.tap(find.widgetWithText(ChoiceChip, 'Recovery'));
+    await settle(t);
+    for (final spot in targetsFor(WorkoutType.recovery)) {
+      expect(find.widgetWithText(ChoiceChip, spot.label), findsOneWidget);
+    }
+    expect(find.widgetWithText(ChoiceChip, 'Push'), findsNothing);
+    await t.ensureVisible(find.widgetWithText(ChoiceChip, 'Hips'));
+    await t.tap(find.widgetWithText(ChoiceChip, 'Hips'));
+    await t.pump();
+    await t.ensureVisible(find.text('Generate'));
+    await t.tap(find.text('Generate'));
+    await settle(t);
+    expect(find.text('REVIEW'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await _tearDown(t);
+  });
+
   testWidgets('unknown profile time falls back to 30 min', (t) async {
     await _setUp(t);
     await _pumpGenerate(t, time: 'whenever');
