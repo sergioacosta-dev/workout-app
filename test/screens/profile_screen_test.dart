@@ -42,6 +42,7 @@ Future<void> _pump(
     initialLocation: '/profile',
     routes: [
       GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+      GoRoute(path: '/settings', builder: (_, _) => const Text('SETTINGS PAGE')),
       GoRoute(
         path: '/places/:id',
         builder: (_, s) =>
@@ -248,6 +249,14 @@ void main() {
     router.go('/profile');
     await settle(t);
     expect(find.byType(ProfileScreen), findsOneWidget);
+    await _end(t);
+  });
+
+  testWidgets('the Settings gear opens the settings page', (t) async {
+    await _open(t);
+    await _pump(t);
+    await _tap(t, find.byTooltip('Settings'));
+    expect(find.text('SETTINGS PAGE'), findsOneWidget);
     await _end(t);
   });
 }

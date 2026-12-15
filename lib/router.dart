@@ -14,6 +14,8 @@ import 'screens/places/places_screen.dart';
 import 'screens/plans/plan_detail_screen.dart';
 import 'screens/plans/plans_screen.dart';
 import 'screens/profile/profile_screen.dart';
+import 'screens/settings/about_screen.dart';
+import 'screens/settings/settings_screen.dart';
 import 'screens/library/practice_screen.dart';
 import 'screens/stats/stats_screen.dart';
 import 'screens/generate/generate_screen.dart';
@@ -66,6 +68,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile',
         builder: (_, _) => const ProfileScreen(),
+      ),
+      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: '/settings/about',
+        builder: (_, _) => const AboutScreen(),
       ),
       GoRoute(path: '/places', builder: (_, _) => const PlacesScreen()),
       GoRoute(path: '/plans', builder: (_, _) => const PlansScreen()),
