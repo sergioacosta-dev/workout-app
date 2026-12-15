@@ -21,7 +21,6 @@ abstract final class AppPalette {
 class AppTheme {
   const AppTheme._();
 
-  static const _display = 'HomeVideo';
   static const mono = 'HomeVideo';
 
   /// Today's look.
