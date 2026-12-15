@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/app_look.dart';
 import 'cyber_panel.dart';
 
 const kRestStepSec = 15;
@@ -96,6 +96,7 @@ class _RestViewState extends State<RestView> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final text = theme.textTheme;
+    final look = context.look;
     const stepStyle = ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(64, 48)));
 
     return Padding(
@@ -111,15 +112,15 @@ class _RestViewState extends State<RestView> {
             child: CustomPaint(
               painter: _RingPainter(
                 progress: _remaining / _total,
-                track: AppPalette.line,
-                arc: AppPalette.accent,
+                track: look.line,
+                arc: look.accent,
               ),
               child: Center(
                 child: Semantics(
                   label: '$_remaining seconds remaining',
                   child: Text('$_remaining',
                       style: text.displayLarge
-                          ?.copyWith(fontFamily: AppTheme.mono)),
+                          ?.copyWith(fontFamily: look.labelFont)),
                 ),
               ),
             ),
@@ -151,7 +152,7 @@ class _RestViewState extends State<RestView> {
                 children: [
                   Text('Next',
                       style:
-                          text.labelMedium?.copyWith(color: AppPalette.mute)),
+                          text.labelMedium?.copyWith(color: look.mute)),
                   const SizedBox(height: 4),
                   Text(widget.nextTitle, style: text.titleMedium),
                   if (widget.nextHint != null)

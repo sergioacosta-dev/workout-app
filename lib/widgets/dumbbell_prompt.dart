@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
+import '../theme/app_look.dart';
 import 'cyber_panel.dart';
 
 /// Large, high-contrast instruction naming the dumbbell to use, so a tired
@@ -17,12 +17,12 @@ class DumbbellPrompt extends StatelessWidget {
     child: SizedBox(
       width: double.infinity,
       child: CyberPanel(
-        rule: AppPalette.accent,
+        rule: context.look.accent,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Text(
           text,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: AppPalette.accent,
+            color: context.look.accent,
             letterSpacing: 1.2,
           ),
         ),

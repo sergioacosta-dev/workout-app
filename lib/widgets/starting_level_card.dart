@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/assessment_ladder.dart';
 import '../providers/assessment_providers.dart';
-import '../theme/app_theme.dart';
+import '../theme/app_look.dart';
 import 'cyber_panel.dart';
 
 /// Home card that starts or continues the starting-level assessment; hidden
@@ -29,15 +29,16 @@ class StartingLevelCard extends ConsumerWidget {
       Settled() => ('', '', 1),
     };
     final theme = Theme.of(context);
+    final look = context.look;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: CyberPanel(
         onTap: () => startAssessment(ref, context, level),
-        rule: AppPalette.accent,
+        rule: look.accent,
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            const Icon(Icons.insights, color: AppPalette.accent),
+            Icon(Icons.insights, color: look.accent),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -48,14 +49,14 @@ class StartingLevelCard extends ConsumerWidget {
                   Text(
                     subtitle,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      fontFamily: AppTheme.mono,
-                      color: AppPalette.mute,
+                      fontFamily: look.labelFont,
+                      color: look.mute,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppPalette.mute),
+            Icon(Icons.chevron_right, color: look.mute),
           ],
         ),
       ),

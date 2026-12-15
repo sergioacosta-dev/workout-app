@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/app_look.dart';
 
 /// Warning banner: warn-colored border over faint diagonal stripes.
 class HazardBanner extends StatelessWidget {
@@ -8,14 +8,17 @@ class HazardBanner extends StatelessWidget {
   const HazardBanner({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _StripePainter(AppPalette.warn.withValues(alpha: 0.12)),
-    child: Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(border: Border.all(color: AppPalette.warn)),
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final warn = context.look.warn;
+    return CustomPaint(
+      painter: _StripePainter(warn.withValues(alpha: 0.12)),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(border: Border.all(color: warn)),
+        child: child,
+      ),
+    );
+  }
 }
 
 class _StripePainter extends CustomPainter {

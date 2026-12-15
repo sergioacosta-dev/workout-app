@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../data/database.dart';
-import '../theme/app_theme.dart';
+import '../theme/app_look.dart';
 import 'cyber_panel.dart';
 import 'difficulty_badge.dart';
 
@@ -22,7 +22,7 @@ class RoutineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final mono = Theme.of(context).textTheme.bodySmall?.copyWith(
-        fontFamily: AppTheme.mono, color: muted);
+        fontFamily: context.look.labelFont, color: muted);
     final card = Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: CyberPanel(

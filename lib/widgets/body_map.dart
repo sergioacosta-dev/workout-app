@@ -3,7 +3,7 @@ import 'package:flutter/rendering.dart';
 
 import '../domain/stat_engine.dart';
 import '../domain/stat_mapping.dart';
-import '../theme/app_theme.dart';
+import '../theme/app_look.dart';
 
 /// Front-view body diagram. Each stat shades its region (fill opacity
 /// `0.14 + 0.78 * value / 100`); stats under [kWeakThreshold] get a warn
@@ -37,7 +37,7 @@ class BodyMap extends StatelessWidget {
         },
         child: CustomPaint(
           size: size,
-          painter: _BodyPainter(stats, dimmed, onRegionTap),
+          painter: _BodyPainter(stats, dimmed, onRegionTap, context.look),
         ),
       );
     },
@@ -194,7 +194,8 @@ class _BodyPainter extends CustomPainter {
   final Map<StatKind, double> stats;
   final bool dimmed;
   final void Function(StatKind) onTap;
-  _BodyPainter(this.stats, this.dimmed, this.onTap);
+  final AppLook look;
+  _BodyPainter(this.stats, this.dimmed, this.onTap, this.look);
 
   double _v(StatKind k) => (stats[k] ?? 0).clamp(0.0, 100.0);
 
@@ -211,14 +212,14 @@ class _BodyPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = AppPalette.line,
+        ..color = look.line,
     );
     for (final (kind, path) in _regions) {
       final v = _v(kind);
       final weak = !dimmed && v < kWeakThreshold;
       final base = kind == StatKind.stam
-          ? AppPalette.secondary
-          : AppPalette.accent;
+          ? look.secondary
+          : look.accent;
       if (!dimmed) {
         final alpha = kind == StatKind.stam
             ? 0.4 + v / 100 * 0.6
@@ -237,9 +238,9 @@ class _BodyPainter extends CustomPainter {
         stroke
           ..strokeWidth = weak ? 1.6 : 0.8
           ..color = dimmed
-              ? AppPalette.line
+              ? look.line
               : weak
-              ? AppPalette.warn
+              ? look.warn
               : base,
       );
     }
@@ -273,7 +274,7 @@ class _BodyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BodyPainter old) =>
-      old.dimmed != dimmed || !_sameStats(old.stats);
+      old.dimmed != dimmed || old.look != look || !_sameStats(old.stats);
 
   @override
   bool shouldRebuildSemantics(_BodyPainter old) => shouldRepaint(old);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/app_look.dart';
 
 class DifficultyBadge extends StatelessWidget {
   final String level;
@@ -27,7 +27,7 @@ class DifficultyBadge extends StatelessWidget {
               .labelSmall
               ?.copyWith(
                 color: color,
-                fontFamily: AppTheme.mono,
+                fontFamily: context.look.labelFont,
               )),
     );
   }

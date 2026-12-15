@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/app_look.dart';
 
-/// Panel with a 1px line border and a 3px colored rule on the left edge.
+/// A panel drawn the way the current theme asks: an accent rule down the left
+/// edge, a soft rounded card, or a single line across the top.
 class CyberPanel extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
+
+  /// Hazard: the colour of the left rule. Blush: the border colour. Minimal:
+  /// the colour of the top line.
   final Color? rule;
 
   /// Makes the whole panel tappable; the ink paints on the panel's own
@@ -20,24 +24,51 @@ class CyberPanel extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: AppPalette.card,
-    shape: Border.all(color: AppPalette.line),
-    child: InkWell(
-      onTap: onTap,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              key: const ValueKey('cyber-panel-rule'),
-              width: 3,
-              decoration: BoxDecoration(color: rule ?? AppPalette.accent),
+  Widget build(BuildContext context) {
+    final look = context.look;
+    final content = Padding(padding: padding, child: child);
+    switch (look.panelStyle) {
+      case PanelStyle.accentEdge:
+        return Material(
+          color: look.card,
+          shape: Border.all(color: look.line),
+          child: InkWell(
+            onTap: onTap,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    key: const ValueKey('cyber-panel-rule'),
+                    width: 3,
+                    decoration: BoxDecoration(color: rule ?? look.accent),
+                  ),
+                  Expanded(child: content),
+                ],
+              ),
             ),
-            Expanded(child: Padding(padding: padding, child: child)),
-          ],
-        ),
-      ),
-    ),
-  );
+          ),
+        );
+      case PanelStyle.soft:
+        final radius = BorderRadius.circular(look.panelRadius);
+        return DecoratedBox(
+          decoration: BoxDecoration(borderRadius: radius, boxShadow: look.shadows),
+          child: Material(
+            color: look.card,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: radius,
+              side: BorderSide(color: rule ?? look.line),
+            ),
+            child: InkWell(onTap: onTap, child: content),
+          ),
+        );
+      case PanelStyle.ruled:
+        return Material(
+          color: Colors.transparent,
+          shape: Border(top: BorderSide(color: rule ?? look.text)),
+          child: InkWell(onTap: onTap, child: content),
+        );
+    }
+  }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/app_look.dart';
 
 /// One dot per set. [current] is 1-based.
 class SetDots extends StatelessWidget {
@@ -11,6 +11,7 @@ class SetDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = context.look;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -28,9 +29,9 @@ class SetDots extends StatelessWidget {
               margin: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(2),
-                color: n < current ? AppPalette.accent : null,
+                color: n < current ? look.accent : null,
                 border: Border.all(
-                  color: n <= current ? AppPalette.accent : AppPalette.line,
+                  color: n <= current ? look.accent : look.line,
                   width: 2,
                 ),
               ),

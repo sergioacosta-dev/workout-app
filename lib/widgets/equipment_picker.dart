@@ -3,7 +3,7 @@ import '../domain/dumbbell_suggestion.dart';
 import '../domain/equipment_catalog.dart';
 import '../domain/owned_equipment.dart';
 import '../domain/weight_units.dart';
-import '../theme/app_theme.dart';
+import '../theme/app_look.dart';
 
 const _minQuantity = 1;
 const _maxQuantity = 4;
@@ -237,7 +237,7 @@ class _EquipmentPickerState extends State<EquipmentPicker> {
         Expanded(
           child: Text(
             formatWeight(kg, unit),
-            style: const TextStyle(fontFamily: AppTheme.mono),
+            style: TextStyle(fontFamily: context.look.labelFont),
           ),
         ),
         IconButton(
@@ -246,7 +246,8 @@ class _EquipmentPickerState extends State<EquipmentPicker> {
           onPressed:
               count > _minQuantity ? () => _setWeightCount(kg, count - 1) : null,
         ),
-        Text('x$count', style: const TextStyle(fontFamily: AppTheme.mono)),
+        Text('x$count',
+            style: TextStyle(fontFamily: context.look.labelFont)),
         IconButton(
           key: ValueKey('weight-inc-$kg'),
           icon: const Icon(Icons.add_circle_outline),

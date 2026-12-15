@@ -186,5 +186,6 @@ class AppLook extends ThemeExtension<AppLook> {
 }
 
 extension LookContext on BuildContext {
-  AppLook get look => Theme.of(this).extension<AppLook>()!;
+  /// The current theme's look; a plain `MaterialApp` without one gets Hazard.
+  AppLook get look => Theme.of(this).extension<AppLook>() ?? AppLook.hazard;
 }
