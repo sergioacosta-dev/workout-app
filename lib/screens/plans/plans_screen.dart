@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/plans.dart';
 import '../../providers/plan_providers.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 
 class PlansScreen extends ConsumerWidget {
@@ -37,10 +37,10 @@ class PlansScreen extends ConsumerWidget {
                         '${plan.steps.length} days'
                         '${plan.key == activeKey ? ' · In progress' : ''}',
                         style: text.bodySmall?.copyWith(
-                          fontFamily: AppTheme.mono,
+                          fontFamily: context.look.labelFont,
                           color: plan.key == activeKey
-                              ? AppPalette.accent
-                              : AppPalette.mute,
+                              ? context.look.accent
+                              : context.look.mute,
                         ),
                       ),
                     ],

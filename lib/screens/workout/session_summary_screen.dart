@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/database_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 
 /// What the screen shows; null from [_load] means the session doesn't exist.
@@ -153,7 +153,7 @@ class _Body extends StatelessWidget {
               Text(
                 '$n ${n == 1 ? 'workout' : 'workouts'}',
                 style: theme.textTheme.titleMedium
-                    ?.copyWith(fontFamily: AppTheme.mono),
+                    ?.copyWith(fontFamily: context.look.labelFont),
               ),
               const SizedBox(width: 4),
               const Icon(Icons.chevron_right),
@@ -182,13 +182,13 @@ class _Stat extends StatelessWidget {
             child: Text(
               value,
               style: theme.textTheme.headlineMedium
-                  ?.copyWith(fontFamily: AppTheme.mono),
+                  ?.copyWith(fontFamily: context.look.labelFont),
             ),
           ),
           Text(
             label,
             style: theme.textTheme.labelMedium
-                ?.copyWith(color: AppPalette.mute),
+                ?.copyWith(color: context.look.mute),
           ),
         ],
       ),

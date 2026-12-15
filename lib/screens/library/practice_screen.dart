@@ -9,7 +9,7 @@ import '../../domain/owned_equipment.dart';
 import '../../domain/practice_plan.dart';
 import '../../providers/library_providers.dart';
 import '../../providers/place_providers.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 import 'practice_run_view.dart';
 import 'self_check_view.dart';
@@ -66,7 +66,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                       textAlign: TextAlign.center,
                       style: Theme.of(
                         context,
-                      ).textTheme.bodySmall?.copyWith(color: AppPalette.warn),
+                      ).textTheme.bodySmall?.copyWith(color: context.look.warn),
                     ),
                   ),
                 ],

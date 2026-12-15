@@ -11,7 +11,7 @@ import '../../providers/database_provider.dart';
 import '../../providers/place_providers.dart';
 import '../../providers/stats_provider.dart';
 import '../../providers/user_profile_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/equipment_picker.dart';
 
@@ -227,17 +227,17 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
   // IntrinsicHeight mis-measures an animating ExpansionTile (overflow), and a
   // Material (not a DecoratedBox) is what keeps the tile's ink visible.
   Widget _section(Widget tile) => Material(
-    color: AppPalette.card,
-    shape: const Border(
-      left: BorderSide(color: AppPalette.accent, width: 3),
-      top: BorderSide(color: AppPalette.line),
-      right: BorderSide(color: AppPalette.line),
-      bottom: BorderSide(color: AppPalette.line),
+    color: context.look.card,
+    shape: Border(
+      left: BorderSide(color: context.look.accent, width: 3),
+      top: BorderSide(color: context.look.line),
+      right: BorderSide(color: context.look.line),
+      bottom: BorderSide(color: context.look.line),
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: AppPalette.card),
+        data: Theme.of(context).copyWith(dividerColor: context.look.card),
         child: tile,
       ),
     ),
@@ -248,7 +248,11 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
     required bool selected,
     required VoidCallback onSelected,
     bool fill = false,
-  }) => ChoiceChip(
+  }) {
+    final look = context.look;
+    // Minimal inverts a chosen chip: accent fill, light text.
+    final inverted = look.panelStyle == PanelStyle.ruled;
+    return ChoiceChip(
     // A chip hugs its label, so filling a column means widening the label.
     label: SizedBox(
       width: fill ? double.infinity : null,
@@ -259,11 +263,16 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
       ),
     ),
     selected: selected,
-    selectedColor: AppPalette.accent.withValues(alpha: 0.2),
-    side: BorderSide(color: selected ? AppPalette.accent : AppPalette.line),
-    shape: const RoundedRectangleBorder(),
+    selectedColor: inverted ? look.accent : look.accent.withValues(alpha: 0.2),
+    labelStyle: selected && inverted ? TextStyle(color: look.onAccent) : null,
+    checkmarkColor: selected && inverted ? look.onAccent : null,
+    side: BorderSide(color: selected ? look.accent : look.line),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(look.chipRadius),
+    ),
     onSelected: (_) => onSelected(),
   );
+  }
 
   Widget _typeChip(WorkoutType type) => _chip(
     type.label,
@@ -443,7 +452,7 @@ class _FormulaEditorState extends ConsumerState<_FormulaEditor> {
               const SizedBox(height: 12),
               Text('Level: ${_level.name}',
                   style: theme.textTheme.bodySmall?.copyWith(
-                      fontFamily: AppTheme.mono,
+                      fontFamily: context.look.labelFont,
                       color: theme.colorScheme.onSurfaceVariant)),
             ],
           ),

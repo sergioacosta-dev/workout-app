@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/owned_equipment.dart';
 import '../../domain/profile_questions.dart';
 import '../../providers/database_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/equipment_picker.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -86,7 +86,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               Text(
                 '${_step + 1} of $_stepCount',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  fontFamily: AppTheme.mono,
+                  fontFamily: context.look.labelFont,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),

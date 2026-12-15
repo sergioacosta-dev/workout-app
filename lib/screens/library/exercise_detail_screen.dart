@@ -8,7 +8,7 @@ import '../../data/database.dart';
 import '../../domain/coaching.dart';
 import '../../domain/library_filter.dart';
 import '../../providers/library_providers.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/difficulty_badge.dart';
 
@@ -65,7 +65,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
                   if (entry == null)
                     _Section('How to', [Text(exercise.instructions)])
                   else
-                    ..._coachingSections(entry),
+                    ..._coachingSections(context, entry),
                   if (harder != null)
                     Align(
                       alignment: Alignment.centerLeft,
@@ -103,7 +103,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
       Text(exercise.name, style: text.headlineMedium),
       Text(
         splitMuscles(exercise.muscleGroups).join(' · '),
-        style: text.bodyMedium?.copyWith(color: AppPalette.mute),
+        style: text.bodyMedium?.copyWith(color: context.look.mute),
       ),
       const SizedBox(height: 8),
       Wrap(
@@ -117,13 +117,13 @@ class ExerciseDetailScreen extends ConsumerWidget {
       const SizedBox(height: 12),
       Text(
         _safetyCopy,
-        style: text.bodySmall?.copyWith(color: AppPalette.warn),
+        style: text.bodySmall?.copyWith(color: context.look.warn),
       ),
       const SizedBox(height: 12),
     ];
   }
 
-  List<Widget> _coachingSections(Coaching c) => [
+  List<Widget> _coachingSections(BuildContext context, Coaching c) => [
     if (c.repLine != null) _Section('What counts as a rep', [Text(c.repLine!)]),
     _Section('Setup', [for (final line in c.setup) Text('• $line')]),
     _Section('Movement steps', [
@@ -134,7 +134,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
     _Section('Common mistakes', [
       for (final m in c.mistakes) ...[
         Text(m.mistake),
-        Text('Fix: ${m.fix}', style: const TextStyle(color: AppPalette.mute)),
+        Text('Fix: ${m.fix}', style: TextStyle(color: context.look.mute)),
       ],
     ]),
   ];

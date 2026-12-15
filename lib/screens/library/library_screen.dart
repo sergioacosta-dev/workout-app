@@ -7,7 +7,7 @@ import '../../domain/library_filter.dart';
 import '../../domain/owned_equipment.dart';
 import '../../providers/library_providers.dart';
 import '../../providers/place_providers.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/difficulty_badge.dart';
 
@@ -216,7 +216,7 @@ class _ExerciseRow extends StatelessWidget {
                 splitMuscles(exercise.muscleGroups).join(' · '),
                 style: Theme.of(
                   context,
-                ).textTheme.bodySmall?.copyWith(color: AppPalette.mute),
+                ).textTheme.bodySmall?.copyWith(color: context.look.mute),
               ),
             ],
           ),

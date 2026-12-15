@@ -8,7 +8,7 @@ import '../../providers/activity_providers.dart';
 import '../../providers/routine_providers.dart';
 import '../../providers/stats_provider.dart';
 import '../stats/stats_screen.dart' show weakNames;
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/routine_card.dart';
 import '../../widgets/starting_level_card.dart';
@@ -75,10 +75,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 when s.hasHistory && s.weak.isNotEmpty) ...[
               CyberPanel(
                 onTap: () => context.go('/stats'),
-                rule: AppPalette.warn,
+                rule: context.look.warn,
                 child: Row(
                   children: [
-                    const Icon(Icons.warning_amber, color: AppPalette.warn),
+                    Icon(Icons.warning_amber, color: context.look.warn),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -87,10 +87,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         semanticsLabel: '${weakNames(s.weak.take(2).toList())}'
                             ' lagging, tap for details',
                         style: theme.textTheme.bodyMedium?.copyWith(
-                            fontFamily: AppTheme.mono, color: AppPalette.text),
+                            fontFamily: context.look.labelFont, color: context.look.text),
                       ),
                     ),
-                    const Icon(Icons.chevron_right, color: AppPalette.mute),
+                    Icon(Icons.chevron_right, color: context.look.mute),
                   ],
                 ),
               ),
@@ -116,7 +116,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: 8),
               CyberPanel(
                 onTap: () => context.push('/workout/${l.routine.id}'),
-                rule: AppPalette.secondary,
+                rule: context.look.secondary,
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
@@ -135,7 +135,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               overflow: TextOverflow.ellipsis),
                           Text('${l.routine.estimatedMinutes} min',
                               style: theme.textTheme.bodySmall?.copyWith(
-                                  fontFamily: AppTheme.mono,
+                                  fontFamily: context.look.labelFont,
                                   color: theme.colorScheme.onSurfaceVariant)),
                         ],
                       ),
@@ -153,8 +153,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     .where((r) => !_hiddenRoutineIds.contains(r.id))
                     .toList();
                 return visible.isEmpty
-                    ? const CyberPanel(
-                        rule: AppPalette.line,
+                    ? CyberPanel(
+                        rule: context.look.line,
                         child: Text(
                           'No saved routines yet. Generate one and save it.',
                         ),
@@ -207,7 +207,7 @@ class _WeekDots extends StatelessWidget {
               children: [
                 Text(d.label,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        fontFamily: AppTheme.mono,
+                        fontFamily: context.look.labelFont,
                         color: d.isToday
                             ? scheme.primary
                             : scheme.onSurfaceVariant)),
@@ -224,7 +224,7 @@ class _WeekDots extends StatelessWidget {
                             ? scheme.primary
                             : d.trained
                                 ? scheme.tertiary
-                                : AppPalette.line,
+                                : context.look.line,
                         width: 2),
                   ),
                 ),

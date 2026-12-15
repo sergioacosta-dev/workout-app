@@ -13,7 +13,7 @@ import '../../providers/database_provider.dart';
 import '../../providers/place_providers.dart';
 import '../../providers/plan_providers.dart';
 import '../../providers/stats_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 
 /// Where today's plan workout happens. Picking one makes it the current place,
 /// the same as on Generate.
@@ -34,11 +34,11 @@ class PlanPlacePicker extends ConsumerWidget {
               child: ChoiceChip(
                 label: Text(place.name),
                 selected: place.id == current,
-                selectedColor: AppPalette.accent.withValues(alpha: 0.2),
+                selectedColor: context.look.accent.withValues(alpha: 0.2),
                 side: BorderSide(
                   color: place.id == current
-                      ? AppPalette.accent
-                      : AppPalette.line,
+                      ? context.look.accent
+                      : context.look.line,
                 ),
                 shape: const RoundedRectangleBorder(),
                 onSelected: (_) => _use(context, ref, place.id),

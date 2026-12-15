@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:workout_app/theme/app_look.dart';
 import 'package:workout_app/theme/app_theme.dart';
 
 void main() {
@@ -34,13 +35,13 @@ void main() {
 
   test('dark theme keeps the pinned palette', () {
     final c = AppTheme.dark().colorScheme;
-    expect(c.primary, AppPalette.accent);
-    expect(c.surface, AppPalette.ink);
-    expect(c.tertiary, AppPalette.ok);
-    expect(c.secondary, AppPalette.secondary);
-    expect(c.error, AppPalette.warn);
-    expect(c.surfaceContainer, AppPalette.card);
-    expect(c.surfaceContainerHighest, AppPalette.cardRaised);
+    expect(c.primary, AppLook.hazard.accent);
+    expect(c.surface, AppLook.hazard.ink);
+    expect(c.tertiary, AppLook.hazard.ok);
+    expect(c.secondary, AppLook.hazard.secondary);
+    expect(c.error, AppLook.hazard.warn);
+    expect(c.surfaceContainer, AppLook.hazard.card);
+    expect(c.surfaceContainerHighest, AppLook.hazard.cardRaised);
   });
 
   test('fonts are declared in the manifest', () {

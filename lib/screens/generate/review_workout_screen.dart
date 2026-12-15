@@ -11,7 +11,7 @@ import '../../domain/stat_engine.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/routine_providers.dart';
 import '../../providers/stats_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 
 // ponytail: rough seconds-per-set assumption for rep-based exercises (no
@@ -260,7 +260,7 @@ class _ReviewWorkoutScreenState extends ConsumerState<ReviewWorkoutScreen> {
                                     prescriptionText(
                                         g.sets, g.reps, g.durationSec),
                                     style: text.bodySmall?.copyWith(
-                                      fontFamily: AppTheme.mono,
+                                      fontFamily: context.look.labelFont,
                                       color: scheme.onSurfaceVariant,
                                     ),
                                   ),

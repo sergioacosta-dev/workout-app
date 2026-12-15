@@ -15,7 +15,7 @@ import '../../providers/activity_providers.dart';
 import '../../providers/assessment_providers.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/stats_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/dumbbell_prompt.dart';
 import '../../widgets/rep_stepper.dart';
@@ -341,7 +341,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                 label: 'Elapsed $_elapsed',
                 child: Text(_elapsed,
                     style: text.titleMedium
-                        ?.copyWith(fontFamily: AppTheme.mono)),
+                        ?.copyWith(fontFamily: context.look.labelFont)),
               ),
             ),
           ),
@@ -468,7 +468,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                     child: Text(
                       'Target ${formatRepRange(re.reps!)} reps',
                       style: text.bodyMedium?.copyWith(
-                        fontFamily: AppTheme.mono,
+                        fontFamily: context.look.labelFont,
                         color: muted,
                       ),
                     ),
@@ -555,13 +555,13 @@ class _LastTimeCard extends StatelessWidget {
             Text(
               'Last time',
               style: theme.textTheme.labelMedium
-                  ?.copyWith(color: AppPalette.mute),
+                  ?.copyWith(color: context.look.mute),
             ),
             const SizedBox(height: 4),
             Text(
               _summary,
               style: theme.textTheme.titleMedium
-                  ?.copyWith(fontFamily: AppTheme.mono),
+                  ?.copyWith(fontFamily: context.look.labelFont),
             ),
           ],
         ),

@@ -12,6 +12,21 @@ const _exempt = {
 final _stray = RegExp(r'Color\(0x|Colors\.(?!transparent\b)\w+');
 
 void main() {
+  test('nothing outside lib/theme uses the old AppPalette or AppTheme.mono', () {
+    final hits = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true)) {
+      if (f is! File || !f.path.endsWith('.dart')) continue;
+      if (f.path.startsWith('lib/theme/')) continue;
+      final lines = f.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        if (RegExp(r'AppPalette|AppTheme\.mono').hasMatch(lines[i])) {
+          hits.add('${f.path}:${i + 1}');
+        }
+      }
+    }
+    expect(hits, isEmpty, reason: hits.join('\n'));
+  });
+
   test('no raw Color(0x...) or Colors.* outside the palette', () {
     final hits = <String>[];
     for (final f in Directory('lib').listSync(recursive: true)) {

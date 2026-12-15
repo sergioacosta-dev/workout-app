@@ -5,7 +5,7 @@ import '../../domain/plan_levels.dart';
 import '../../domain/plans.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/plan_providers.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import 'start_plan_day.dart';
 
 /// A plan's days, with the button to start it or its next workout.
@@ -68,7 +68,7 @@ class PlanDetailScreen extends ConsumerWidget {
                   : next
                   ? Icons.play_circle
                   : Icons.circle_outlined,
-              color: done || next ? AppPalette.accent : AppPalette.line,
+              color: done || next ? context.look.accent : context.look.line,
               semanticLabel: done
                   ? 'Done'
                   : next

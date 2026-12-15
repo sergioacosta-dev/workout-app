@@ -14,6 +14,7 @@ import 'package:workout_app/providers/stats_provider.dart';
 import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:workout_app/screens/generate/generate_screen.dart';
 import 'package:workout_app/screens/generate/review_workout_screen.dart';
+import 'package:workout_app/theme/app_look.dart';
 import 'package:workout_app/theme/app_theme.dart';
 import 'package:workout_app/domain/equipment_catalog.dart';
 import 'package:workout_app/domain/owned_equipment.dart';
@@ -51,6 +52,7 @@ Future<void> _pumpApp(WidgetTester t, Widget home,
     UserProfileTableData? profile,
     StatsSnapshot? stats,
     String? reviewMarker,
+    AppThemeId theme = AppThemeId.hazard,
     bool detailMarker = false}) async {
   t.view.physicalSize = const Size(320, 1400);
   t.view.devicePixelRatio = 1;
@@ -75,7 +77,7 @@ Future<void> _pumpApp(WidgetTester t, Widget home,
       if (stats != null) statsProvider.overrideWith((ref) async => stats),
     ],
     child: MaterialApp.router(
-      theme: AppTheme.dark(),
+      theme: AppTheme.of(theme),
       routerConfig: router,
       builder: (c, child) => MediaQuery(
         data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
@@ -95,6 +97,31 @@ bool _selected(WidgetTester t, String label) =>
 
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  for (final (id, radius) in [
+    (AppThemeId.hazard, 0.0),
+    (AppThemeId.blush, 999.0),
+    (AppThemeId.minimal, 0.0),
+  ]) {
+    testWidgets('chips take their shape from the ${id.name} theme', (t) async {
+      await _setUp(t);
+      await _pumpApp(t, const GenerateScreen(),
+          profile: _profile(time: '45 min'), theme: id);
+      ChoiceChip chip(String l) =>
+          t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, l));
+      final shape = chip('45 min').shape! as RoundedRectangleBorder;
+      expect(shape.borderRadius, BorderRadius.circular(radius));
+      final look = AppLook.of(id);
+      if (id == AppThemeId.minimal) {
+        expect(chip('45 min').selectedColor, look.accent);
+        expect(chip('45 min').labelStyle?.color, look.onAccent);
+        expect(chip('30 min').labelStyle?.color, isNot(look.onAccent));
+      } else {
+        expect(chip('45 min').selectedColor, look.accent.withValues(alpha: 0.2));
+      }
+      await _tearDown(t);
+    });
+  }
 
   testWidgets('duration chip is preselected from the profile', (t) async {
     await _setUp(t);

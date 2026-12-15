@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/timer_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 
 class ToolsScreen extends ConsumerStatefulWidget {
@@ -64,13 +64,13 @@ class _TimerRing extends StatelessWidget {
             value: fraction.clamp(0.0, 1.0),
             strokeWidth: 6,
             color: color,
-            backgroundColor: AppPalette.line,
+            backgroundColor: context.look.line,
           ),
         ),
         Text(
           text,
           style: TextStyle(
-            fontFamily: AppTheme.mono,
+            fontFamily: context.look.labelFont,
             fontSize: fontSize,
             color: color,
           ),
@@ -97,7 +97,7 @@ class _Stepper extends StatelessWidget {
           child: Text(
             label.toUpperCase(),
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppPalette.mute,
+              color: context.look.mute,
               letterSpacing: 1,
             ),
           ),
@@ -108,10 +108,10 @@ class _Stepper extends StatelessWidget {
           child: Text(
             value,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: AppTheme.mono,
+            style: TextStyle(
+              fontFamily: context.look.labelFont,
               fontSize: 22,
-              color: AppPalette.accent,
+              color: context.look.accent,
             ),
           ),
         ),
@@ -131,10 +131,10 @@ class _DrillTimerTab extends ConsumerWidget {
     final theme = Theme.of(context);
 
     final phaseColor = switch (state.phase) {
-      TimerPhase.work => AppPalette.accent,
-      TimerPhase.rest => AppPalette.secondary,
-      TimerPhase.done => AppPalette.ok,
-      _ => AppPalette.accent,
+      TimerPhase.work => context.look.accent,
+      TimerPhase.rest => context.look.secondary,
+      TimerPhase.done => context.look.ok,
+      _ => context.look.accent,
     };
 
     final phaseLabel = switch (state.phase) {
@@ -197,7 +197,7 @@ class _DrillTimerTab extends ConsumerWidget {
                           Text(
                             'Round ${state.currentRound} of ${state.rounds}',
                             style: theme.textTheme.titleMedium?.copyWith(
-                              color: AppPalette.mute,
+                              color: context.look.mute,
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -385,14 +385,14 @@ class _StretchTimerTabState extends ConsumerState<_StretchTimerTab>
                       Text(
                         '${idx + 1} / ${items.length}',
                         style: theme.textTheme.titleMedium?.copyWith(
-                          color: AppPalette.mute,
+                          color: context.look.mute,
                         ),
                       ),
                       const SizedBox(height: 16),
                       _TimerRing(
                         '$secs s',
                         total == 0 ? 0 : secs / total,
-                        AppPalette.accent,
+                        context.look.accent,
                         56,
                       ),
                     ],
@@ -440,7 +440,7 @@ class _StretchTimerTabState extends ConsumerState<_StretchTimerTab>
                         Text(
                           'HOLD',
                           style: theme.textTheme.titleMedium?.copyWith(
-                            color: AppPalette.mute,
+                            color: context.look.mute,
                             letterSpacing: 1,
                           ),
                         ),
@@ -452,10 +452,10 @@ class _StretchTimerTabState extends ConsumerState<_StretchTimerTab>
                         ),
                         Text(
                           '${_holdSec}s',
-                          style: const TextStyle(
-                            fontFamily: AppTheme.mono,
+                          style: TextStyle(
+                            fontFamily: context.look.labelFont,
                             fontSize: 18,
-                            color: AppPalette.accent,
+                            color: context.look.accent,
                           ),
                         ),
                         IconButton(
@@ -465,7 +465,7 @@ class _StretchTimerTabState extends ConsumerState<_StretchTimerTab>
                         const Spacer(),
                         IconButton(
                           iconSize: 36,
-                          color: AppPalette.accent,
+                          color: context.look.accent,
                           tooltip: 'Add stretch',
                           icon: const Icon(Icons.add_circle),
                           onPressed: _addItem,
@@ -480,10 +480,10 @@ class _StretchTimerTabState extends ConsumerState<_StretchTimerTab>
           const SizedBox(height: 12),
           Expanded(
             child: items.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
                       'Add stretches to build a sequence.',
-                      style: TextStyle(color: AppPalette.mute),
+                      style: TextStyle(color: context.look.mute),
                     ),
                   )
                 : ReorderableListView(
@@ -515,9 +515,9 @@ class _StretchTimerTabState extends ConsumerState<_StretchTimerTab>
                                       ),
                                       Text(
                                         '${e.value.holdSec}s hold',
-                                        style: const TextStyle(
-                                          fontFamily: AppTheme.mono,
-                                          color: AppPalette.mute,
+                                        style: TextStyle(
+                                          fontFamily: context.look.labelFont,
+                                          color: context.look.mute,
                                         ),
                                       ),
                                     ],

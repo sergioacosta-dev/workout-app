@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/plan_levels.dart';
 import '../../providers/plan_providers.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 import 'start_plan_day.dart';
 
@@ -16,8 +16,8 @@ class PlanHomeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final muted = text.bodySmall?.copyWith(
-      fontFamily: AppTheme.mono,
-      color: AppPalette.mute,
+      fontFamily: context.look.labelFont,
+      color: context.look.mute,
     );
     final active = ref.watch(activePlanProvider).value;
 
@@ -36,7 +36,7 @@ class PlanHomeCard extends ConsumerWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppPalette.mute),
+            Icon(Icons.chevron_right, color: context.look.mute),
           ],
         ),
       );
@@ -67,7 +67,7 @@ class PlanHomeCard extends ConsumerWidget {
               Expanded(
                 child: Text(
                   'Up next',
-                  style: text.labelMedium?.copyWith(color: AppPalette.mute),
+                  style: text.labelMedium?.copyWith(color: context.look.mute),
                 ),
               ),
               TextButton(

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/friendly_date.dart';
 import '../../providers/database_provider.dart';
 import '../../data/database.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 
 @visibleForTesting
@@ -30,7 +30,7 @@ class HistoryScreen extends ConsumerWidget {
                 'No workouts logged yet.\nComplete a routine to see your history here.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: AppTheme.mono,
+                  fontFamily: context.look.labelFont,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -93,7 +93,7 @@ class _HistoryRow extends ConsumerWidget {
                         if (sets != null) '$sets sets',
                       ].join(' · '),
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        fontFamily: AppTheme.mono,
+                        fontFamily: context.look.labelFont,
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -104,7 +104,7 @@ class _HistoryRow extends ConsumerWidget {
               Text(
                 '${minutes}m',
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontFamily: AppTheme.mono,
+                  fontFamily: context.look.labelFont,
                   color: theme.colorScheme.primary,
                 ),
               ),

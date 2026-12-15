@@ -5,7 +5,7 @@ import '../../data/database.dart';
 import '../../domain/profile_questions.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/user_profile_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 import '../places/places_screen.dart';
 
@@ -53,7 +53,7 @@ class ProfileScreen extends ConsumerWidget {
     final state = ref.watch(userProfileProvider);
     final profile = state.value;
     final label = theme.textTheme.bodySmall?.copyWith(
-      fontFamily: AppTheme.mono,
+      fontFamily: context.look.labelFont,
       color: theme.colorScheme.onSurfaceVariant,
     );
     return Scaffold(

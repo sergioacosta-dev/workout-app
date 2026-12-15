@@ -6,7 +6,7 @@ import '../../domain/stat_mapping.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/assessment_providers.dart';
 import '../../providers/stats_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/body_map.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/hazard_banner.dart';
@@ -65,7 +65,7 @@ class StatsScreen extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: CyberPanel(
-                  rule: AppPalette.warn,
+                  rule: context.look.warn,
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -97,8 +97,8 @@ class _StatsBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final mute = theme.textTheme.labelSmall?.copyWith(
-      fontFamily: AppTheme.mono,
-      color: AppPalette.mute,
+      fontFamily: context.look.labelFont,
+      color: context.look.mute,
       letterSpacing: 1.4,
     );
     final empty = !s.hasHistory && s.assessedLevel == null;
@@ -126,8 +126,8 @@ class _StatsBody extends ConsumerWidget {
                 Text(
                   s.level.toString().padLeft(2, '0'),
                   style: theme.textTheme.headlineLarge?.copyWith(
-                    fontFamily: AppTheme.mono,
-                    color: AppPalette.accent,
+                    fontFamily: context.look.labelFont,
+                    color: context.look.accent,
                     height: 1,
                   ),
                 ),
@@ -139,7 +139,7 @@ class _StatsBody extends ConsumerWidget {
         _Bar(
           value: s.xp,
           height: 6,
-          color: empty ? AppPalette.mute : AppPalette.accent,
+          color: empty ? context.look.mute : context.look.accent,
           label: 'XP to next level',
         ),
         const SizedBox(height: 16),
@@ -184,12 +184,12 @@ class _StatsBody extends ConsumerWidget {
         const SizedBox(height: 16),
         if (empty)
           CyberPanel(
-            rule: AppPalette.line,
+            rule: context.look.line,
             child: Text(
               'No data yet. Finish a session to power up your stats.',
               style: theme.textTheme.bodyMedium?.copyWith(
-                fontFamily: AppTheme.mono,
-                color: AppPalette.mute,
+                fontFamily: context.look.labelFont,
+                color: context.look.mute,
               ),
             ),
           )
@@ -199,27 +199,27 @@ class _StatsBody extends ConsumerWidget {
               TextSpan(
                 children: [
                   // The app font has no U+26A0, so an icon carries it.
-                  const WidgetSpan(
+                  WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
                     child: Padding(
-                      padding: EdgeInsets.only(right: 6),
+                      padding: const EdgeInsets.only(right: 6),
                       child: Icon(
                         Icons.warning_amber,
                         size: 18,
-                        color: AppPalette.warn,
+                        color: context.look.warn,
                       ),
                     ),
                   ),
-                  const TextSpan(
+                  TextSpan(
                     text: 'IMBALANCE  ',
-                    style: TextStyle(color: AppPalette.warn),
+                    style: TextStyle(color: context.look.warn),
                   ),
                   TextSpan(text: imbalanceText(s)),
                 ],
               ),
               style: theme.textTheme.bodyMedium?.copyWith(
-                fontFamily: AppTheme.mono,
-                color: AppPalette.text,
+                fontFamily: context.look.labelFont,
+                color: context.look.text,
               ),
             ),
           ),
@@ -272,14 +272,14 @@ class _StatRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = muted
-        ? AppPalette.mute
+        ? context.look.mute
         : weak
-        ? AppPalette.warn
-        : AppPalette.accent;
+        ? context.look.warn
+        : context.look.accent;
     final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      fontFamily: AppTheme.mono,
+      fontFamily: context.look.labelFont,
       letterSpacing: 1,
-      color: muted ? AppPalette.mute : AppPalette.text,
+      color: muted ? context.look.mute : context.look.text,
     );
     final v = value.round();
     return Semantics(
@@ -307,7 +307,7 @@ class _StatRow extends StatelessWidget {
                   Text(
                     '$v',
                     style: style?.copyWith(
-                      color: weak ? AppPalette.warn : null,
+                      color: weak ? context.look.warn : null,
                     ),
                   ),
                 ],
@@ -342,8 +342,8 @@ class _Bar extends StatelessWidget {
       child: Container(
         height: height,
         decoration: BoxDecoration(
-          color: AppPalette.ink,
-          border: Border.all(color: AppPalette.line),
+          color: context.look.ink,
+          border: Border.all(color: context.look.line),
         ),
         alignment: Alignment.centerLeft,
         child: FractionallySizedBox(
@@ -380,8 +380,8 @@ void _showTrainers(BuildContext context, WidgetRef ref, StatKind k) {
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppPalette.card,
-    shape: const Border(top: BorderSide(color: AppPalette.accent, width: 2)),
+    backgroundColor: context.look.card,
+    shape: Border(top: BorderSide(color: context.look.accent, width: 2)),
     builder: (ctx) {
       final theme = Theme.of(ctx);
       return SafeArea(
@@ -426,7 +426,7 @@ void _showTrainers(BuildContext context, WidgetRef ref, StatKind k) {
                                 Text(
                                   '> ',
                                   style: TextStyle(
-                                    fontFamily: AppTheme.mono,
+                                    fontFamily: context.look.labelFont,
                                     color: theme.colorScheme.primary,
                                   ),
                                 ),

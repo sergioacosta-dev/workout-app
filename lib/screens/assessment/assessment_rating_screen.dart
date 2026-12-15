@@ -5,7 +5,7 @@ import '../../domain/assessment_ladder.dart';
 import '../../providers/assessment_providers.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/stats_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 
 const _labels = ['Too easy', 'Easy', 'Just right', 'Hard', 'Barely finished'];
@@ -100,7 +100,7 @@ class _AssessmentRatingScreenState
     const SizedBox(height: 8),
     Text(
       'Rate the whole workout.',
-      style: theme.textTheme.bodyMedium?.copyWith(color: AppPalette.mute),
+      style: theme.textTheme.bodyMedium?.copyWith(color: context.look.mute),
     ),
     const SizedBox(height: 24),
     for (var i = 0; i < _labels.length; i++) ...[

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/coaching.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 
 /// Yes/no questions drawn from the common mistakes. Answers are not saved.
@@ -58,7 +58,7 @@ class _SelfCheckViewState extends State<SelfCheckView> {
                           const SizedBox(height: 8),
                           Text(
                             m.fix,
-                            style: const TextStyle(color: AppPalette.accent),
+                            style: TextStyle(color: context.look.accent),
                           ),
                         ],
                       ],

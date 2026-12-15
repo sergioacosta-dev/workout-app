@@ -3,25 +3,8 @@ import 'package:flutter/services.dart';
 
 import 'app_look.dart';
 
-/// Hazard Amber palette (dark only).
-abstract final class AppPalette {
-  static const Color ink = Color(0xFF100C08); // background
-  static const Color card = Color(0xFF1C150D); // panel
-  static const Color cardRaised = Color(0xFF2A2013);
-  static const Color line = Color(0xFF5A4020);
-  static const Color accent = Color(0xFFFFB000); // primary
-  static const Color secondary = Color(0xFFFF6A3D);
-  static const Color warn = Color(0xFFFF3355);
-  static const Color text = Color(0xFFFFEACB);
-  static const Color mute = Color(0xFFB39A73);
-  static const Color onAccent = Color(0xFF1A0F00);
-  static const Color ok = Color(0xFF4CC38A);
-}
-
 class AppTheme {
   const AppTheme._();
-
-  static const mono = 'HomeVideo';
 
   /// Today's look.
   static ThemeData dark() => of(AppThemeId.hazard);

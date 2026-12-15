@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/practice_plan.dart';
 import '../../services/practice_cues.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_look.dart';
 
 /// The pace guide / timer. Owns the only clock.
 class PracticeRunView extends ConsumerStatefulWidget {
@@ -151,7 +151,7 @@ class _PracticeRunViewState extends ConsumerState<PracticeRunView>
                       _word,
                       textAlign: TextAlign.center,
                       style: text.headlineLarge?.copyWith(
-                        color: AppPalette.accent,
+                        color: context.look.accent,
                       ),
                     ),
                     Text(
