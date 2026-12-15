@@ -4,7 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Every color must come from AppPalette or the theme; raw colors are only
 /// allowed in the palette file and the body map painter.
-const _exempt = {'lib/theme/app_theme.dart', 'lib/widgets/body_map.dart'};
+const _exempt = {
+  'lib/theme/app_theme.dart',
+  'lib/theme/app_look.dart',
+  'lib/widgets/body_map.dart',
+};
 final _stray = RegExp(r'Color\(0x|Colors\.(?!transparent\b)\w+');
 
 void main() {

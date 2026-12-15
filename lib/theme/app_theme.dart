@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'app_look.dart';
 
 /// Hazard Amber palette (dark only).
 abstract final class AppPalette {
@@ -21,44 +24,49 @@ class AppTheme {
   static const _display = 'HomeVideo';
   static const mono = 'HomeVideo';
 
-  static ThemeData dark() => _build(
-    ColorScheme.fromSeed(
-      seedColor: AppPalette.accent,
-      brightness: Brightness.dark,
-    ).copyWith(
-      surface: AppPalette.ink,
-      surfaceContainerLowest: AppPalette.ink,
-      surfaceContainerLow: AppPalette.card,
-      surfaceContainer: AppPalette.card,
-      surfaceContainerHigh: AppPalette.cardRaised,
-      surfaceContainerHighest: AppPalette.cardRaised,
-      primary: AppPalette.accent,
-      onPrimary: AppPalette.onAccent,
-      secondary: AppPalette.secondary,
-      onSecondary: AppPalette.onAccent,
-      secondaryContainer: AppPalette.cardRaised,
-      onSecondaryContainer: AppPalette.text,
-      error: AppPalette.warn,
-      onSurface: AppPalette.text,
-      tertiary: AppPalette.ok,
-      onSurfaceVariant: AppPalette.mute,
-      outline: AppPalette.line,
-      outlineVariant: AppPalette.line,
-    ),
-  );
+  /// Today's look.
+  static ThemeData dark() => of(AppThemeId.hazard);
 
-  static ThemeData _build(ColorScheme scheme) {
+  static ThemeData of(AppThemeId id) => _build(AppLook.of(id));
+
+  static ThemeData _build(AppLook look) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: look.accent,
+      brightness: look.brightness,
+    ).copyWith(
+      surface: look.ink,
+      surfaceContainerLowest: look.ink,
+      surfaceContainerLow: look.card,
+      surfaceContainer: look.card,
+      surfaceContainerHigh: look.cardRaised,
+      surfaceContainerHighest: look.cardRaised,
+      primary: look.accent,
+      onPrimary: look.onAccent,
+      secondary: look.secondary,
+      onSecondary: look.onAccent,
+      secondaryContainer: look.cardRaised,
+      onSecondaryContainer: look.text,
+      error: look.warn,
+      onSurface: look.text,
+      tertiary: look.ok,
+      onSurfaceVariant: look.mute,
+      outline: look.line,
+      outlineVariant: look.line,
+    );
     final base = ThemeData(
       useMaterial3: true,
       brightness: scheme.brightness,
       colorScheme: scheme,
-      fontFamily: 'HomeVideo',
+      fontFamily: look.bodyFont,
       scaffoldBackgroundColor: scheme.surface,
     );
     TextStyle? display(TextStyle? s) =>
-        s?.copyWith(fontFamily: _display, fontWeight: FontWeight.w700);
+        s?.copyWith(fontFamily: look.labelFont, fontWeight: FontWeight.w700);
     final t = base.textTheme;
+    RoundedRectangleBorder shape(double r) =>
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(r));
     return base.copyWith(
+      extensions: [look],
       textTheme: t.copyWith(
         displayLarge: display(t.displayLarge),
         displayMedium: display(t.displayMedium),
@@ -68,30 +76,35 @@ class AppTheme {
         headlineSmall: display(t.headlineSmall),
         titleLarge: display(t.titleLarge),
       ),
+      appBarTheme: AppBarTheme(
+        systemOverlayStyle: look.brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+          shape: shape(look.buttonRadius),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
-          foregroundColor: AppPalette.accent,
-          side: const BorderSide(color: AppPalette.accent),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+          foregroundColor: look.accent,
+          side: BorderSide(color: look.accent),
+          shape: shape(look.buttonRadius),
         ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
         color: scheme.surfaceContainer,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
-          side: const BorderSide(color: AppPalette.line),
+          borderRadius: BorderRadius.circular(look.panelRadius),
+          side: BorderSide(color: look.line),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        indicatorColor: AppPalette.accent.withValues(alpha: 0.2),
+        indicatorColor: look.accent.withValues(alpha: 0.2),
       ),
     );
   }
