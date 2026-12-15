@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'theme/app_look.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'providers/database_provider.dart';
@@ -37,5 +39,10 @@ class _RoutedApp extends ConsumerWidget {
     title: 'Workout App',
     theme: AppTheme.of(ref.watch(themeIdProvider)),
     routerConfig: router,
+    // Screens without an AppBar still need readable status bar icons.
+    builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppLook.of(ref.watch(themeIdProvider)).overlayStyle,
+      child: child!,
+    ),
   );
 }

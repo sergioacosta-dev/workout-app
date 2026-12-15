@@ -154,7 +154,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     .toList();
                 return visible.isEmpty
                     ? CyberPanel(
-                        rule: context.look.line,
+                        rule: context.look.outline,
                         child: Text(
                           'No saved routines yet. Generate one and save it.',
                         ),

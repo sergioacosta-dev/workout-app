@@ -184,7 +184,7 @@ class _StatsBody extends ConsumerWidget {
         const SizedBox(height: 16),
         if (empty)
           CyberPanel(
-            rule: context.look.line,
+            rule: context.look.outline,
             child: Text(
               'No data yet. Finish a session to power up your stats.',
               style: theme.textTheme.bodyMedium?.copyWith(

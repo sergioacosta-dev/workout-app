@@ -152,6 +152,22 @@ class AppLook extends ThemeExtension<AppLook> {
     AppThemeId.minimal => minimal,
   };
 
+  /// A line that has to stay visible (body map, empty-state rules): the plain
+  /// `line` is too faint on the light themes.
+  Color get outline => brightness == Brightness.dark ? line : mute;
+
+  /// Status and navigation bar icons that read on this theme's background.
+  SystemUiOverlayStyle get overlayStyle {
+    final icons = brightness == Brightness.dark ? Brightness.light : Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: icons,
+      statusBarBrightness: brightness,
+      systemNavigationBarColor: ink,
+      systemNavigationBarIconBrightness: icons,
+    );
+  }
+
   /// A small section label, upper-cased where the theme asks for it.
   String label(String s) => labelsUppercase ? s.toUpperCase() : s;
 

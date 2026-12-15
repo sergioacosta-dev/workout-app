@@ -212,7 +212,7 @@ class _BodyPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = look.line,
+        ..color = look.outline,
     );
     for (final (kind, path) in _regions) {
       final v = _v(kind);
@@ -238,7 +238,7 @@ class _BodyPainter extends CustomPainter {
         stroke
           ..strokeWidth = weak ? 1.6 : 0.8
           ..color = dimmed
-              ? look.line
+              ? look.outline
               : weak
               ? look.warn
               : base,

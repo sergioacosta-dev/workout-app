@@ -59,9 +59,7 @@ class AppTheme {
         titleLarge: display(t.titleLarge),
       ),
       appBarTheme: AppBarTheme(
-        systemOverlayStyle: look.brightness == Brightness.dark
-            ? SystemUiOverlayStyle.light
-            : SystemUiOverlayStyle.dark,
+        systemOverlayStyle: look.overlayStyle,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(

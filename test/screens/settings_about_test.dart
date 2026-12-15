@@ -73,6 +73,18 @@ void main() {
       expect(selected(AppThemeId.blush), isFalse);
     });
 
+    testWidgets('a theme card is named and can be activated by a screen reader',
+        (t) async {
+      final h = t.ensureSemantics();
+      final c = await _pump(t, const SettingsScreen());
+      final node = t.getSemantics(find.byKey(const ValueKey('theme-blush')));
+      expect(node.label, 'Blush, Soft and light');
+      t.semantics.tap(find.semantics.byLabel('Blush, Soft and light'));
+      await t.pumpAndSettle();
+      expect(c.read(themeIdProvider), AppThemeId.blush);
+      h.dispose();
+    });
+
     testWidgets('tapping Blush switches the theme', (t) async {
       final c = await _pump(t, const SettingsScreen());
       await t.tap(find.byKey(const ValueKey('theme-blush')));

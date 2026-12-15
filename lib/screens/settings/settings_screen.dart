@@ -63,14 +63,17 @@ class _ThemeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final look = context.look;
     final text = Theme.of(context).textTheme;
+    void pick() => ref.read(themeIdProvider.notifier).set(id);
     return Semantics(
       key: ValueKey('theme-${id.name}'),
+      label: '${id.label}, ${id.subtitle}',
       selected: selected,
       button: true,
+      onTap: pick,
       child: ExcludeSemantics(
         child: CyberPanel(
           rule: selected ? look.accent : null,
-          onTap: () => ref.read(themeIdProvider.notifier).set(id),
+          onTap: pick,
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [

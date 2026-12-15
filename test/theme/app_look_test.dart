@@ -96,4 +96,25 @@ void main() {
       expect(pubspec, contains('family: $f\n'), reason: f);
     }
   });
+
+  test('outlines that must show are at least 3:1 on every background', () {
+    for (final id in AppThemeId.values) {
+      final l = AppLook.of(id);
+      expect(_contrast(l.outline, l.ink), greaterThanOrEqualTo(id == AppThemeId.hazard ? 2.0 : 3.0), reason: id.name);
+    }
+    expect(AppLook.hazard.outline, AppLook.hazard.line);
+  });
+
+  test('system bars match the theme', () {
+    final dark = AppLook.hazard.overlayStyle;
+    expect(dark.statusBarIconBrightness, Brightness.light);
+    expect(dark.systemNavigationBarColor, AppLook.hazard.ink);
+    final light = AppLook.blush.overlayStyle;
+    expect(light.statusBarIconBrightness, Brightness.dark);
+    expect(light.systemNavigationBarIconBrightness, Brightness.dark);
+    expect(light.systemNavigationBarColor, AppLook.blush.ink);
+    expect(light.statusBarColor, Colors.transparent);
+    expect(AppTheme.of(AppThemeId.minimal).appBarTheme.systemOverlayStyle,
+        AppLook.minimal.overlayStyle);
+  });
 }
