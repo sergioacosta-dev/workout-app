@@ -42,6 +42,10 @@ import 'package:workout_app/screens/library/practice_screen.dart';
 import 'package:workout_app/data/coaching/coaching_library.dart';
 import 'package:workout_app/screens/library/exercise_detail_screen.dart';
 
+import 'package:workout_app/screens/settings/about_screen.dart';
+import 'package:workout_app/screens/settings/settings_screen.dart';
+import 'package:workout_app/theme/app_look.dart';
+
 import '../support/screen_harness.dart';
 
 const _longName = 'Seated hamstring stretch with towel!!'; // 40 chars
@@ -1205,6 +1209,33 @@ void main() {
         await shoot(t, 'home-gym-card-$tag');
         await done(t, db);
       });
+    }
+  });
+
+  group('key screens in every theme', () {
+    final screens = <String, Widget>{
+      'generate': const GenerateScreen(),
+      'home': const HomeScreen(),
+      'profile': const ProfileScreen(),
+      'settings': const SettingsScreen(),
+      'about': const AboutScreen(),
+    };
+    for (final id in [AppThemeId.blush, AppThemeId.minimal]) {
+      for (final (w, h, scale) in [(320.0, 640.0, 1.3), (400.0, 800.0, 1.0)]) {
+        screens.forEach((name, screen) {
+          testWidgets('$name in ${id.name} at ${w.toInt()}x${h.toInt()}x$scale',
+              (t) async {
+            final db = await seededDb(t);
+            await pumpScreen(t, screen,
+                db: db,
+                size: Size(w, h),
+                textScale: scale,
+                themeId: id,
+                shot: '${id.name}-$name-${w.toInt()}');
+            await done(t, db);
+          });
+        });
+      }
     }
   });
 }

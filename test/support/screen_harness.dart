@@ -15,6 +15,7 @@ import 'package:workout_app/providers/database_provider.dart';
 import 'package:workout_app/providers/stats_provider.dart';
 import 'package:workout_app/providers/user_profile_provider.dart';
 import 'package:workout_app/router.dart';
+import 'package:workout_app/theme/app_look.dart';
 import 'package:workout_app/theme/app_theme.dart';
 
 /// (width, textScale) pairs every screen should lay out cleanly at.
@@ -108,6 +109,7 @@ Future<void> pumpScreen(
   bool shell = false,
   StatsSnapshot? stats,
   String shellPath = '/screen',
+  AppThemeId themeId = AppThemeId.hazard,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
@@ -135,7 +137,7 @@ Future<void> pumpScreen(
         ],
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.dark(),
+          theme: AppTheme.of(themeId),
           routerConfig: router,
           builder: (c, child) => MediaQuery(
             data: MediaQuery.of(
