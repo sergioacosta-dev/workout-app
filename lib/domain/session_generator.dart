@@ -85,6 +85,16 @@ class GenerateDraft {
 // Per-level values are indexed beginner / intermediate / advanced.
 const _minReps = 5;
 const _holdSeconds = [30, 45, 60];
+const _recoveryHoldSeconds = [45, 60, 60];
+// Stretches that are work to hold, so not recovery.
+const _effortfulStretches = {'Warrior I', 'Warrior II', 'Tree Pose'};
+
+bool _hits(ExercisesTableData e, MuscleTarget t) =>
+    e.muscleGroups.split(',').any((m) => t.muscles.contains(m.trim()));
+
+/// The spots a recovery session covers: the picked ones, or all of them.
+Iterable<MuscleTarget> _spots(Set<MuscleTarget> targets) =>
+    targets.isEmpty ? targetsFor(WorkoutType.recovery) : targets;
 
 class _Rx {
   const _Rx(this.sets, this.reps, this.duration, this.rest);
@@ -110,8 +120,19 @@ GeneratedExercise prescribe(
   SessionRole role,
   FitnessLevel level, {
   Random? jitter,
+  WorkoutType type = WorkoutType.forYou,
 }) {
   final i = level.index;
+  if (type == WorkoutType.recovery && role == SessionRole.mobility) {
+    // Two rounds of a longer hold.
+    return GeneratedExercise(
+      exercise: e,
+      role: role,
+      sets: 2,
+      durationSec: _recoveryHoldSeconds[i],
+      restSec: 15,
+    );
+  }
   final rx = _prescriptions[role]!;
   var reps = e.isHold ? null : rx.reps?[i];
   if (jitter != null && reps != null) {
@@ -160,7 +181,9 @@ Set<MuscleTarget> availableTargets(
     if (_candidates(
       pool: pool,
       availableEquipment: availableEquipment,
-      role: SessionRole.strength,
+      role: type == WorkoutType.recovery
+          ? SessionRole.mobility
+          : SessionRole.strength,
       level: level,
       type: type,
       targets: {t},
@@ -179,6 +202,10 @@ Iterable<ExercisesTableData> _candidates({
   (e) =>
       e.role == role.name &&
       (role != SessionRole.strength || _inFocus(e, type, targets)) &&
+      (role != SessionRole.mobility ||
+          type != WorkoutType.recovery ||
+          (!_effortfulStretches.contains(e.name) &&
+              _spots(targets).any((t) => _hits(e, t)))) &&
       _tiers.indexOf(e.tier) <= level.index &&
       canDo(e, availableEquipment),
 );
@@ -221,6 +248,11 @@ SessionFill fillFormula({
       .fold(0, (sum, b) => sum + b.count);
   var machineAllowed = true;
   var machineChosen = false;
+  // Recovery takes turns over its spots, in a different order each time.
+  final spots = type == WorkoutType.recovery
+      ? (_spots(targets).toList()..shuffle(rng))
+      : const <MuscleTarget>[];
+  var turn = 0;
 
   for (final block in formula.blocks) {
     final usedMuscles = <String>{};
@@ -247,6 +279,23 @@ SessionFill fillFormula({
           .toList();
       if (candidates.isEmpty) {
         unfilled.add(block.role);
+        continue;
+      }
+      if (type == WorkoutType.recovery && block.role == SessionRole.mobility) {
+        // Every candidate hits some spot, so this finds one.
+        while (!candidates.any((e) => _hits(e, spots[turn % spots.length]))) {
+          turn++;
+        }
+        final spot = spots[turn++ % spots.length];
+        final here = candidates.where((e) => _hits(e, spot)).toList();
+        // Prefer a stretch that is mainly for this spot.
+        final main = here
+            .where((e) => spot.muscles.contains(_primaryMuscle(e)))
+            .toList();
+        final from = main.isEmpty ? here : main;
+        final pick = from[rng.nextInt(from.length)];
+        chosenIds.add(pick.id);
+        exercises.add(prescribe(pick, block.role, level, type: type));
         continue;
       }
       // A fresh pattern (+4) usually dominates, but the other terms can sum to
@@ -326,5 +375,5 @@ GeneratedExercise? pickReplacement({
   final pick = candidates[(random ?? Random()).nextInt(candidates.length)];
   return isCardioMachine(pick)
       ? _steady(pick, machineSeconds!)
-      : prescribe(pick, role, level);
+      : prescribe(pick, role, level, type: type);
 }

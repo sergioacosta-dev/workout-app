@@ -25,7 +25,9 @@ enum WorkoutType {
   // beginner without equipment has.
   core('Core', [.2, 0, .58, .22]),
   cardio('Cardio', [.58, 0, .22, .2]),
-  stretch('Flexibility', [0, 0, 0, 1]);
+  stretch('Flexibility', [0, 0, 0, 1]),
+  // Off-day stretching by body spot; see the generator for how it fills.
+  recovery('Recovery', [0, 0, 0, 1]);
 
   const WorkoutType(this.label, this.weights);
 
@@ -37,16 +39,19 @@ enum WorkoutType {
 /// exercise's primary muscle tag. None picked means all the type covers.
 enum MuscleTarget {
   chest('Chest', {'chest'}),
-  back('Back', {'back', 'lats'}),
+  back('Back', {'back', 'lats', 'thoracic spine'}),
   shoulders('Shoulders', {'shoulders'}),
   biceps('Biceps', {'biceps'}),
   triceps('Triceps', {'triceps'}),
   arms('Arms', {'biceps', 'triceps', 'forearms'}),
   quads('Quads', {'quads'}),
   hamstrings('Hamstrings', {'hamstrings'}),
-  glutes('Glutes', {'glutes'}),
-  calves('Calves', {'calves'}),
-  legs('Legs', {'quads', 'hamstrings', 'glutes', 'calves', 'adductors'});
+  glutes('Glutes', {'glutes', 'piriformis'}),
+  calves('Calves', {'calves', 'ankles'}),
+  legs('Legs', {'quads', 'hamstrings', 'glutes', 'calves', 'adductors'}),
+  neckShoulders('Neck & shoulders', {'neck', 'shoulders'}),
+  lowerBack('Lower back', {'lower back'}),
+  hips('Hips', {'hips', 'hip flexors', 'adductors'});
 
   const MuscleTarget(this.label, this.muscles);
 
@@ -75,6 +80,17 @@ List<MuscleTarget> targetsFor(WorkoutType type) => switch (type) {
     MuscleTarget.shoulders,
     MuscleTarget.arms,
     MuscleTarget.legs,
+  ],
+  WorkoutType.recovery => const [
+    MuscleTarget.neckShoulders,
+    MuscleTarget.chest,
+    MuscleTarget.back,
+    MuscleTarget.lowerBack,
+    MuscleTarget.hips,
+    MuscleTarget.glutes,
+    MuscleTarget.hamstrings,
+    MuscleTarget.quads,
+    MuscleTarget.calves,
   ],
   _ => const [],
 };
@@ -148,7 +164,9 @@ SessionFormula defaultFormula({
   WorkoutType type = WorkoutType.forYou,
 }) {
   final total = _totalByTime[time] ?? _defaultTotal;
-  final warmup = total >= _warmupMinTotal ? 1 : 0;
+  // Recovery stays calm from the first move.
+  final warmup =
+      total >= _warmupMinTotal && type != WorkoutType.recovery ? 1 : 0;
   final main = total - warmup;
   final weights =
       type.weights ?? _weightsByGoal[goal] ?? _weightsByGoal['Stay active']!;
