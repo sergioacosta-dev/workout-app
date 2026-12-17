@@ -12,6 +12,7 @@ import '../../widgets/body_map.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/hazard_banner.dart';
 import 'radar_panel.dart';
+import 'telemetry_panel.dart';
 
 String statLabel(StatKind k) => k.name.toUpperCase();
 
@@ -110,6 +111,12 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           void select(StatKind k) => setState(() => _selected = k);
           return switch (_panel) {
             StatsPanel.radar => RadarPanel(
+              snapshot: s,
+              history: h,
+              selected: selected,
+              onSelect: select,
+            ),
+            StatsPanel.telemetry => TelemetryPanel(
               snapshot: s,
               history: h,
               selected: selected,
