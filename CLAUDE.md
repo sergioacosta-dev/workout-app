@@ -14,6 +14,10 @@ fvm flutter run
 
 SDK pinned via `fvm` (`.fvm/fvm_config.json` → `stable`). Re-run `build_runner` after changing anything under `lib/data/tables/` (Drift schema) or a `@riverpod`-annotated provider — generated code silently goes stale otherwise.
 
+## Backups and the database version
+
+A backup file only restores into the same `schemaVersion` (`lib/data/backup.dart`). Before bumping it, teach `parseBackup` to read the older files, or every backup people saved stops working.
+
 ## Known Gotcha: `ref.invalidate()` on async providers
 
 `ref.invalidate()` starts a refetch — it does **not** synchronously remove the old value. The widget tree keeps rendering stale data until the refetch resolves. This caused a real dashboard-staleness bug and a `Dismissible`-widget race (item still "in the tree" after its own dismiss animation because the list hadn't actually updated yet).

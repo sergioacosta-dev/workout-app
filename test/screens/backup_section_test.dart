@@ -98,6 +98,20 @@ void main() {
     expect(find.textContaining('Last backup'), findsOneWidget);
   });
 
+  // Safari only opens the share sheet straight from a tap, so nothing may be
+  // awaited between the tap and the save.
+  testWidgets('the file is ready before the tap', (t) async {
+    final c = await pump(t);
+    await c.read(themeIdProvider.notifier).set(AppThemeId.blush);
+    await t.pumpAndSettle();
+
+    await t.tap(find.text('Back up to a file'));
+
+    expect(files.saved, isNotNull);
+    expect(parseBackup(db, utf8.decode(files.saved!)).theme, 'blush');
+    await t.pumpAndSettle();
+  });
+
   testWidgets('a failed save says so and records no date', (t) async {
     await pump(t);
     files.fail = true;

@@ -60,6 +60,15 @@ void main() {
 
   Future<String> backupOf(AppDatabase d) => exportBackup(d, theme: 'blush');
 
+  test('a new database version must still read old backups', () {
+    expect(
+      db.schemaVersion,
+      6,
+      reason: 'parseBackup refuses other versions, so bumping this strands '
+          'every backup already saved. Teach it to read them first.',
+    );
+  });
+
   test('every table goes into the file', () async {
     final json = jsonDecode(await backupOf(db)) as Map<String, dynamic>;
     expect(

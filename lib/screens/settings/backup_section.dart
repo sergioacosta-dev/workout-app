@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,10 +35,30 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
   DateTime? _lastBackup;
   bool _busy = false;
 
+  /// The file, built ahead of the tap: Safari refuses to open the share sheet
+  /// once anything has been awaited. Nothing else on this screen changes the
+  /// data, so only the theme makes it stale.
+  Uint8List? _ready;
+
   @override
   void initState() {
     super.initState();
     _loadDate();
+    _prepare();
+  }
+
+  Future<Uint8List?> _prepare() async {
+    try {
+      final json = await exportBackup(
+        ref.read(databaseProvider),
+        theme: ref.read(themeIdProvider).name,
+      );
+      return _ready = utf8.encode(json);
+    } catch (e, st) {
+      // Back up tries again and tells the user if it still fails.
+      debugPrint('Could not prepare the backup: $e\n$st');
+      return _ready = null;
+    }
   }
 
   Future<void> _loadDate() async {
@@ -76,15 +97,12 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
 
   Future<void> _backUp() => _run(() async {
     final now = DateTime.now();
-    final json = await exportBackup(
-      ref.read(databaseProvider),
-      theme: ref.read(themeIdProvider).name,
-      now: now,
-    );
+    final bytes = _ready ?? await _prepare();
+    if (bytes == null) throw StateError('nothing to save');
     final day = now.toIso8601String().substring(0, 10);
     final saved = await ref
         .read(backupFilesProvider)
-        .save('workout-backup-$day.json', utf8.encode(json));
+        .save('workout-backup-$day.json', bytes);
     if (!saved) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_lastBackupKey, now.toIso8601String());
@@ -152,6 +170,10 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(themeIdProvider, (_, _) {
+      _ready = null;
+      _prepare();
+    });
     final look = context.look;
     final text = Theme.of(context).textTheme;
     final small = text.bodySmall?.copyWith(color: look.mute);
