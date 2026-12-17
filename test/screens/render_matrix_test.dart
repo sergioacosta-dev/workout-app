@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show driftRuntimeOptions, Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
@@ -1235,6 +1235,61 @@ void main() {
             await done(t, db);
           });
         });
+      }
+    }
+  });
+
+  group('stats panels in every theme', () {
+    Future<void> addHistory(WidgetTester t, AppDatabase db) =>
+        t.runAsync(() async {
+          final all = await db.exerciseDao.getAllExercises();
+          final routine = (await db.routineDao.getAllRoutines()).first.id;
+          for (var week = 0; week < 10; week++) {
+            final sid = await db.sessionDao.startSession(routine);
+            for (var i = 0; i < 8; i++) {
+              await db.sessionDao.logSet(
+                sessionId: sid,
+                exerciseId: all[i * 11].id,
+                setNumber: 1,
+                reps: 8 + i + (10 - week),
+                weightKg: i.isEven ? 10.0 + 9 - week : null,
+                holdSec: all[i * 11].isHold ? 40 : null,
+              );
+            }
+            await db.sessionDao.completeSession(sid);
+            final at = DateTime.now().subtract(Duration(days: week * 7 + 1));
+            await (db.update(db.workoutSessionsTable)
+                  ..where((r) => r.id.equals(sid)))
+                .write(WorkoutSessionsTableCompanion(completedAt: Value(at)));
+          }
+        });
+
+    for (final id in AppThemeId.values) {
+      for (final (w, h, scale) in [(320.0, 640.0, 1.3), (400.0, 800.0, 1.0)]) {
+        for (final panel in ['status', 'radar', 'telemetry', 'log']) {
+          for (final filled in [true, false]) {
+            final tag = '${id.name}-$panel-${w.toInt()}'
+                '${filled ? '' : '-empty'}';
+            testWidgets('stats $tag', (t) async {
+              final db = await seededDb(t);
+              if (filled) await addHistory(t, db);
+              await pumpScreen(t, const StatsScreen(),
+                  db: db, size: Size(w, h), textScale: scale, themeId: id);
+              await t.tap(find.byKey(ValueKey('panel-$panel')));
+              await settle(t);
+              expect(t.takeException(), isNull);
+              await shoot(t, 'stats-$tag');
+              // The rest of the panel, below the fold.
+              await t.drag(
+                  find.byType(Scrollable).last, const Offset(0, -600),
+                  warnIfMissed: false);
+              await settle(t);
+              expect(t.takeException(), isNull);
+              await shoot(t, 'stats-$tag-lower');
+              await done(t, db);
+            });
+          }
+        }
       }
     }
   });
