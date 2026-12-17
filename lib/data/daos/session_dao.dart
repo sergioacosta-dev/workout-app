@@ -163,7 +163,12 @@ class SessionDao extends DatabaseAccessor<AppDatabase>
 
   /// Completed sets of completed sessions finished at or after [since], each
   /// stamped with its session's completedAt (input for the stat engine).
-  Future<List<SetRecord>> completedSetsSince(DateTime since) async {
+  /// Assessment sets are left out unless [includeAssessments], which the
+  /// training log wants and the stats do not.
+  Future<List<SetRecord>> completedSetsSince(
+    DateTime since, {
+    bool includeAssessments = false,
+  }) async {
     final query = select(sessionSetsTable).join([
       innerJoin(workoutSessionsTable,
           workoutSessionsTable.id.equalsExp(sessionSetsTable.sessionId)),
@@ -173,11 +178,14 @@ class SessionDao extends DatabaseAccessor<AppDatabase>
           attachedDatabase.routinesTable.id
               .equalsExp(workoutSessionsTable.routineId)),
     ])
-      // Assessment sessions are replaced by the starting prior, not counted.
       ..where(sessionSetsTable.completed.equals(true) &
           workoutSessionsTable.completedAt.isNotNull() &
-          workoutSessionsTable.completedAt.isBiggerOrEqualValue(since) &
+          workoutSessionsTable.completedAt.isBiggerOrEqualValue(since));
+    // Assessment sessions are replaced by the starting prior, not counted.
+    if (!includeAssessments) {
+      query.where(
           attachedDatabase.routinesTable.style.equals('assessment').not());
+    }
     return [
       for (final r in await query.get())
         SetRecord(
@@ -189,6 +197,14 @@ class SessionDao extends DatabaseAccessor<AppDatabase>
         ),
     ];
   }
+
+  /// When each finished session was completed.
+  Future<List<DateTime>> completionTimes() async => [
+        for (final s in await (select(workoutSessionsTable)
+              ..where((s) => s.completedAt.isNotNull()))
+            .get())
+          s.completedAt!,
+      ];
 
   Future<WorkoutSessionsTableData?> lastCompletedSession() =>
       (select(workoutSessionsTable)

@@ -373,4 +373,30 @@ void lastExerciseSetsTests() {
       isNull,
     );
   });
+
+  test('assessment sets come only when asked for, with completion times',
+      () async {
+    final rid = await db.routineDao.createRoutine(
+      name: 'Level check',
+      description: '',
+      style: 'assessment',
+      goal: '',
+      level: 'Beginner',
+      equipment: 'None',
+      estimatedMinutes: 10,
+    );
+    final ex = (await db.exerciseDao.getAllExercises()).first;
+    final sid = await db.sessionDao.startSession(rid);
+    await db.sessionDao
+        .logSet(sessionId: sid, exerciseId: ex.id, setNumber: 1, reps: 5);
+    await db.sessionDao.completeSession(sid);
+    await db.sessionDao.startSession(rid); // unfinished
+    final since = DateTime(2000);
+    expect(await db.sessionDao.completedSetsSince(since), isEmpty);
+    expect(
+        await db.sessionDao
+            .completedSetsSince(since, includeAssessments: true),
+        hasLength(1));
+    expect(await db.sessionDao.completionTimes(), hasLength(1));
+  });
 }
