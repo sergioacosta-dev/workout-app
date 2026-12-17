@@ -3,8 +3,7 @@ import '../domain/stat_engine.dart';
 import '../domain/stat_mapping.dart';
 import 'database_provider.dart';
 
-/// How far back logged sets count toward the stats.
-const int kStatsLookbackDays = 90;
+export '../domain/stat_engine.dart' show kStatsLookbackDays;
 
 class StatsSnapshot {
   const StatsSnapshot({

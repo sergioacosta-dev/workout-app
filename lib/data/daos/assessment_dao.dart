@@ -29,6 +29,12 @@ class AssessmentDao extends DatabaseAccessor<AppDatabase>
         ..limit(1))
       .getSingleOrNull();
 
+  /// Every settled attempt, oldest completion first.
+  Future<List<AssessmentsTableData>> allSettled() => (select(assessmentsTable)
+        ..where((a) => a.settled.equals(true))
+        ..orderBy([(a) => OrderingTerm.asc(a.completedAt)]))
+      .get();
+
   /// Attempts made after the latest settled one (all attempts when nothing
   /// has settled yet), oldest first: the ladder run in progress.
   Future<List<AssessmentsTableData>> currentRun() async {

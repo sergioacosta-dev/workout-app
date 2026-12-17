@@ -45,4 +45,15 @@ void main() {
     await dao.insertAttempt(level: 2, rating: 4, settled: false);
     expect((await dao.currentRun()).map((r) => r.level), [1, 2]);
   });
+
+  test('allSettled returns settled rows, oldest completion first', () async {
+    final dao = db.assessmentDao;
+    await dao.insertAttempt(
+        level: 3, rating: 3, settled: true, completedAt: DateTime(2026, 5, 1));
+    await dao.insertAttempt(
+        level: 1, rating: 1, settled: false, completedAt: DateTime(2026, 1, 1));
+    await dao.insertAttempt(
+        level: 2, rating: 3, settled: true, completedAt: DateTime(2026, 3, 1));
+    expect((await dao.allSettled()).map((r) => r.level), [2, 3]);
+  });
 }

@@ -5,6 +5,9 @@ import 'assessment_ladder.dart';
 import 'equipment_needs.dart';
 import 'stat_mapping.dart';
 
+/// How far back logged sets count toward the stats.
+const int kStatsLookbackDays = 90;
+
 /// Stats below this read as "weak" and steer the generator.
 const double kWeakThreshold = 35;
 
