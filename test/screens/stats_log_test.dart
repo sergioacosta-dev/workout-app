@@ -83,6 +83,12 @@ void main() {
     expect(find.text('20 kg, Dec 1'), findsOneWidget);
   });
 
+  testWidgets('a weight with no reps shows the weight alone', (t) async {
+    await _pump(t, _history([_best('Carry', BestKind.weight, 16)]));
+    expect(find.text('16 kg'), findsOneWidget);
+    expect(find.textContaining(' x '), findsNothing);
+  });
+
   testWidgets('totals', (t) async {
     await _pump(t, _history(const []));
     expect(find.text('31'), findsOneWidget);

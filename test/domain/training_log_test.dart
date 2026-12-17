@@ -53,6 +53,12 @@ void main() {
     expect(b.lastDone, DateTime(2026, 12, 14, 12));
   });
 
+  test('a weighted timed carry has a weight best and no rep count', () {
+    final b = personalBests(
+        [rec('Carry', 1, kg: 16, hold: 40, isHold: true)]).single;
+    expect((b.kind, b.value, b.reps), (BestKind.weight, 16, null));
+  });
+
   test('holds and reps have their own kind, newest first, no zeros', () {
     final b = personalBests([
       rec('Plank', 3, hold: 75, isHold: true),

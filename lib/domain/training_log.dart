@@ -53,7 +53,7 @@ class PersonalBest {
   /// Kilograms, seconds or reps, as [kind] says.
   final double value;
 
-  /// Most reps done at [value], for [BestKind.weight].
+  /// Most reps done at [value], for [BestKind.weight]; null if none logged.
   final int? reps;
   final DateTime lastDone;
 
@@ -95,16 +95,18 @@ List<PersonalBest> personalBests(List<SetRecord> sets) {
     final history = [
       for (final e in perSession.entries) (at: e.key, value: e.value),
     ]..sort((a, b) => a.at.compareTo(b.at));
+    // A timed carry is weighted but logs no reps.
+    final reps = kind != BestKind.weight
+        ? 0
+        : mine
+              .where((s) => weight(s) == value)
+              .map((s) => s.reps ?? 0)
+              .reduce(max);
     out.add(PersonalBest(
       exercise: name,
       kind: kind,
       value: value,
-      reps: kind != BestKind.weight
-          ? null
-          : mine
-                .where((s) => weight(s) == value)
-                .map((s) => s.reps ?? 0)
-                .reduce(max),
+      reps: reps > 0 ? reps : null,
       lastDone: history.last.at,
       history: history,
     ));

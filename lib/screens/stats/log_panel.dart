@@ -41,8 +41,10 @@ class _LogPanelState extends State<LogPanel> {
   }
 
   String _value(PersonalBest b) => switch (b.kind) {
-    BestKind.weight =>
-      '${formatWeight(b.value, widget.history.unit)} x ${b.reps}',
+    BestKind.weight => [
+      formatWeight(b.value, widget.history.unit),
+      if (b.reps != null) 'x ${b.reps}',
+    ].join(' '),
     BestKind.hold => '${b.value.round()} s',
     BestKind.reps => '${b.value.round()} reps',
   };

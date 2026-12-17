@@ -23,6 +23,9 @@ void main() {
     expect(find.text('LEGS +0'), findsOneWidget);
     expect(find.text('0 lb, 0 sets, this week'), findsOneWidget);
     expect(find.byType(BarChart), findsOneWidget);
+    // The spoken values follow the profile's unit, pounds by default.
+    expect(t.widget<BarChart>(find.byType(BarChart)).semanticsLabel,
+        'Weight lifted over 12 weeks, lb');
 
     await t.tap(find.byKey(const ValueKey('stat-tile-legs')));
     await settle(t);

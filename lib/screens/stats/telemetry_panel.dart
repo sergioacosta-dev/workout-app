@@ -75,11 +75,12 @@ class TelemetryPanel extends StatelessWidget {
         StatPanel(
           title: 'Weight lifted per week',
           child: BarChart(
-            values: [for (final w in volume) w.kg],
+            values: [for (final w in volume) fromKg(w.kg, history.unit)],
             readout: (i) =>
                 '${formatWeight(volume[i].kg, history.unit)}, '
                 '${volume[i].sets} sets, ${weeksAgo(i)}',
-            semanticsLabel: 'Weight lifted over 12 weeks, kilograms',
+            semanticsLabel:
+                'Weight lifted over 12 weeks, ${history.unit.name}',
           ),
         ),
       ],
