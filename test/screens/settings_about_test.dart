@@ -28,6 +28,7 @@ Future<ProviderContainer> _pump(
       themeSaverProvider.overrideWithValue((_) async {}),
       initialThemeProvider.overrideWithValue(theme),
       linkLauncherProvider.overrideWithValue(launcher ?? (_) async => true),
+      appBuildProvider.overrideWith((_) async => '7'),
       appVersionProvider.overrideWith((_) async {
         if (versionFails) throw StateError('no version');
         return '1.0.0';
@@ -102,6 +103,46 @@ void main() {
       await t.tap(find.text('About this app'));
       await t.pumpAndSettle();
       expect(find.text('Software Engineer'), findsOneWidget);
+    });
+  });
+
+  group('Feedback', () {
+    for (final (row, subject, prompt) in [
+      ('Report a bug', 'Workout%20bug%20report', 'What%20happened'),
+      ('Suggest a feature', 'Workout%20feature%20idea', 'Your%20idea'),
+    ]) {
+      testWidgets('$row opens a pre-filled email', (t) async {
+        final opened = <Uri>[];
+        await _pump(t, const SettingsScreen(), launcher: (u) async {
+          opened.add(u);
+          return true;
+        });
+        await t.tap(find.text(row));
+        await t.pump();
+        final link = opened.single.toString();
+        expect(
+          link,
+          startsWith('mailto:sergioacosta.dev@gmail.com?subject=$subject&body='),
+        );
+        expect(link, contains(prompt));
+        expect(link, contains('App%20version%3A%201.0.0%20(7)'));
+        expect(link, isNot(contains('+')));
+      });
+    }
+
+    testWidgets('a failed launch shows a message', (t) async {
+      await _pump(t, const SettingsScreen(), launcher: (_) async => false);
+      await t.tap(find.text('Report a bug'));
+      await t.pump();
+      expect(find.text('Could not open that link.'), findsOneWidget);
+    });
+
+    testWidgets('the address is shown for people with no email app', (t) async {
+      await _pump(t, const SettingsScreen());
+      expect(
+        find.textContaining('sergioacosta.dev@gmail.com'),
+        findsOneWidget,
+      );
     });
   });
 

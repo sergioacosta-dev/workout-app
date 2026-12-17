@@ -11,3 +11,8 @@ final linkLauncherProvider = Provider<Future<bool> Function(Uri)>(
 final appVersionProvider = FutureProvider<String>(
   (_) async => (await PackageInfo.fromPlatform()).version,
 );
+
+/// The build number, which tells releases of one version apart.
+final appBuildProvider = FutureProvider<String>(
+  (_) async => (await PackageInfo.fromPlatform()).buildNumber,
+);

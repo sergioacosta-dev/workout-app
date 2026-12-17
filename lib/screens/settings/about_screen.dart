@@ -5,25 +5,11 @@ import '../../domain/about_info.dart';
 import '../../providers/about_providers.dart';
 import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
+import '../../widgets/open_link.dart';
 
 /// Version and who made the app, with links.
 class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
-
-  Future<void> _open(BuildContext context, WidgetRef ref, AboutLink link) async {
-    final messenger = ScaffoldMessenger.of(context);
-    var opened = false;
-    try {
-      opened = await ref.read(linkLauncherProvider)(link.uri);
-    } catch (e, st) {
-      debugPrint('Could not open ${link.label}: $e\n$st');
-    }
-    if (!opened) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Could not open that link.')),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,13 +48,13 @@ class AboutScreen extends ConsumerWidget {
                   children: [
                     Expanded(child: Text(website.label)),
                     TextButton(
-                      onPressed: () => _open(context, ref, website),
+                      onPressed: () => openLink(context, ref, website.uri),
                       child: const Text('View'),
                     ),
                   ],
                 ),
                 InkWell(
-                  onTap: () => _open(context, ref, email),
+                  onTap: () => openLink(context, ref, email.uri),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Row(
@@ -99,7 +85,7 @@ class AboutScreen extends ConsumerWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(look.chipRadius),
                   ),
-                  onPressed: () => _open(context, ref, s),
+                  onPressed: () => openLink(context, ref, s.uri),
                 ),
             ],
           ),
