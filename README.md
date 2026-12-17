@@ -1,6 +1,8 @@
 # workout_app
 
-Personal Flutter workout tracker — browse preset routines, build custom ones, run a timed workout session with set logging and rest timers, and review history. v1 complete; installed and running on a real phone since 2026-08-29 with zero crashes in a live debug session.
+**Try it in the browser: https://workout-app-web-nu.vercel.app**
+
+Flutter workout app that builds each session from your equipment, level and time, then runs it with set logging and rest timers. Everything stays on your device: no account, no backend. Runs on Android and the web.
 
 ## Stack
 
@@ -40,14 +42,16 @@ lib/
 
 ## Features
 
-- Six ready-made plans (30-Day Challenge, Fat Burn, Muscle Build, Beginner Kickstart, Endurance Builder, Flexibility Reset); each day is generated from your equipment and level, and missed days wait for you
+- Seven ready-made plans (30-Day Challenge, Fat Burn, Muscle Build, Beginner Kickstart, Endurance Builder, Flexibility Reset, Warrior Monk); each day is generated from your equipment and level, and missed days wait for you
 - Smart session generator: your profile (goal, level, time, equipment) suggests a formula of role blocks (warm-up, cardio, strength, core, mobility); adjust it freely, then fill it into a mixed session with swap/remove before saving
 - Saved routines (swipe-to-delete)
 - Active workout session: per-set logging, rest timer, drill timer
-- Session history with duration and routine name
+- Exercise library with coaching and practice
+- Session history with duration and routine name, plus stats panels
+- Three themes; backup and restore to a file
 - Local-only persistence — no backend, no account system
 
 ## Known Gaps
 
 - `ref.invalidate()` on async providers doesn't synchronously remove stale UI state — see the `ref.invalidate()` lesson in project memory before touching list-invalidation logic.
-- No automated test suite for UI/widget layer (provider-level logic has unit tests).
+- iOS builds for the simulator but has not run on a real device.
