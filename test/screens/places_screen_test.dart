@@ -169,6 +169,7 @@ void main() {
       await _tap(t, find.text('Next'));
     }
     await _tap(t, find.widgetWithText(CheckboxListTile, 'Yoga Mat'));
+    await _tap(t, find.text('Next')); // to the safety note
     await _tap(t, find.text('Get Started'));
     final home = (await _places(t)).single;
     expect(home.name, 'Home');

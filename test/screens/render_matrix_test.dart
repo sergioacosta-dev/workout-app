@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions, Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
+import 'package:workout_app/domain/about_info.dart' show kSafetyNote;
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
 import 'package:workout_app/domain/plans.dart';
@@ -752,9 +753,17 @@ void main() {
         expect(find.byType(EquipmentPicker), findsOneWidget);
         await t.tap(find.byType(CheckboxListTile).first);
         await settle(t);
-        expect(find.text('Get Started'), findsOneWidget);
+        expect(find.text('Next'), findsOneWidget);
         expect(t.takeException(), isNull);
         await shoot(t, 'onboarding-equip-$tag');
+
+        await t.tap(find.text('Next'));
+        await settle(t);
+        expect(find.text('Train safely'), findsOneWidget);
+        expect(find.text(kSafetyNote), findsOneWidget);
+        expect(find.text('Get Started'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shoot(t, 'onboarding-safety-$tag');
         await done(t, db);
       });
 

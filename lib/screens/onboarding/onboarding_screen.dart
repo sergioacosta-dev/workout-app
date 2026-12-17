@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../domain/about_info.dart';
 import '../../domain/owned_equipment.dart';
 import '../../domain/profile_questions.dart';
 import '../../providers/database_provider.dart';
@@ -22,14 +23,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   String _style = 'Mixed';
   String _time = '30 min';
 
-  // The extra last step is equipment; it fills "Home".
-  int get _stepCount => _questions.length + 1;
+  // After the questions: equipment, which fills "Home", then the safety note.
+  int get _stepCount => _questions.length + 2;
   bool get _isEquipmentStep => _step == _questions.length;
+  bool get _isSafetyStep => _step == _questions.length + 1;
 
   static const _questions = ProfileQuestion.values;
 
-  String get _currentAnswer =>
-      _isEquipmentStep ? '' : [_goal, _why, _level, _style, _time][_step];
+  String get _currentAnswer => [_goal, _why, _level, _style, _time][_step];
 
   void _setAnswer(String val) => setState(() {
     switch (_step) {
@@ -92,7 +93,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                _isEquipmentStep
+                _isSafetyStep
+                    ? 'Train safely'
+                    : _isEquipmentStep
                     ? 'What equipment do you have?'
                     : _questions[_step].text,
                 style: theme.textTheme.headlineSmall?.copyWith(
@@ -101,7 +104,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
               const SizedBox(height: 32),
               Expanded(
-                child: _isEquipmentStep
+                child: _isSafetyStep
+                    ? SingleChildScrollView(
+                        child: Text(
+                          kSafetyNote,
+                          style: theme.textTheme.bodyLarge,
+                        ),
+                      )
+                    : _isEquipmentStep
                     ? SingleChildScrollView(
                         child: EquipmentPicker(
                           initial: _equipment,

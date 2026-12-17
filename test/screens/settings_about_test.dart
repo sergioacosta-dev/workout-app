@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:workout_app/domain/about_info.dart' show kSafetyNote;
 import 'package:workout_app/providers/about_providers.dart';
 import 'package:workout_app/providers/theme_provider.dart';
 import 'package:workout_app/screens/settings/about_screen.dart';
@@ -58,6 +59,16 @@ Future<ProviderContainer> _pump(
 }
 
 void main() {
+  testWidgets('About carries the safety note', (t) async {
+    await _pump(t, const AboutScreen());
+    await t.scrollUntilVisible(
+      find.text(kSafetyNote),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text(kSafetyNote), findsOneWidget);
+  });
+
   group('Settings', () {
     testWidgets('shows three themes with the current one selected', (t) async {
       await _pump(t, const SettingsScreen());

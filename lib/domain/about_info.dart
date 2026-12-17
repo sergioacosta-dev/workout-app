@@ -47,3 +47,8 @@ enum Feedback {
     );
   }
 }
+
+const kSafetyNote =
+    'This app suggests exercises and is not medical advice. Train at your own '
+    'risk. Stop if something hurts, and check with a doctor if you have a '
+    'health condition.';

@@ -6,7 +6,6 @@ import '../../data/database.dart';
 import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
 
-@visibleForTesting
 final historySessionsProvider =
     FutureProvider.autoDispose<List<WorkoutSessionsTableData>>((ref) {
       final db = ref.watch(databaseProvider);

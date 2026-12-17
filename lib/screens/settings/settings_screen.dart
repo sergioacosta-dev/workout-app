@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../providers/theme_provider.dart';
 import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
+import 'backup_section.dart';
 
 /// Pick a theme; the choice applies at once and is remembered.
 class SettingsScreen extends ConsumerWidget {
@@ -47,6 +48,8 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 24),
+          const BackupSection(),
         ],
       ),
     );

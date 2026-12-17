@@ -126,6 +126,10 @@ class AboutScreen extends ConsumerWidget {
             'These open your email app. No email app? Write to $kEmail',
             style: text.bodySmall?.copyWith(color: look.mute),
           ),
+          const SizedBox(height: 24),
+          Text(look.label('Train safely'), style: mute),
+          const SizedBox(height: 8),
+          Text(kSafetyNote, style: text.bodyMedium),
         ],
       ),
     );
