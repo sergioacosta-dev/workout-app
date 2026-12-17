@@ -34,18 +34,26 @@ class CyberPanel extends StatelessWidget {
           shape: Border.all(color: look.line),
           child: InkWell(
             onTap: onTap,
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
+            // A Stack, not IntrinsicHeight: charts size themselves with
+            // LayoutBuilder, which cannot report an intrinsic height.
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 3),
+                  child: content,
+                ),
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: 3,
+                  child: Container(
                     key: const ValueKey('cyber-panel-rule'),
-                    width: 3,
                     decoration: BoxDecoration(color: rule ?? look.accent),
                   ),
-                  Expanded(child: content),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );

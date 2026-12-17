@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/stat_mapping.dart';
 import '../../providers/database_provider.dart';
+import '../../providers/history_provider.dart';
 import '../../providers/assessment_providers.dart';
 import '../../providers/stats_provider.dart';
 import '../../theme/app_look.dart';
 import '../../widgets/body_map.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/hazard_banner.dart';
+import 'radar_panel.dart';
 
 String statLabel(StatKind k) => k.name.toUpperCase();
 
@@ -43,50 +45,188 @@ String imbalanceText(StatsSnapshot s) {
       '${parts.length == 1 ? 'it' : 'them'} up.';
 }
 
-class StatsScreen extends ConsumerWidget {
+enum StatsPanel { status, radar, telemetry, log }
+
+class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StatsScreen> createState() => _StatsScreenState();
+}
+
+class _StatsScreenState extends ConsumerState<StatsScreen> {
+  StatsPanel _panel = StatsPanel.status;
+  StatKind? _selected;
+
+  @override
+  Widget build(BuildContext context) {
     final snap = ref.watch(statsProvider);
     return Scaffold(
       body: SafeArea(
         child: snap.when(
-          data: (s) => _StatsBody(s),
-          loading: () => const Center(
-            child: SizedBox.square(
-              dimension: 28,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+          data: (s) => Column(
+            children: [
+              _PanelButtons(
+                open: _panel,
+                onOpen: (p) => setState(() => _panel = p),
+              ),
+              Expanded(
+                child: _panel == StatsPanel.status
+                    ? _StatsBody(s)
+                    : _history(s),
+              ),
+            ],
           ),
+          loading: () => const _Spinner(),
           error: (e, st) {
             debugPrint('StatsScreen: statsProvider failed: $e\n$st');
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: CyberPanel(
-                  rule: context.look.warn,
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Could not load stats.'),
-                      const SizedBox(height: 12),
-                      OutlinedButton(
-                        onPressed: () => ref.invalidate(statsProvider),
-                        child: const Text('Retry'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            return _LoadError(
+              'Could not load stats.',
+              () => ref.invalidate(statsProvider),
             );
           },
         ),
       ),
     );
   }
+
+  Widget _history(StatsSnapshot s) => ref
+      .watch(historyProvider)
+      .when(
+        data: (h) {
+          if (!h.hasHistory && s.assessedLevel == null) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Text(
+                  'Finish a session to fill this panel.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
+          }
+          final selected =
+              _selected ?? (s.weak.isEmpty ? StatKind.push : s.weak.first);
+          void select(StatKind k) => setState(() => _selected = k);
+          return switch (_panel) {
+            StatsPanel.radar => RadarPanel(
+              snapshot: s,
+              history: h,
+              selected: selected,
+              onSelect: select,
+            ),
+            _ => const SizedBox.shrink(),
+          };
+        },
+        loading: () => const _Spinner(),
+        error: (e, st) {
+          debugPrint('StatsScreen: historyProvider failed: $e\n$st');
+          return _LoadError(
+            'Could not load history.',
+            () => ref.invalidate(historyProvider),
+          );
+        },
+      );
+}
+
+/// One button per panel; labels shrink to fit a narrow phone.
+class _PanelButtons extends StatelessWidget {
+  const _PanelButtons({required this.open, required this.onOpen});
+
+  final StatsPanel open;
+  final ValueChanged<StatsPanel> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = context.look;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Row(
+        children: [
+          for (final p in StatsPanel.values) ...[
+            if (p.index > 0) const SizedBox(width: 6),
+            Expanded(
+              child: Semantics(
+                selected: p == open,
+                button: true,
+                child: Material(
+                  color: p == open ? look.accent : look.card,
+                  shape: RoundedRectangleBorder(
+                    side: BorderSide(
+                      color: p == open ? look.accent : look.outline,
+                    ),
+                    borderRadius: BorderRadius.circular(
+                      look.buttonRadius,
+                    ),
+                  ),
+                  child: InkWell(
+                    key: ValueKey('panel-${p.name}'),
+                    onTap: () => onOpen(p),
+                    child: Container(
+                      height: 40,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          look.label(
+                            p.name[0].toUpperCase() + p.name.substring(1),
+                          ),
+                          style: TextStyle(
+                            fontFamily: look.labelFont,
+                            color: p == open ? look.onAccent : look.text,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Spinner extends StatelessWidget {
+  const _Spinner();
+
+  @override
+  Widget build(BuildContext context) => const Center(
+    child: SizedBox.square(
+      dimension: 28,
+      child: CircularProgressIndicator(strokeWidth: 2),
+    ),
+  );
+}
+
+class _LoadError extends StatelessWidget {
+  const _LoadError(this.message, this.retry);
+
+  final String message;
+  final VoidCallback retry;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: CyberPanel(
+        rule: context.look.warn,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(message),
+            const SizedBox(height: 12),
+            OutlinedButton(onPressed: retry, child: const Text('Retry')),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _StatsBody extends ConsumerWidget {
