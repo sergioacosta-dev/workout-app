@@ -113,10 +113,11 @@ void main() {
     ]) {
       testWidgets('$row opens a pre-filled email', (t) async {
         final opened = <Uri>[];
-        await _pump(t, const SettingsScreen(), launcher: (u) async {
+        await _pump(t, const AboutScreen(), launcher: (u) async {
           opened.add(u);
           return true;
         });
+        await t.ensureVisible(find.text(row));
         await t.tap(find.text(row));
         await t.pump();
         final link = opened.single.toString();
@@ -131,16 +132,19 @@ void main() {
     }
 
     testWidgets('a failed launch shows a message', (t) async {
-      await _pump(t, const SettingsScreen(), launcher: (_) async => false);
+      await _pump(t, const AboutScreen(), launcher: (_) async => false);
+      await t.ensureVisible(find.text('Report a bug'));
       await t.tap(find.text('Report a bug'));
       await t.pump();
       expect(find.text('Could not open that link.'), findsOneWidget);
     });
 
     testWidgets('the address is shown for people with no email app', (t) async {
-      await _pump(t, const SettingsScreen());
+      await _pump(t, const AboutScreen());
+      await t.drag(find.byType(ListView), const Offset(0, -600));
+      await t.pump();
       expect(
-        find.textContaining('sergioacosta.dev@gmail.com'),
+        find.textContaining('Write to sergioacosta.dev@gmail.com'),
         findsOneWidget,
       );
     });

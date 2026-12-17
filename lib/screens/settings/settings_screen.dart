@@ -1,14 +1,10 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' hide Feedback;
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../domain/about_info.dart';
-import '../../providers/about_providers.dart';
 import '../../providers/theme_provider.dart';
 import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
-import '../../widgets/open_link.dart';
 
 /// Pick a theme; the choice applies at once and is remembered.
 class SettingsScreen extends ConsumerWidget {
@@ -19,9 +15,6 @@ class SettingsScreen extends ConsumerWidget {
     final current = ref.watch(themeIdProvider);
     final look = context.look;
     final text = Theme.of(context).textTheme;
-    // Read up front: awaiting inside the tap would let a browser block the link.
-    final version = ref.watch(appVersionProvider).value;
-    final build = ref.watch(appBuildProvider).value;
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
@@ -42,37 +35,6 @@ class SettingsScreen extends ConsumerWidget {
               child: _ThemeCard(id: id, selected: id == current),
             ),
           const SizedBox(height: 8),
-          for (final kind in Feedback.values)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: CyberPanel(
-                onTap: () => openLink(
-                  context,
-                  ref,
-                  kind.mail(
-                    version: [
-                      version ?? 'Unknown',
-                      if (build != null && build.isNotEmpty) '($build)',
-                    ].join(' '),
-                    platform: kIsWeb
-                        ? 'Web (${defaultTargetPlatform.name})'
-                        : defaultTargetPlatform.name,
-                  ),
-                ),
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(kind.label, style: text.titleMedium)),
-                    Icon(Icons.mail_outline, color: look.mute),
-                  ],
-                ),
-              ),
-            ),
-          SelectableText(
-            'These open your email app. No email app? Write to $kEmail',
-            style: text.bodySmall?.copyWith(color: look.mute),
-          ),
-          const SizedBox(height: 16),
           CyberPanel(
             onTap: () => context.push('/settings/about'),
             padding: const EdgeInsets.all(16),

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' hide Feedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/about_info.dart';
@@ -20,6 +21,9 @@ class AboutScreen extends ConsumerWidget {
       error: (_, _) => 'Unknown',
       orElse: () => '',
     );
+    // Read up front: awaiting inside the tap would let a browser block the link.
+    final versionName = ref.watch(appVersionProvider).value;
+    final buildNumber = ref.watch(appBuildProvider).value;
     final website = kAboutLinks.first;
     final email = kAboutLinks[1];
     final socials = kAboutLinks.skip(2);
@@ -88,6 +92,39 @@ class AboutScreen extends ConsumerWidget {
                   onPressed: () => openLink(context, ref, s.uri),
                 ),
             ],
+          ),
+          const SizedBox(height: 24),
+          Text(look.label('Feedback'), style: mute),
+          const SizedBox(height: 8),
+          for (final kind in Feedback.values)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: CyberPanel(
+                onTap: () => openLink(
+                  context,
+                  ref,
+                  kind.mail(
+                    version: [
+                      versionName ?? 'Unknown',
+                      if (buildNumber != null && buildNumber.isNotEmpty) '($buildNumber)',
+                    ].join(' '),
+                    platform: kIsWeb
+                        ? 'Web (${defaultTargetPlatform.name})'
+                        : defaultTargetPlatform.name,
+                  ),
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(kind.label, style: text.titleMedium)),
+                    Icon(Icons.mail_outline, color: look.mute),
+                  ],
+                ),
+              ),
+            ),
+          SelectableText(
+            'These open your email app. No email app? Write to $kEmail',
+            style: text.bodySmall?.copyWith(color: look.mute),
           ),
         ],
       ),
