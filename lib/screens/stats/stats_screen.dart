@@ -11,6 +11,7 @@ import '../../theme/app_look.dart';
 import '../../widgets/body_map.dart';
 import '../../widgets/cyber_panel.dart';
 import '../../widgets/hazard_banner.dart';
+import 'log_panel.dart';
 import 'radar_panel.dart';
 import 'telemetry_panel.dart';
 
@@ -122,7 +123,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               selected: selected,
               onSelect: select,
             ),
-            _ => const SizedBox.shrink(),
+            StatsPanel.log => LogPanel(history: h),
+            StatsPanel.status => _StatsBody(s),
           };
         },
         loading: () => const _Spinner(),
