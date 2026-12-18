@@ -20,6 +20,7 @@ import '../../widgets/cyber_panel.dart';
 import '../../widgets/dumbbell_prompt.dart';
 import '../../widgets/rep_stepper.dart';
 import '../../widgets/rest_view.dart';
+import '../../widgets/set_timer.dart';
 import '../../widgets/segment_bar.dart';
 import '../../widgets/set_dots.dart';
 
@@ -443,8 +444,15 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                               '${formatDuration(re.durationSec!)}',
                       style: text.headlineLarge,
                     ),
-                  )
-                else
+                  ),
+                if (_isTimed && re.durationSec != null) ...[
+                  const SizedBox(height: 16),
+                  SetTimer(
+                    key: ValueKey('timer-$_exerciseIndex-$_currentSet'),
+                    seconds: re.durationSec!,
+                  ),
+                ],
+                if (!_isTimed)
                   Center(
                     child: RepStepper(
                       value: _reps,
