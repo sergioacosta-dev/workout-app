@@ -91,7 +91,7 @@ class AppLook extends ThemeExtension<AppLook> {
     text: Color(0xFFFFEACB),
     mute: Color(0xFFB39A73),
     onAccent: Color(0xFF1A0F00),
-    ok: Color(0xFF4CC38A),
+    ok: Color(0xFFFFD166),
     brightness: Brightness.dark,
     bodyFont: 'HomeVideo',
     labelFont: 'HomeVideo',

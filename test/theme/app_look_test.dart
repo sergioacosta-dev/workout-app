@@ -70,7 +70,7 @@ void main() {
         Color(0xFF100C08), Color(0xFF1C150D), Color(0xFF2A2013),
         Color(0xFF5A4020), Color(0xFFFFB000), Color(0xFFFF6A3D),
         Color(0xFFFF3355), Color(0xFFFFEACB), Color(0xFFB39A73),
-        Color(0xFF1A0F00), Color(0xFF4CC38A),
+        Color(0xFF1A0F00), Color(0xFFFFD166),
       ],
     );
     expect(h.brightness, Brightness.dark);
