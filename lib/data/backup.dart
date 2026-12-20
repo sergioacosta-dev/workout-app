@@ -78,25 +78,41 @@ Backup parseBackup(AppDatabase db, String source) {
     throw notOurs;
   }
   if (root is! Map || root['format'] != _format) throw notOurs;
-  if (root['version'] != _version || root['schema'] != db.schemaVersion) {
+  final schema = root['schema'];
+  if (root['version'] != _version ||
+      schema is! int ||
+      schema < 1 ||
+      schema > db.schemaVersion) {
     throw const BackupException(
       'That backup is from a different version of the app. Update the app '
       'on both devices, then back up again.',
     );
   }
+  // A backup from an older schema may predate tables and columns. Those are
+  // filled from the column's own default; renames and removals are not covered.
+  final older = schema < db.schemaVersion;
   final data = root['tables'];
-  if (data is! Map || data.length != db.allTables.length) throw damaged;
+  final names = {for (final t in db.allTables) t.actualTableName};
+  if (data is! Map ||
+      !data.keys.every(names.contains) ||
+      (!older && data.length != names.length)) {
+    throw damaged;
+  }
 
   final tables = <String, List<Map<String, Object?>>>{};
   for (final t in db.allTables) {
-    final rows = data[t.actualTableName];
+    final rows = data[t.actualTableName] ?? (older ? const [] : null);
     if (rows is! List) throw damaged;
     final columns = {for (final c in t.$columns) c.$name: c};
     tables[t.actualTableName] = [
       for (final row in rows)
         if (row is Map &&
             row.keys.every(columns.containsKey) &&
-            columns.values.every((c) => _fits(c, row[c.$name])))
+            columns.values.every(
+              (c) => row.containsKey(c.$name)
+                  ? _fits(c, row[c.$name])
+                  : older && (c.$nullable || c.defaultValue != null),
+            ))
           row.cast<String, Object?>()
         else
           throw damaged,

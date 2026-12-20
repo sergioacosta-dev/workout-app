@@ -60,15 +60,6 @@ void main() {
 
   Future<String> backupOf(AppDatabase d) => exportBackup(d, theme: 'blush');
 
-  test('a new database version must still read old backups', () {
-    expect(
-      db.schemaVersion,
-      6,
-      reason: 'parseBackup refuses other versions, so bumping this strands '
-          'every backup already saved. Teach it to read them first.',
-    );
-  });
-
   test('every table goes into the file', () async {
     final json = jsonDecode(await backupOf(db)) as Map<String, dynamic>;
     expect(
@@ -103,6 +94,69 @@ void main() {
     expect((await dump(other))['session_sets']!.single['weight_kg'], isNull);
   });
 
+  group('an older backup', () {
+    late Map<String, dynamic> good;
+
+    setUp(() async {
+      await fill(db);
+      await fill(other, weight: 10);
+      good = jsonDecode(await backupOf(db)) as Map<String, dynamic>;
+      good['schema'] = db.schemaVersion - 1;
+    });
+
+    List rows(String table) => (good['tables'] as Map)[table] as List;
+
+    Future<void> restore(Map<String, dynamic> file) =>
+        restoreBackup(other, parseBackup(other, jsonEncode(file)));
+
+    test('gets the default for a column it predates', () async {
+      for (final r in rows('exercises')) {
+        (r as Map).remove('tier');
+      }
+      await restore(good);
+      final mine = (await dump(other))['exercises']!.firstWhere(
+        (r) => r['name'] == 'My Carry',
+      );
+      expect(mine['tier'], 'beginner');
+    });
+
+    test('may lack a whole table that did not exist yet', () async {
+      (good['tables'] as Map).remove('plan_runs');
+      await restore(good);
+      expect((await dump(other))['plan_runs'], isEmpty);
+      expect((await dump(other))['session_sets'], isNotEmpty);
+    });
+
+    test('is still refused when a required value cannot be filled', () async {
+      for (final r in rows('workout_sessions')) {
+        (r as Map).remove('started_at');
+      }
+      expect(
+        () => parseBackup(other, jsonEncode(good)),
+        throwsA(isA<BackupException>()),
+      );
+    });
+
+    test('is still refused with a table this app does not know', () {
+      (good['tables'] as Map)['mystery'] = [];
+      expect(
+        () => parseBackup(other, jsonEncode(good)),
+        throwsA(isA<BackupException>()),
+      );
+    });
+
+    test('is refused for a nonsense schema number', () {
+      for (final bad in [0, -1, 'five', null]) {
+        good['schema'] = bad;
+        expect(
+          () => parseBackup(other, jsonEncode(good)),
+          throwsA(isA<BackupException>()),
+          reason: '$bad',
+        );
+      }
+    });
+  });
+
   group('a bad file changes nothing', () {
     late Map<String, dynamic> good;
 
@@ -131,6 +185,12 @@ void main() {
     test('not an object', () => refused('[1, 2]'));
     test('newer database version', () async {
       good['schema'] = 99;
+      await refused(jsonEncode(good));
+    });
+    test('current schema missing a defaulted column', () async {
+      for (final r in rows('exercises')) {
+        (r as Map).remove('tier');
+      }
       await refused(jsonEncode(good));
     });
     test('missing table', () async {
