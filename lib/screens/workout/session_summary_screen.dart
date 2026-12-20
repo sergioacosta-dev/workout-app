@@ -49,39 +49,46 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: FutureBuilder<_Summary?>(
-          future: _future,
-          builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final summary = snap.data; // null on error too
-            return Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(24),
-                    child: summary == null
-                        ? const _NotFound()
-                        : _Body(summary: summary),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(56),
-                      textStyle: Theme.of(context).textTheme.titleMedium,
+    // Back goes Home, like Done; the finished workout has nowhere to go back to.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go('/');
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: FutureBuilder<_Summary?>(
+            future: _future,
+            builder: (context, snap) {
+              if (snap.connectionState != ConnectionState.done) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final summary = snap.data; // null on error too
+              return Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24),
+                      child: summary == null
+                          ? const _NotFound()
+                          : _Body(summary: summary),
                     ),
-                    onPressed: () => context.go('/'),
-                    child: const Text('Done'),
                   ),
-                ),
-              ],
-            );
-          },
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(56),
+                        textStyle: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      onPressed: () => context.go('/'),
+                      child: const Text('Done'),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -152,8 +159,9 @@ class _Body extends StatelessWidget {
               ),
               Text(
                 '$n ${n == 1 ? 'workout' : 'workouts'}',
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontFamily: context.look.labelFont),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontFamily: context.look.labelFont,
+                ),
               ),
               const SizedBox(width: 4),
               const Icon(Icons.chevron_right),
@@ -181,14 +189,16 @@ class _Stat extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               value,
-              style: theme.textTheme.headlineMedium
-                  ?.copyWith(fontFamily: context.look.labelFont),
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontFamily: context.look.labelFont,
+              ),
             ),
           ),
           Text(
             label,
-            style: theme.textTheme.labelMedium
-                ?.copyWith(color: context.look.mute),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: context.look.mute,
+            ),
           ),
         ],
       ),

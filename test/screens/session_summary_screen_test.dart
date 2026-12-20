@@ -132,6 +132,15 @@ void main() {
     await _close(t);
   });
 
+  testWidgets('system back goes home', (t) async {
+    final sid = await _setUp(t);
+    await _pump(t, sid);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+    await _close(t);
+  });
+
   testWidgets('Done goes home', (t) async {
     final sid = await _setUp(t);
     await _pump(t, sid);
