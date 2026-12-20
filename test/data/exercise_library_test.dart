@@ -118,6 +118,16 @@ void main() {
     }
   });
 
+  test('progressesTo never loops', () {
+    final byName = {for (final e in all) e.name: e};
+    for (final start in all) {
+      final seen = <String>{};
+      for (String? n = start.name; n != null; n = byName[n]?.progressesTo) {
+        expect(seen.add(n), isTrue, reason: '${start.name} loops at $n');
+      }
+    }
+  });
+
   test('progressesTo never points to an easier tier', () {
     final byName = {for (final e in all) e.name: e};
     for (final e in all.where((e) => e.progressesTo != null)) {
