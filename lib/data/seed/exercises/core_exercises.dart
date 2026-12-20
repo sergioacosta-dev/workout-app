@@ -24,7 +24,7 @@ final List<ExercisesTableCompanion> coreExercises = [
   presetExercise(
     'Dead Bug',
     'core',
-    'yoga mat',
+    'none',
     'weightlifting',
     'On your back, arms up and knees at 90 degrees. Lower opposite arm and leg, keeping your lower back flat.',
     role: 'core',
@@ -32,7 +32,7 @@ final List<ExercisesTableCompanion> coreExercises = [
   presetExercise(
     'Bicycle Crunch',
     'core',
-    'yoga mat',
+    'none',
     'weightlifting',
     'Lie back and bring opposite elbow to knee in a pedaling motion.',
     role: 'core',
@@ -40,7 +40,7 @@ final List<ExercisesTableCompanion> coreExercises = [
   presetExercise(
     'Bird Dog',
     'core,lower back,glutes',
-    'yoga mat',
+    'none',
     'weightlifting',
     'On hands and knees, extend opposite arm and leg, hold briefly, return.',
     role: 'core',
