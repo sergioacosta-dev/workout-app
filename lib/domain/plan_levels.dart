@@ -53,7 +53,8 @@ GeneratedExercise exerciseAtLevel(GeneratedExercise g, int level) =>
 String stepLabel(PlanStep step, int level) {
   if (step.isRest) return step.label;
   if (step.type case final type?) {
-    return '${type.label} · ${timeAtLevel(step.time!, level)}';
+    final finale = step.isFinal ? 'Final · ' : '';
+    return '$finale${type.label} · ${timeAtLevel(step.time!, level)}';
   }
   // ponytail: the extra set is taken as a flat 10 minutes, not computed.
   final minutes = int.parse(step.time!.split(' ').first);

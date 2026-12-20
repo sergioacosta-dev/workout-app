@@ -34,7 +34,8 @@ final activePlanProvider = FutureProvider.autoDispose<ActivePlan?>((ref) async {
     );
     final workoutSteps = {
       for (var i = 0; i < plan.steps.length; i++)
-        if (!plan.steps[i].isRest) i,
+        // Finals don't count, so runs from before them keep their level.
+        if (!plan.steps[i].isRest && !plan.steps[i].isFinal) i,
     };
     Future<bool> counts(int runId) async => runCounted(
       workoutSteps: workoutSteps,

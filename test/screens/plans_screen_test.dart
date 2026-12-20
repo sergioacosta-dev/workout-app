@@ -88,6 +88,53 @@ Future<void> _tap(WidgetTester t, Finder f) async {
 Future<PlanRunsTableData?> _active(WidgetTester t) async =>
     t.runAsync<PlanRunsTableData?>(() => db.planDao.activeRun());
 
+/// A Kickstart run with [logged] of 5 sets done on each of [steps].
+Future<void> _finishKickstart(int logged, {bool finals = true}) async {
+        final run = await db.planDao.startRun('kickstart');
+        final exercise = (await db.exerciseDao.getAllExercises()).first.id;
+        final steps = planByKey('kickstart')!.steps;
+        for (var i = 0; i < steps.length; i++) {
+          if (steps[i].isRest || (!finals && steps[i].isFinal)) continue;
+          final id = await db.routineDao.createRoutine(
+            name: 'd',
+            description: '',
+            style: 'mixed',
+            goal: '',
+            level: 'beginner',
+            equipment: 'None',
+            estimatedMinutes: 15,
+            source: 'plan',
+            planRunId: run,
+            planStep: i,
+          );
+          await db.routineDao.addExerciseToRoutine(
+            routineId: id,
+            exerciseId: exercise,
+            sortOrder: 0,
+            sets: 5,
+          );
+          final session = await db.sessionDao.startSession(id);
+          for (var n = 1; n <= logged; n++) {
+            await db.sessionDao.logSet(
+              sessionId: session,
+              exerciseId: exercise,
+              setNumber: n,
+              reps: 5,
+            );
+          }
+          // In the past, so the rest days between have gone by.
+          await (db.update(db.workoutSessionsTable)
+                ..where((r) => r.id.equals(session)))
+              .write(
+                WorkoutSessionsTableCompanion(
+                  completedAt: Value(
+                    DateTime.now().subtract(Duration(days: 30 - i)),
+                  ),
+                ),
+              );
+        }
+}
+
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
@@ -262,6 +309,18 @@ void main() {
     });
   }
 
+  testWidgets('a run finished before plans had finals still counts',
+      (t) async {
+    await _setUp(t);
+    await t.runAsync(() async {
+      await _finishKickstart(5, finals: false);
+      await db.planDao.startRun('kickstart');
+    });
+    await _pump(t, const PlanDetailScreen(planKey: 'kickstart'));
+    expect(find.text('Beginner Kickstart · Lv 2'), findsOneWidget);
+    await _tearDown(t);
+  });
+
   for (final (logged, button, next) in [
     (5, 'Start Lv 2', 2),
     (3, 'Replay Lv 1', 1),
@@ -270,49 +329,7 @@ void main() {
         (t) async {
       await _setUp(t);
       await t.runAsync(() async {
-        final run = await db.planDao.startRun('kickstart');
-        final exercise = (await db.exerciseDao.getAllExercises()).first.id;
-        final steps = planByKey('kickstart')!.steps;
-        for (var i = 0; i < steps.length; i++) {
-          if (steps[i].isRest) continue;
-          final id = await db.routineDao.createRoutine(
-            name: 'd',
-            description: '',
-            style: 'mixed',
-            goal: '',
-            level: 'beginner',
-            equipment: 'None',
-            estimatedMinutes: 15,
-            source: 'plan',
-            planRunId: run,
-            planStep: i,
-          );
-          await db.routineDao.addExerciseToRoutine(
-            routineId: id,
-            exerciseId: exercise,
-            sortOrder: 0,
-            sets: 5,
-          );
-          final session = await db.sessionDao.startSession(id);
-          for (var n = 1; n <= logged; n++) {
-            await db.sessionDao.logSet(
-              sessionId: session,
-              exerciseId: exercise,
-              setNumber: n,
-              reps: 5,
-            );
-          }
-          // In the past, so the rest days between have gone by.
-          await (db.update(db.workoutSessionsTable)
-                ..where((r) => r.id.equals(session)))
-              .write(
-                WorkoutSessionsTableCompanion(
-                  completedAt: Value(
-                    DateTime.now().subtract(Duration(days: 30 - i)),
-                  ),
-                ),
-              );
-        }
+        await _finishKickstart(logged);
       });
       await _pump(t, const PlanDetailScreen(planKey: 'kickstart'));
       await _tap(t, find.widgetWithText(FilledButton, button));

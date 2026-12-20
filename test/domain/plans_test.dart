@@ -28,11 +28,34 @@ void main() {
     for (final p in kPlans) {
       expect(p.steps.first.isRest, isFalse, reason: p.name);
       for (final s in p.steps.where((s) => s.type != null)) {
-        expect(['15 min', '30 min', '45 min'], contains(s.time));
+        expect(
+            ['15 min', '30 min', '45 min', if (s.isFinal) '60 min+'],
+            contains(s.time));
       }
     }
     expect(planByKey('fat_burn')!.name, 'Fat Burn');
     expect(planByKey('gone'), isNull);
+  });
+
+  test('plans end on a longer final workout after a rest day', () {
+    const finals = {
+      'kickstart': 'Final · Full Body · 30 min',
+      'fat_burn': 'Final · Full Body · 60 min+',
+      'muscle_build': 'Final · Full Body · 60 min+',
+      'endurance': 'Final · Cardio · 60 min+',
+      'flexibility': 'Final · Flexibility · 45 min',
+    };
+    for (final MapEntry(:key, value: label) in finals.entries) {
+      final steps = planByKey(key)!.steps;
+      expect(steps.last.label.toLowerCase(), label.toLowerCase(), reason: key);
+      // Stretching needs no recovery day before it.
+      if (key != 'flexibility') {
+        expect(steps[steps.length - 2].isRest, isTrue, reason: key);
+      }
+    }
+    for (final p in kPlans) {
+      expect(p.steps.last.isRest, isFalse, reason: p.name);
+    }
   });
 
   test('later days are longer where the design says so', () {

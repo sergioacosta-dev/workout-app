@@ -31,18 +31,33 @@ class PlanMove {
 /// One day of a plan: a generated workout of [type] lasting [time], a written
 /// ritual of [moves], or rest.
 class PlanStep {
-  const PlanStep(WorkoutType this.type, String this.time) : moves = null;
+  const PlanStep(WorkoutType this.type, String this.time)
+    : moves = null,
+      isFinal = false;
+
+  /// The workout a plan ends on.
+  const PlanStep.finale(WorkoutType this.type, String this.time)
+    : moves = null,
+      isFinal = true;
   const PlanStep.ritual(List<PlanMove> this.moves, String this.time)
-    : type = null;
-  const PlanStep.rest() : type = null, time = null, moves = null;
+    : type = null,
+      isFinal = false;
+  const PlanStep.rest()
+    : type = null,
+      time = null,
+      moves = null,
+      isFinal = false;
 
   final WorkoutType? type;
   final String? time;
   final List<PlanMove>? moves;
+  final bool isFinal;
 
   bool get isRest => type == null && moves == null;
 
-  String get label => isRest ? 'Rest' : '${type?.label ?? 'Ritual'} · $time';
+  String get label => isRest
+      ? 'Rest'
+      : '${isFinal ? 'Final · ' : ''}${type?.label ?? 'Ritual'} · $time';
 }
 
 class WorkoutPlan {
@@ -80,6 +95,19 @@ List<PlanStep> _weeks(
       const PlanStep.rest(),
 ];
 
+/// Swaps the last day of [steps] for a final workout.
+List<PlanStep> _finale(List<PlanStep> steps, WorkoutType type, String time) => [
+  ...steps.take(steps.length - 1),
+  PlanStep.finale(type, time),
+];
+
+/// Makes the day before the last one a rest day.
+List<PlanStep> _restBeforeLast(List<PlanStep> steps) => [
+  ...steps.take(steps.length - 2),
+  const PlanStep.rest(),
+  steps.last,
+];
+
 /// 30 minutes for two weeks, then 45.
 String _stepUp(int day) => day < 14 ? '30 min' : '45 min';
 
@@ -102,56 +130,83 @@ final List<WorkoutPlan> kPlans = [
     key: 'fat_burn',
     name: 'Fat Burn',
     blurb: 'Cardio and big movements, four days a week.',
-    steps: _weeks(
-      28,
-      [_cardio, _full, null, _cardio, _lower, null, null],
-      _stepUp,
+    steps: _finale(
+      _weeks(28, [_cardio, _full, null, _cardio, _lower, null, null], _stepUp),
+      _full,
+      '60 min+',
     ),
   ),
   WorkoutPlan(
     key: 'muscle_build',
     name: 'Muscle Build',
     blurb: 'Upper, lower and full body, three days a week.',
-    steps: _weeks(
-      42,
-      [_upper, null, _lower, null, _full, null, null],
-      _stepUp,
+    steps: _finale(
+      _weeks(42, [_upper, null, _lower, null, _full, null, null], _stepUp),
+      _full,
+      '60 min+',
     ),
   ),
   WorkoutPlan(
     key: 'kickstart',
     name: 'Beginner Kickstart',
     blurb: 'Three short sessions a week to get going.',
-    steps: _weeks(
-      14,
-      [_full, null, _full, null, _full, null, null],
-      (_) => '15 min',
+    steps: _finale(
+      _weeks(14, [
+        _full,
+        null,
+        _full,
+        null,
+        _full,
+        null,
+        null,
+      ], (_) => '15 min'),
+      _full,
+      '30 min',
     ),
   ),
   WorkoutPlan(
     key: 'endurance',
     name: 'Endurance Builder',
     blurb: 'Three cardio days and one full body day.',
-    steps: _weeks(
-      28,
-      [_cardio, null, _cardio, _full, null, _cardio, null],
-      _stepUp,
+    steps: _finale(
+      _restBeforeLast(
+        _weeks(28, [
+          _cardio,
+          null,
+          _cardio,
+          _full,
+          null,
+          _cardio,
+          null,
+        ], _stepUp),
+      ),
+      _cardio,
+      '60 min+',
     ),
   ),
   WorkoutPlan(
     key: 'flexibility',
     name: 'Flexibility Reset',
     blurb: 'Gentle stretching, five days a week.',
-    steps: _weeks(
-      14,
-      [_stretch, _stretch, _stretch, null, _stretch, _stretch, null],
-      (d) => d < 7 ? '15 min' : '30 min',
+    steps: _finale(
+      _weeks(14, [
+        _stretch,
+        _stretch,
+        _stretch,
+        null,
+        _stretch,
+        _stretch,
+        null,
+      ], (d) => d < 7 ? '15 min' : '30 min'),
+      _stretch,
+      '45 min',
     ),
   ),
   WorkoutPlan(
     key: 'warrior_monk',
     name: 'Warrior Monk',
-    blurb: 'The same ritual daily: breathe, stand, strike, condition, be still.',
+    blurb:
+        'The same ritual daily: breathe, stand, strike, condition, be still.',
     steps: warriorMonkSteps(),
   ),
 ];
