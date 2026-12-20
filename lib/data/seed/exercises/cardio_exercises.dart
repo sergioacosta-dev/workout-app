@@ -163,7 +163,7 @@ final List<ExercisesTableCompanion> cardioExercises = [
     'quads,core',
     'none',
     'cardio',
-    'Lift your knee, snap the foot out low in front, bring it back and set it down. Do not lock the knee. Left side on odd sets, right side on even sets.',
+    'Lift your knee, extend the foot out low in front, bring it back and set it down. Do not lock the knee. Left side on odd sets, right side on even sets.',
     role: 'cardio',
   ),
   presetExercise(
