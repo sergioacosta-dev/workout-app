@@ -112,6 +112,8 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
       run.id,
       index,
       placeId: place?.id,
+      // Rituals need no equipment, so the saved day fits any place.
+      anyPlace: plan.steps[index].moves != null,
     );
     if (saved != null) {
       // Rebuild if the equipment has changed since it was saved.

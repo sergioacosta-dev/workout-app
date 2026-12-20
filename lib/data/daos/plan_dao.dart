@@ -22,9 +22,9 @@ class PlanDao extends DatabaseAccessor<AppDatabase> with _$PlanDaoMixin {
     await (update(planRunsTable)..where((r) => r.endedAt.isNull())).write(
       PlanRunsTableCompanion(endedAt: Value(DateTime.now())),
     );
-    return into(planRunsTable).insert(
-      PlanRunsTableCompanion.insert(planKey: planKey),
-    );
+    return into(
+      planRunsTable,
+    ).insert(PlanRunsTableCompanion.insert(planKey: planKey));
   });
 
   /// Workouts and history stay: only the run is closed.
@@ -75,8 +75,9 @@ class PlanDao extends DatabaseAccessor<AppDatabase> with _$PlanDaoMixin {
               ))
               .get();
       for (final session in sessions) {
-        final logged = (await db.sessionDao.getSetsForSession(session.id))
-            .length;
+        final logged = (await db.sessionDao.getSetsForSession(
+          session.id,
+        )).length;
         final step = routine.planStep!;
         final old = best[step];
         // Compare the fractions without dividing.
@@ -101,13 +102,16 @@ class PlanDao extends DatabaseAccessor<AppDatabase> with _$PlanDaoMixin {
     int runId,
     int step, {
     int? placeId,
+    bool anyPlace = false,
   }) =>
       (select(routinesTable)
             ..where(
               (r) =>
                   r.planRunId.equals(runId) &
                   r.planStep.equals(step) &
-                  (placeId == null
+                  (anyPlace
+                      ? const Constant(true)
+                      : placeId == null
                       ? r.placeId.isNull()
                       : r.placeId.equals(placeId)),
             )

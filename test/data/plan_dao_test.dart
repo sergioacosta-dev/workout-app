@@ -70,6 +70,11 @@ void main() {
 
     expect(await db.planDao.finishedSteps(run), isEmpty);
     expect((await db.planDao.routineForStep(run, 0))!.id, id);
+    // A ritual day is found again from any place.
+    expect(
+      (await db.planDao.routineForStep(run, 0, placeId: 99, anyPlace: true))!.id,
+      id,
+    );
     expect(await db.planDao.routineForStep(run, 1), isNull);
   });
 
