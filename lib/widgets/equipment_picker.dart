@@ -186,7 +186,7 @@ class _EquipmentPickerState extends State<EquipmentPicker> {
     padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
     child: Row(
       children: [
-        const Expanded(child: Text('Weight unit')),
+        const Expanded(child: Text('Weight unit (all places)')),
         SegmentedButton<WeightUnit>(
           segments: const [
             ButtonSegment(
