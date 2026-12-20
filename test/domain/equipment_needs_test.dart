@@ -84,4 +84,12 @@ void main() {
         'Start with plenty of assistance.');
     expect(advice('treadmill'), isNull);
   });
+
+  test('box jump and table push-up get no weight box, step-ups do', () {
+    bool box(String name, String e) =>
+        takesWeight(equipment: e, isHold: false, name: name);
+    expect(box('Box Jump', 'plyo box'), isFalse);
+    expect(box('Table Incline Push-Up', 'sturdy table'), isFalse);
+    expect(box('Plyo Box Step-Up', 'plyo box'), isTrue);
+  });
 }

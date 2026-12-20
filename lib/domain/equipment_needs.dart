@@ -43,9 +43,17 @@ const _noWeightBox = {
   'stability ball',
 };
 
+/// Bodyweight moves on gear whose other moves (step-ups, rows) can be loaded.
+const _noWeightMoves = {'Box Jump', 'Table Incline Push-Up'};
+
 /// Whether the workout screen offers a weight box. Timed dumbbell moves
 /// (carries) take one; other holds don't.
-bool takesWeight({required String equipment, required bool isHold}) {
+bool takesWeight({
+  required String equipment,
+  required bool isHold,
+  String? name,
+}) {
+  if (_noWeightMoves.contains(name)) return false;
   final primary = primaryEquipment(equipment);
   if (primary == 'none') return false;
   if (primary == 'dumbbells') return true;

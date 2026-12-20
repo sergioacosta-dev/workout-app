@@ -141,7 +141,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       primaryEquipment(e.equipment) == 'dumbbells';
 
   static bool _takesWeight(ExercisesTableData e) =>
-      takesWeight(equipment: e.equipment, isHold: e.isHold);
+      takesWeight(equipment: e.equipment, isHold: e.isHold, name: e.name);
 
   WeightUnit get _unit => _owned.unit;
 
@@ -306,19 +306,13 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return _noWorkout(const CircularProgressIndicator());
     }
     if (_error != null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: Center(child: Text(_error!)),
-      );
+      return _noWorkout(Text(_error!));
     }
     if (_routineExercises.isEmpty) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: const Center(child: Text('No exercises in this routine.')),
-      );
+      return _noWorkout(const Text('No exercises in this routine.'));
     }
 
     final text = Theme.of(context).textTheme;
@@ -391,6 +385,19 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       child: scaffold,
     );
   }
+
+  /// Loading, error and empty states. Review opens this screen with `go`, so
+  /// there may be nothing to pop back to.
+  Widget _noWorkout(Widget body) => Scaffold(
+    appBar: AppBar(
+      leading: IconButton(
+        tooltip: 'Close',
+        icon: const Icon(Icons.close),
+        onPressed: () => context.go('/'),
+      ),
+    ),
+    body: Center(child: body),
+  );
 
   Widget _buildExerciseView() {
     final theme = Theme.of(context);

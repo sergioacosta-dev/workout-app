@@ -120,6 +120,15 @@ Future<void> _tapText(WidgetTester t, String text) async {
 }
 
 void main() {
+  testWidgets('a workout that cannot open can be closed', (t) async {
+    // Not pushed, as when Review opens it with `go`.
+    await _pumpScreen(t, await _setUpDb(t, []));
+    await t.tap(find.byTooltip('Close'));
+    await t.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+    await _tearDown(t);
+  });
+
   testWidgets('tapping outside the weight field closes the keyboard on iPhone',
       (t) async {
     // The iOS decimal keypad has no Done key, so this is the only way out.
