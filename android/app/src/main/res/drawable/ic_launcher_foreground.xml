@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <!-- Shrunk so a round launcher mask does not clip the plates. -->
+    <group android:pivotX="256" android:pivotY="256" android:scaleX="0.82" android:scaleY="0.82">
+        <path android:fillColor="#FFB000"
+            android:pathData="M93,195h41v123h-41z M134,164h41v185h-41z M175,236h163v41h-163z M338,164h41v185h-41z M379,195h41v123h-41z" />
+    </group>
+</vector>
