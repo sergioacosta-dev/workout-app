@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'theme/app_look.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'providers/activity_providers.dart';
 import 'providers/database_provider.dart';
+import 'providers/stats_provider.dart';
 import 'providers/theme_provider.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
@@ -30,15 +32,40 @@ class WorkoutApp extends ConsumerWidget {
   }
 }
 
-class _RoutedApp extends ConsumerWidget {
+class _RoutedApp extends ConsumerStatefulWidget {
   final GoRouter router;
   const _RoutedApp({required this.router});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
+  ConsumerState<_RoutedApp> createState() => _RoutedAppState();
+}
+
+class _RoutedAppState extends ConsumerState<_RoutedApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Stats decay and "today" move on while the app sits in the background.
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref
+        ..invalidate(statsProvider)
+        ..invalidate(weekActivityProvider)
+        ..invalidate(lastWorkoutProvider),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
     title: 'Workout App',
     theme: AppTheme.of(ref.watch(themeIdProvider)),
-    routerConfig: router,
+    routerConfig: widget.router,
     // Screens without an AppBar still need readable status bar icons.
     builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppLook.of(ref.watch(themeIdProvider)).overlayStyle,
