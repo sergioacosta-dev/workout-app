@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:workout_app/data/database.dart';
+import 'package:workout_app/domain/plan_lives.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
 
 void main() {
@@ -82,6 +83,27 @@ void main() {
     final run = await db.planDao.startRun('kickstart');
     await db.sessionDao.finishEarly(await doSet(await routine(run, 0)));
     expect((await db.planDao.finishedSteps(run)).keys, [0]);
+  });
+
+  test('a run has the mode it was started with, casual by default', () async {
+    await db.planDao.startRun('kickstart');
+    expect((await db.planDao.activeRun())!.mode, 'casual');
+    await db.planDao.startRun('kickstart', mode: PlanMode.hardcore);
+    expect((await db.planDao.activeRun())!.mode, 'hardcore');
+  });
+
+  test('every completion of a step is kept, oldest first', () async {
+    final run = await db.planDao.startRun('kickstart');
+    final id = await routine(run, 0);
+    final first = await db.sessionDao.startSession(id);
+    await db.sessionDao.completeSession(first);
+    final second = await db.sessionDao.startSession(id);
+    await db.sessionDao.completeSession(second);
+
+    final all = (await db.planDao.completions(run))[0]!;
+    expect(all, hasLength(2));
+    expect(all.first.isAfter(all.last), isFalse);
+    expect((await db.planDao.finishedSteps(run))[0], all.first);
   });
 
   test('ending a run keeps its workouts', () async {

@@ -54,7 +54,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -100,6 +100,10 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(planRunsTable);
         await m.addColumn(routinesTable, routinesTable.planRunId);
         await m.addColumn(routinesTable, routinesTable.planStep);
+      }
+      // Older versions just created plan_runs, with the column already in it.
+      if (from == 6) {
+        await m.addColumn(planRunsTable, planRunsTable.mode);
       }
       await customStatement('PRAGMA user_version = $to');
     }),

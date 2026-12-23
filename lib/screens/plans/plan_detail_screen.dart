@@ -2,20 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/plan_levels.dart';
+import '../../domain/plan_lives.dart';
 import '../../domain/plans.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/plan_providers.dart';
 import '../../theme/app_look.dart';
+import 'lives_row.dart';
 import 'start_plan_day.dart';
 
 /// A plan's days, with the button to start it or its next workout.
-class PlanDetailScreen extends ConsumerWidget {
+class PlanDetailScreen extends ConsumerStatefulWidget {
   const PlanDetailScreen({super.key, required this.planKey});
 
   final String planKey;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PlanDetailScreen> createState() => _PlanDetailScreenState();
+}
+
+class _PlanDetailScreenState extends ConsumerState<PlanDetailScreen> {
+  String get planKey => widget.planKey;
+
+  /// What the next new run will use.
+  PlanMode _mode = PlanMode.casual;
+
+  @override
+  Widget build(BuildContext context) {
     final plan = planByKey(planKey);
     if (plan == null) {
       return Scaffold(
@@ -39,7 +51,7 @@ class PlanDetailScreen extends ConsumerWidget {
             PopupMenuButton<String>(
               tooltip: 'Plan options',
               onSelected: (choice) => choice == 'restart'
-                  ? _restart(context, ref)
+                  ? _restart(context, ref, mine.mode)
                   : _quit(context, ref, mine.run.id),
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'restart', child: Text('Restart plan')),
@@ -54,7 +66,16 @@ class PlanDetailScreen extends ConsumerWidget {
           if (i == 0) {
             return Padding(
               padding: const EdgeInsets.all(16),
-              child: Text(plan.blurb),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(plan.blurb),
+                  if (mine != null) ...[
+                    const SizedBox(height: 12),
+                    LivesRow(active: mine),
+                  ],
+                ],
+              ),
             );
           }
           final index = i - 1;
@@ -99,9 +120,26 @@ class PlanDetailScreen extends ConsumerWidget {
     ActivePlan? active,
   ) {
     if (mine == null) {
-      return FilledButton(
-        onPressed: () => _begin(context, ref, replacing: active?.plan.name),
-        child: const Text('Start plan'),
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SegmentedButton<PlanMode>(
+            segments: [
+              for (final m in PlanMode.values)
+                ButtonSegment(value: m, label: Text(m.label)),
+            ],
+            selected: {_mode},
+            onSelectionChanged: (s) => setState(() => _mode = s.first),
+          ),
+          const SizedBox(height: 8),
+          Text(_modeBlurb(plan, _mode)),
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: () => _begin(context, ref, replacing: active?.plan.name),
+            child: const Text('Start plan'),
+          ),
+        ],
       );
     }
     final next = mine.next;
@@ -123,6 +161,15 @@ class PlanDetailScreen extends ConsumerWidget {
       ],
     );
   }
+
+  String _modeBlurb(WorkoutPlan plan, PlanMode mode) => switch (mode) {
+    PlanMode.casual => 'No lives. Missed days just wait.',
+    PlanMode.standard =>
+      '${maxLivesFor(plan, mode)} lives. Each missed day costs one, and '
+          '7 days on time earns one back. With none left, a missed day '
+          'sends you back to the start of the week.',
+    PlanMode.hardcore => 'No lives. One missed day sends you back to Day 1.',
+  };
 
   /// The way into the next, harder run.
   Widget _complete(BuildContext context, WidgetRef ref, ActivePlan mine) {
@@ -146,7 +193,10 @@ class PlanDetailScreen extends ConsumerWidget {
           onPressed: () => _write(
             context,
             ref,
-            () => ref.read(databaseProvider).planDao.startRun(planKey),
+            () => ref
+                .read(databaseProvider)
+                .planDao
+                .startRun(planKey, mode: mine.mode),
           ),
           child: Text(button),
         ),
@@ -184,26 +234,38 @@ class PlanDetailScreen extends ConsumerWidget {
     String? replacing,
   }) async {
     if (replacing != null &&
-        !await _confirm(context, title: 'Replace $replacing?', yes: 'Replace')) {
+        !await _confirm(
+          context,
+          title: 'Replace $replacing?',
+          yes: 'Replace',
+        )) {
       return;
     }
     if (!context.mounted) return;
     await _write(
       context,
       ref,
-      () => ref.read(databaseProvider).planDao.startRun(planKey),
+      () => ref.read(databaseProvider).planDao.startRun(planKey, mode: _mode),
     );
   }
 
-  Future<void> _restart(BuildContext context, WidgetRef ref) async {
-    if (!await _confirm(context, title: 'Restart from Day 1?', yes: 'Restart')) {
+  Future<void> _restart(
+    BuildContext context,
+    WidgetRef ref,
+    PlanMode mode,
+  ) async {
+    if (!await _confirm(
+      context,
+      title: 'Restart from Day 1?',
+      yes: 'Restart',
+    )) {
       return;
     }
     if (!context.mounted) return;
     await _write(
       context,
       ref,
-      () => ref.read(databaseProvider).planDao.startRun(planKey),
+      () => ref.read(databaseProvider).planDao.startRun(planKey, mode: mode),
     );
   }
 

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
+import 'package:workout_app/domain/plan_lives.dart';
 import 'package:workout_app/domain/plans.dart';
 import 'package:workout_app/domain/session_generator.dart';
 import 'package:workout_app/providers/activity_providers.dart';
@@ -161,6 +162,65 @@ void main() {
     await _tap(t, find.widgetWithText(TextButton, 'Quit'));
     expect(await _active(t), isNull);
     expect(find.text('Start plan'), findsOneWidget);
+    await _tearDown(t);
+  });
+
+  testWidgets('the mode picker starts a run with that mode and shows lives', (
+    t,
+  ) async {
+    await _setUp(t);
+    await _pump(t, const PlanDetailScreen(planKey: 'kickstart'));
+    expect(
+      find.textContaining('No lives. Missed days just wait'),
+      findsOneWidget,
+    );
+    await _tap(t, find.text('Standard'));
+    // Kickstart is 14 days: two lives.
+    expect(find.textContaining('2 lives. Each missed day'), findsOneWidget);
+    await _tap(t, find.text('Start plan'));
+    expect((await _active(t))!.mode, 'standard');
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.label == 'Lives: 2 of 2',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.favorite), findsNWidgets(2));
+    await _tearDown(t);
+  });
+
+  testWidgets('a casual run shows no lives', (t) async {
+    await _setUp(t);
+    await t.runAsync(() => db.planDao.startRun('kickstart'));
+    await _pump(t, const PlanDetailScreen(planKey: 'kickstart'));
+    expect(find.byIcon(Icons.favorite), findsNothing);
+    expect(find.byIcon(Icons.favorite_border), findsNothing);
+    await _tearDown(t);
+  });
+
+  testWidgets('a Hardcore run says one missed day sends you back', (t) async {
+    await _setUp(t);
+    await t.runAsync(
+      () => db.planDao.startRun('kickstart', mode: PlanMode.hardcore),
+    );
+    await _pump(t, const PlanDetailScreen(planKey: 'kickstart'));
+    expect(
+      find.textContaining('one missed day sends you back'),
+      findsOneWidget,
+    );
+    await _tearDown(t);
+  });
+
+  testWidgets('restarting keeps the mode', (t) async {
+    await _setUp(t);
+    await t.runAsync(
+      () => db.planDao.startRun('kickstart', mode: PlanMode.standard),
+    );
+    await _pump(t, const PlanDetailScreen(planKey: 'kickstart'));
+    await _tap(t, find.byTooltip('Plan options'));
+    await _tap(t, find.text('Restart plan'));
+    await _tap(t, find.widgetWithText(TextButton, 'Restart'));
+    expect((await _active(t))!.mode, 'standard');
     await _tearDown(t);
   });
 

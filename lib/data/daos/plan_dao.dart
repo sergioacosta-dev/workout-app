@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import '../../domain/plan_lives.dart';
 import '../database.dart';
 import '../tables/plan_runs_table.dart';
 import '../tables/routines_table.dart';
@@ -18,14 +19,18 @@ class PlanDao extends DatabaseAccessor<AppDatabase> with _$PlanDaoMixin {
           .getSingleOrNull();
 
   /// Only one plan runs at a time, so this ends any other.
-  Future<int> startRun(String planKey) => transaction(() async {
-    await (update(planRunsTable)..where((r) => r.endedAt.isNull())).write(
-      PlanRunsTableCompanion(endedAt: Value(DateTime.now())),
-    );
-    return into(
-      planRunsTable,
-    ).insert(PlanRunsTableCompanion.insert(planKey: planKey));
-  });
+  Future<int> startRun(String planKey, {PlanMode mode = PlanMode.casual}) =>
+      transaction(() async {
+        await (update(planRunsTable)..where((r) => r.endedAt.isNull())).write(
+          PlanRunsTableCompanion(endedAt: Value(DateTime.now())),
+        );
+        return into(planRunsTable).insert(
+          PlanRunsTableCompanion.insert(
+            planKey: planKey,
+            mode: Value(mode.name),
+          ),
+        );
+      });
 
   /// Workouts and history stay: only the run is closed.
   Future<void> endRun(int id) =>
@@ -33,8 +38,8 @@ class PlanDao extends DatabaseAccessor<AppDatabase> with _$PlanDaoMixin {
         PlanRunsTableCompanion(endedAt: Value(DateTime.now())),
       );
 
-  /// Step index to when its workout was first completed.
-  Future<Map<int, DateTime>> finishedSteps(int runId) async {
+  /// Step index to every day its workout was completed, oldest first.
+  Future<Map<int, List<DateTime>>> completions(int runId) async {
     final rows =
         await (select(workoutSessionsTable).join([
                 innerJoin(
@@ -46,17 +51,22 @@ class PlanDao extends DatabaseAccessor<AppDatabase> with _$PlanDaoMixin {
                 routinesTable.planRunId.equals(runId) &
                     workoutSessionsTable.completedAt.isNotNull(),
               )
-              ..orderBy([OrderingTerm.desc(workoutSessionsTable.completedAt)]))
+              ..orderBy([OrderingTerm.asc(workoutSessionsTable.completedAt)]))
             .get();
-    // Newest first, so the earliest completion is written last and wins.
-    return {
-      for (final row in rows)
-        // Every routine of a run has a step.
-        row.readTable(routinesTable).planStep!: row
-            .readTable(workoutSessionsTable)
-            .completedAt!,
-    };
+    final byStep = <int, List<DateTime>>{};
+    for (final row in rows) {
+      // Every routine of a run has a step.
+      (byStep[row.readTable(routinesTable).planStep!] ??= []).add(
+        row.readTable(workoutSessionsTable).completedAt!,
+      );
+    }
+    return byStep;
   }
+
+  /// Step index to when its workout was first completed.
+  Future<Map<int, DateTime>> finishedSteps(int runId) async => {
+    for (final e in (await completions(runId)).entries) e.key: e.value.first,
+  };
 
   /// Step index to (planned sets, logged sets) of its best finished session.
   Future<Map<int, (int, int)>> stepSets(int runId) async {

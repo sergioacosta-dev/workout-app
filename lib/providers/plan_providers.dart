@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/database.dart';
 import '../domain/plan_levels.dart';
+import '../domain/plan_lives.dart';
 import '../domain/plans.dart';
 import 'activity_providers.dart';
 import 'database_provider.dart';
@@ -14,6 +15,10 @@ typedef ActivePlan = ({
   int? next,
   int level,
   bool counted,
+  PlanMode mode,
+  int lives,
+  int maxLives,
+  int setbacks,
 });
 
 /// The plan being followed, or null.
@@ -26,9 +31,11 @@ final activePlanProvider = FutureProvider.autoDispose<ActivePlan?>((ref) async {
     if (run == null) return null;
     final plan = planByKey(run.planKey);
     if (plan == null) return null;
-    final progress = planProgress(
+    final mode = PlanMode.fromKey(run.mode);
+    final progress = playPlan(
       plan,
-      await db.planDao.finishedSteps(run.id),
+      mode,
+      await db.planDao.completions(run.id),
       startedAt: run.startedAt,
       now: DateTime.now(),
     );
@@ -52,6 +59,10 @@ final activePlanProvider = FutureProvider.autoDispose<ActivePlan?>((ref) async {
       next: progress.next,
       level: level,
       counted: progress.next == null && await counts(run.id),
+      mode: mode,
+      lives: progress.lives,
+      maxLives: progress.maxLives,
+      setbacks: progress.setbacks,
     );
   } catch (e, st) {
     debugPrint('activePlanProvider failed: $e\n$st');

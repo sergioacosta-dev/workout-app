@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:workout_app/data/backup.dart';
 import 'package:workout_app/data/database.dart';
 import 'package:workout_app/data/seed/preset_exercises.dart';
+import 'package:workout_app/domain/plan_lives.dart';
 
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
@@ -118,6 +119,19 @@ void main() {
         (r) => r['name'] == 'My Carry',
       );
       expect(mine['tier'], 'beginner');
+    });
+
+    test('a v6 backup without the plan mode restores as casual', () async {
+      await db.planDao.startRun('kickstart', mode: PlanMode.hardcore);
+      final v6 = jsonDecode(await backupOf(db)) as Map<String, dynamic>;
+      v6['schema'] = 6;
+      final runs = (v6['tables'] as Map)['plan_runs'] as List;
+      expect(runs, isNotEmpty);
+      for (final r in runs) {
+        (r as Map).remove('mode');
+      }
+      await restore(v6);
+      expect((await other.planDao.activeRun())!.mode, 'casual');
     });
 
     test('may lack a whole table that did not exist yet', () async {

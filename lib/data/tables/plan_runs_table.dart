@@ -9,4 +9,7 @@ class PlanRunsTable extends Table {
   TextColumn get planKey => text()();
   DateTimeColumn get startedAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get endedAt => dateTime().nullable()();
+
+  /// A PlanMode name. Runs from before modes are casual.
+  TextColumn get mode => text().withDefault(const Constant('casual'))();
 }

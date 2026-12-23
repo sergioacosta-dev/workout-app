@@ -6,6 +6,7 @@ import '../../domain/plan_levels.dart';
 import '../../providers/plan_providers.dart';
 import '../../theme/app_look.dart';
 import '../../widgets/cyber_panel.dart';
+import 'lives_row.dart';
 import 'start_plan_day.dart';
 
 /// Home's way into plans: the next day of the active one, or the list.
@@ -79,6 +80,10 @@ class PlanHomeCard extends ConsumerWidget {
           Text(title, style: text.titleLarge),
           const SizedBox(height: 4),
           Text(detail, style: muted),
+          if (active.maxLives > 0) ...[
+            const SizedBox(height: 8),
+            LivesRow(active: active),
+          ],
           if (step?.type != null) ...[
             const SizedBox(height: 12),
             const PlanPlacePicker(),

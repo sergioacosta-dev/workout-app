@@ -219,7 +219,7 @@ WorkoutPlan? planByKey(String key) {
 }
 
 /// Calendar-day arithmetic that ignores time of day and clock changes.
-DateTime _day(DateTime t, [int plus = 0]) =>
+DateTime planDay(DateTime t, [int plus = 0]) =>
     DateTime.utc(t.year, t.month, t.day + plus);
 
 /// Which steps are done and which is next. [finished] maps a step index to
@@ -233,17 +233,17 @@ DateTime _day(DateTime t, [int plus = 0]) =>
   required DateTime now,
 }) {
   final done = <int>{};
-  final today = _day(now);
-  var previous = _day(startedAt);
+  final today = planDay(now);
+  var previous = planDay(startedAt);
   final lastWorkout = plan.steps.lastIndexWhere((s) => !s.isRest);
   for (var i = 0; i <= lastWorkout; i++) {
     if (plan.steps[i].isRest) {
-      if (today.isBefore(_day(previous, 2))) return (done: done, next: i);
-      previous = _day(previous, 1);
+      if (today.isBefore(planDay(previous, 2))) return (done: done, next: i);
+      previous = planDay(previous, 1);
     } else {
       final when = finished[i];
       if (when == null) return (done: done, next: i);
-      previous = _day(when);
+      previous = planDay(when);
     }
     done.add(i);
   }

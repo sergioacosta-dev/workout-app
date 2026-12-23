@@ -45,9 +45,9 @@ class PlanPlacePicker extends ConsumerWidget {
               ),
             ),
           TextButton(
-              onPressed: () => context.push('/places'),
-              child: const Text('Manage places'),
-            ),
+            onPressed: () => context.push('/places'),
+            child: const Text('Manage places'),
+          ),
         ],
       ),
     );
@@ -100,7 +100,13 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
   }
 
   Future<void> _open() async {
-    final (:run, :plan, done: _, :next, :level, counted: _) = widget.active;
+    final active = widget.active;
+    final (run, plan, next, level) = (
+      active.run,
+      active.plan,
+      active.next,
+      active.level,
+    );
     final index = next!;
     final db = ref.read(databaseProvider);
     final place = await db.placeDao.placeFor(null);
@@ -138,8 +144,7 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
     final planDay = (
       runId: run.id,
       step: index,
-      name:
-          '${plan.name}${level > 1 ? ' · Lv $level' : ''} · Day ${index + 1}',
+      name: '${plan.name}${level > 1 ? ' · Lv $level' : ''} · Day ${index + 1}',
       level: level,
     );
     if (step.moves case final moves?) {
@@ -192,9 +197,7 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
     context.push(
       '/generate/review',
       extra: GenerateDraft(
-        exercises: [
-          for (final g in fill.exercises) exerciseAtLevel(g, level),
-        ],
+        exercises: [for (final g in fill.exercises) exerciseAtLevel(g, level)],
         formula: formula,
         level: fitness,
         availableEquipment: equipment,
@@ -205,8 +208,9 @@ class _StartPlanDayButtonState extends ConsumerState<StartPlanDayButton> {
     );
   }
 
-  void _say(String message) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(message)));
+  void _say(String message) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(message)));
 
   @override
   Widget build(BuildContext context) => FilledButton(

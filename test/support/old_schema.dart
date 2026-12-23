@@ -1,5 +1,11 @@
 import 'package:workout_app/data/database.dart';
 
+/// Reshapes a current database into a v6 one: plan runs have no mode.
+Future<void> downgradeToV6(AppDatabase db) async {
+  await db.customStatement('ALTER TABLE plan_runs DROP COLUMN mode');
+  await db.customStatement('PRAGMA user_version = 6');
+}
+
 /// Reshapes a current database into a v5 one: no plans.
 Future<void> downgradeToV5(AppDatabase db) async {
   await db.customStatement('ALTER TABLE routines DROP COLUMN plan_run_id');

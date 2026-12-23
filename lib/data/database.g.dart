@@ -4918,8 +4918,18 @@ class $PlanRunsTableTable extends PlanRunsTable
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _modeMeta = const VerificationMeta('mode');
   @override
-  List<GeneratedColumn> get $columns => [id, planKey, startedAt, endedAt];
+  late final GeneratedColumn<String> mode = GeneratedColumn<String>(
+    'mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('casual'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, planKey, startedAt, endedAt, mode];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -4955,6 +4965,12 @@ class $PlanRunsTableTable extends PlanRunsTable
         endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
       );
     }
+    if (data.containsKey('mode')) {
+      context.handle(
+        _modeMeta,
+        mode.isAcceptableOrUnknown(data['mode']!, _modeMeta),
+      );
+    }
     return context;
   }
 
@@ -4980,6 +4996,10 @@ class $PlanRunsTableTable extends PlanRunsTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}ended_at'],
       ),
+      mode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mode'],
+      )!,
     );
   }
 
@@ -4995,11 +5015,15 @@ class PlanRunsTableData extends DataClass
   final String planKey;
   final DateTime startedAt;
   final DateTime? endedAt;
+
+  /// A PlanMode name. Runs from before modes are casual.
+  final String mode;
   const PlanRunsTableData({
     required this.id,
     required this.planKey,
     required this.startedAt,
     this.endedAt,
+    required this.mode,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5010,6 +5034,7 @@ class PlanRunsTableData extends DataClass
     if (!nullToAbsent || endedAt != null) {
       map['ended_at'] = Variable<DateTime>(endedAt);
     }
+    map['mode'] = Variable<String>(mode);
     return map;
   }
 
@@ -5021,6 +5046,7 @@ class PlanRunsTableData extends DataClass
       endedAt: endedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(endedAt),
+      mode: Value(mode),
     );
   }
 
@@ -5034,6 +5060,7 @@ class PlanRunsTableData extends DataClass
       planKey: serializer.fromJson<String>(json['planKey']),
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
+      mode: serializer.fromJson<String>(json['mode']),
     );
   }
   @override
@@ -5044,6 +5071,7 @@ class PlanRunsTableData extends DataClass
       'planKey': serializer.toJson<String>(planKey),
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'endedAt': serializer.toJson<DateTime?>(endedAt),
+      'mode': serializer.toJson<String>(mode),
     };
   }
 
@@ -5052,11 +5080,13 @@ class PlanRunsTableData extends DataClass
     String? planKey,
     DateTime? startedAt,
     Value<DateTime?> endedAt = const Value.absent(),
+    String? mode,
   }) => PlanRunsTableData(
     id: id ?? this.id,
     planKey: planKey ?? this.planKey,
     startedAt: startedAt ?? this.startedAt,
     endedAt: endedAt.present ? endedAt.value : this.endedAt,
+    mode: mode ?? this.mode,
   );
   PlanRunsTableData copyWithCompanion(PlanRunsTableCompanion data) {
     return PlanRunsTableData(
@@ -5064,6 +5094,7 @@ class PlanRunsTableData extends DataClass
       planKey: data.planKey.present ? data.planKey.value : this.planKey,
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+      mode: data.mode.present ? data.mode.value : this.mode,
     );
   }
 
@@ -5073,13 +5104,14 @@ class PlanRunsTableData extends DataClass
           ..write('id: $id, ')
           ..write('planKey: $planKey, ')
           ..write('startedAt: $startedAt, ')
-          ..write('endedAt: $endedAt')
+          ..write('endedAt: $endedAt, ')
+          ..write('mode: $mode')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, planKey, startedAt, endedAt);
+  int get hashCode => Object.hash(id, planKey, startedAt, endedAt, mode);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5087,7 +5119,8 @@ class PlanRunsTableData extends DataClass
           other.id == this.id &&
           other.planKey == this.planKey &&
           other.startedAt == this.startedAt &&
-          other.endedAt == this.endedAt);
+          other.endedAt == this.endedAt &&
+          other.mode == this.mode);
 }
 
 class PlanRunsTableCompanion extends UpdateCompanion<PlanRunsTableData> {
@@ -5095,29 +5128,34 @@ class PlanRunsTableCompanion extends UpdateCompanion<PlanRunsTableData> {
   final Value<String> planKey;
   final Value<DateTime> startedAt;
   final Value<DateTime?> endedAt;
+  final Value<String> mode;
   const PlanRunsTableCompanion({
     this.id = const Value.absent(),
     this.planKey = const Value.absent(),
     this.startedAt = const Value.absent(),
     this.endedAt = const Value.absent(),
+    this.mode = const Value.absent(),
   });
   PlanRunsTableCompanion.insert({
     this.id = const Value.absent(),
     required String planKey,
     this.startedAt = const Value.absent(),
     this.endedAt = const Value.absent(),
+    this.mode = const Value.absent(),
   }) : planKey = Value(planKey);
   static Insertable<PlanRunsTableData> custom({
     Expression<int>? id,
     Expression<String>? planKey,
     Expression<DateTime>? startedAt,
     Expression<DateTime>? endedAt,
+    Expression<String>? mode,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (planKey != null) 'plan_key': planKey,
       if (startedAt != null) 'started_at': startedAt,
       if (endedAt != null) 'ended_at': endedAt,
+      if (mode != null) 'mode': mode,
     });
   }
 
@@ -5126,12 +5164,14 @@ class PlanRunsTableCompanion extends UpdateCompanion<PlanRunsTableData> {
     Value<String>? planKey,
     Value<DateTime>? startedAt,
     Value<DateTime?>? endedAt,
+    Value<String>? mode,
   }) {
     return PlanRunsTableCompanion(
       id: id ?? this.id,
       planKey: planKey ?? this.planKey,
       startedAt: startedAt ?? this.startedAt,
       endedAt: endedAt ?? this.endedAt,
+      mode: mode ?? this.mode,
     );
   }
 
@@ -5150,6 +5190,9 @@ class PlanRunsTableCompanion extends UpdateCompanion<PlanRunsTableData> {
     if (endedAt.present) {
       map['ended_at'] = Variable<DateTime>(endedAt.value);
     }
+    if (mode.present) {
+      map['mode'] = Variable<String>(mode.value);
+    }
     return map;
   }
 
@@ -5159,7 +5202,8 @@ class PlanRunsTableCompanion extends UpdateCompanion<PlanRunsTableData> {
           ..write('id: $id, ')
           ..write('planKey: $planKey, ')
           ..write('startedAt: $startedAt, ')
-          ..write('endedAt: $endedAt')
+          ..write('endedAt: $endedAt, ')
+          ..write('mode: $mode')
           ..write(')'))
         .toString();
   }
@@ -9449,6 +9493,7 @@ typedef $$PlanRunsTableTableCreateCompanionBuilder =
       required String planKey,
       Value<DateTime> startedAt,
       Value<DateTime?> endedAt,
+      Value<String> mode,
     });
 typedef $$PlanRunsTableTableUpdateCompanionBuilder =
     PlanRunsTableCompanion Function({
@@ -9456,6 +9501,7 @@ typedef $$PlanRunsTableTableUpdateCompanionBuilder =
       Value<String> planKey,
       Value<DateTime> startedAt,
       Value<DateTime?> endedAt,
+      Value<String> mode,
     });
 
 class $$PlanRunsTableTableFilterComposer
@@ -9484,6 +9530,11 @@ class $$PlanRunsTableTableFilterComposer
 
   ColumnFilters<DateTime> get endedAt => $composableBuilder(
     column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mode => $composableBuilder(
+    column: $table.mode,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9516,6 +9567,11 @@ class $$PlanRunsTableTableOrderingComposer
     column: $table.endedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get mode => $composableBuilder(
+    column: $table.mode,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PlanRunsTableTableAnnotationComposer
@@ -9538,6 +9594,9 @@ class $$PlanRunsTableTableAnnotationComposer
 
   GeneratedColumn<DateTime> get endedAt =>
       $composableBuilder(column: $table.endedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get mode =>
+      $composableBuilder(column: $table.mode, builder: (column) => column);
 }
 
 class $$PlanRunsTableTableTableManager
@@ -9579,11 +9638,13 @@ class $$PlanRunsTableTableTableManager
                 Value<String> planKey = const Value.absent(),
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime?> endedAt = const Value.absent(),
+                Value<String> mode = const Value.absent(),
               }) => PlanRunsTableCompanion(
                 id: id,
                 planKey: planKey,
                 startedAt: startedAt,
                 endedAt: endedAt,
+                mode: mode,
               ),
           createCompanionCallback:
               ({
@@ -9591,11 +9652,13 @@ class $$PlanRunsTableTableTableManager
                 required String planKey,
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime?> endedAt = const Value.absent(),
+                Value<String> mode = const Value.absent(),
               }) => PlanRunsTableCompanion.insert(
                 id: id,
                 planKey: planKey,
                 startedAt: startedAt,
                 endedAt: endedAt,
+                mode: mode,
               ),
           withReferenceMapper: (p0) => p0
               .map(
